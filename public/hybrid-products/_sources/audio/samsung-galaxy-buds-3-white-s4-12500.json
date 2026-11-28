@@ -1,0 +1,62 @@
+{
+  "product_id": "samsung-galaxy-buds-3-white-s4-12500",
+  "category": "audio",
+  "file_slug": "samsung-galaxy-buds-3-white-s4-12500",
+  "name": "Samsung Galaxy Buds 3 White",
+  "country": "",
+  "warehouse": "(S4)",
+  "price": 12500,
+  "catalog_url": "https://sochi.dr-store.ru/audio/naushniki/samsung-galaxy-buds-3-white",
+  "catalog_title": "Samsung Galaxy Buds 3 White",
+  "specs": [
+    {
+      "key": "Тип наушников",
+      "value": "Внутриканальные TWS"
+    },
+    {
+      "key": "Совместимость",
+      "value": "Android, iOS"
+    },
+    {
+      "key": "Активное шумоподавление (ANC)",
+      "value": "Да"
+    },
+    {
+      "key": "Время работы",
+      "value": "До 6 часов"
+    },
+    {
+      "key": "Беспроводная зарядка",
+      "value": "Да"
+    },
+    {
+      "key": "Цвет",
+      "value": "Серебристый (Silver)"
+    },
+    {
+      "key": "Управление",
+      "value": "Сенсорное"
+    }
+  ],
+  "images_remote": [
+    "https://sochi.dr-store.ru/image/cache/catalog/glav_11zon-2-1200x1200.jpeg",
+    "https://sochi.dr-store.ru/image/cache/catalog/2_11zon-2-1200x1200.jpeg",
+    "https://sochi.dr-store.ru/image/cache/catalog/3_11zon-2-1200x1200.jpeg",
+    "https://sochi.dr-store.ru/image/cache/catalog/4_11zon-2-1200x1200.jpeg",
+    "https://sochi.dr-store.ru/image/cache/catalog/Беспроводные наушники Marshall Major V/ Midnight Blue/abb6bb4c63d0f6e2983f6e3b089bf4e8-1200x1200.jpg",
+    "https://sochi.dr-store.ru/image/cache/catalog/glav-1200x1200.jpeg",
+    "https://sochi.dr-store.ru/image/cache/catalog/glav_11zon-4-1200x1200.jpeg",
+    "https://sochi.dr-store.ru/image/cache/catalog/new products/besprovodnye-naushniki-vlp-vision-muse-pro-belyj/besprovodnye-naushniki-vlp-vision-muse-pro-belyj-1200x1200.png"
+  ],
+  "images_local": [
+    "assets/product-images/a088b026b2b6f9c0719fa19b.jpeg",
+    "assets/product-images/1074096bf3baec2f332802e1.jpeg",
+    "assets/product-images/f4445012bc283ad61487139e.jpeg",
+    "assets/product-images/ee404586d27cecaea19f9483.jpeg",
+    "assets/product-images/317cb461430cc23754c34ba1.jpg",
+    "assets/product-images/ec418e55e0fba3522748d7ee.jpeg",
+    "assets/product-images/8651362d4a8fe83d16df29a8.jpeg",
+    "assets/product-images/842dea9b62aab6fea920d322.jpg"
+  ],
+  "updated_at": "2026-11-28T16:26:42.207033Z"
+}

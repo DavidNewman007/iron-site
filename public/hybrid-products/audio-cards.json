@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-27T17:43:51.359Z",
-  "count": 384,
+  "generated_at": "2026-11-28T16:28:54.246Z",
+  "count": 386,
   "byId": {
     "samsung-galaxy-buds-3-silver-оаэ-s2-9400": {
       "url": "hybrid-products/audio/samsung-galaxy-buds-3-silver-s2-9400.html",
@@ -3073,6 +3073,22 @@
       "name": "Samsung Galaxy Buds 3 Pro Silver",
       "warehouse": "(S4)",
       "price": 13600
+    },
+    "samsung-galaxy-buds-3-white-s4-12500": {
+      "url": "hybrid-products/audio/samsung-galaxy-buds-3-white-s4-12500.html",
+      "url_en": "en/hybrid-products/audio/samsung-galaxy-buds-3-white-s4-12500.html",
+      "cover": "assets/product-images/a088b026b2b6f9c0719fa19b.jpeg",
+      "name": "Samsung Galaxy Buds 3 White",
+      "warehouse": "(S4)",
+      "price": 12500
+    },
+    "samsung-galaxy-buds-3-fe-black-s4-9900": {
+      "url": "hybrid-products/audio/samsung-galaxy-buds-3-fe-black-s4-9900.html",
+      "url_en": "en/hybrid-products/audio/samsung-galaxy-buds-3-fe-black-s4-9900.html",
+      "cover": "assets/product-images/a3b34431d408ef785d89cc50.jpg",
+      "name": "Samsung Galaxy Buds 3 FE Black",
+      "warehouse": "(S4)",
+      "price": 9900
     }
   }
 }

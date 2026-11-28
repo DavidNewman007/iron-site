@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-27T17:43:37.621Z",
-  "count": 129,
+  "generated_at": "2026-11-28T16:28:32.764Z",
+  "count": 131,
   "byId": {
     "imac-24-m4-8-8-core-16-256gb-silver-великобритания-s4-167100": {
       "url": "hybrid-products/mac/imac-24-m4-8-8-core-16-256gb-silver-s4-167100.html",
@@ -1033,6 +1033,22 @@
       "name": "Mac Studio M5 Max 18/32 Core 36+ 512Gb",
       "warehouse": "(S4)",
       "price": 257000
+    },
+    "mac-mini-m6-12-12-core-16-256gb-индия-s4-81100": {
+      "url": "hybrid-products/mac/mac-mini-m6-12-12-core-16-256gb-s4-81100.html",
+      "url_en": "en/hybrid-products/mac/mac-mini-m6-12-12-core-16-256gb-s4-81100.html",
+      "cover": "assets/product-images/4e99aa9c76726399041b0e75.jpg",
+      "name": "Mac mini M6 12/12 Core 16+ 256Gb",
+      "warehouse": "(S4)",
+      "price": 81100
+    },
+    "mac-studio-m5-max-18-32-core-36-512gb-великобритания-s4-256900": {
+      "url": "hybrid-products/mac/mac-studio-m5-max-18-32-core-36-512gb-s4-256900.html",
+      "url_en": "en/hybrid-products/mac/mac-studio-m5-max-18-32-core-36-512gb-s4-256900.html",
+      "cover": "assets/product-images/0bc8d6a11b1a993a842805fe.jpg",
+      "name": "Mac Studio M5 Max 18/32 Core 36+ 512Gb",
+      "warehouse": "(S4)",
+      "price": 256900
     }
   }
 }

@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-27T17:43:51.371Z",
-  "count": 324,
+  "generated_at": "2026-11-28T16:28:54.266Z",
+  "count": 325,
   "byId": {
     "-ps5-slim-digital-825gb-s2-61700": {
       "url": "hybrid-products/gaming/ps5-slim-digital-825gb-s2-61700.html",
@@ -2593,6 +2593,14 @@
       "name": "🎮GamePad PS5 Rhythm Blue",
       "warehouse": "(S2)",
       "price": 10700
+    },
+    "sony-playstation-5-slim-digital-825gb-оаэ-s4-80100": {
+      "url": "hybrid-products/gaming/sony-playstation-5-slim-digital-825gb-s4-80100.html",
+      "url_en": "en/hybrid-products/gaming/sony-playstation-5-slim-digital-825gb-s4-80100.html",
+      "cover": "assets/product-images/f95aaad49057003ee5bb2533.jpg",
+      "name": "Sony PlayStation 5 SLIM Digital 825Gb",
+      "warehouse": "(S4)",
+      "price": 80100
     }
   }
 }

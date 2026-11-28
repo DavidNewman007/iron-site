@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-27T17:43:51.412Z",
-  "count": 135,
+  "generated_at": "2026-11-28T16:28:54.339Z",
+  "count": 137,
   "byId": {
     "-whoop-5-0-life-годовая-подписка-s2-34500": {
       "url": "hybrid-products/gadgets/whoop-5-0-life-годовая-подписка-s2-34500.html",
@@ -1081,6 +1081,22 @@
       "name": "Whoop 5.0 SuperKnit Obsidian Peak",
       "warehouse": "(S4)",
       "price": 24100
+    },
+    "google-fitbit-air-berry-s4-11800": {
+      "url": "hybrid-products/gadgets/google-fitbit-air-berry-s4-11800.html",
+      "url_en": "en/hybrid-products/gadgets/google-fitbit-air-berry-s4-11800.html",
+      "cover": "assets/product-images/2ffa2d52407c52f5032fafc2.jpg",
+      "name": "Google Fitbit Air Berry",
+      "warehouse": "(S4)",
+      "price": 11800
+    },
+    "whoop-5-0-superknit-obsidian-peak-сша-s4-23700": {
+      "url": "hybrid-products/gadgets/whoop-5-0-superknit-obsidian-peak-s4-23700.html",
+      "url_en": "en/hybrid-products/gadgets/whoop-5-0-superknit-obsidian-peak-s4-23700.html",
+      "cover": "assets/product-images/14727cb6df731ff8ae6ed8f4.jpg",
+      "name": "Whoop 5.0 SuperKnit Obsidian Peak",
+      "warehouse": "(S4)",
+      "price": 23700
     }
   }
 }

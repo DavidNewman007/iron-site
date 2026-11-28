@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-27T17:43:51.341Z",
-  "count": 291,
+  "generated_at": "2026-11-28T16:28:54.217Z",
+  "count": 293,
   "byId": {
     "-pencil-usb-c-muwa3-s1-9200": {
       "url": "hybrid-products/accessories/pencil-usb-c-muwa3-s1-9200.html",
@@ -2329,6 +2329,22 @@
       "name": "iPad Smart Keyboard Folio Black",
       "warehouse": "(S4)",
       "price": 16500
+    },
+    "-pencil-2-s2-9500": {
+      "url": "hybrid-products/accessories/pencil-2-s2-9500.html",
+      "url_en": "en/hybrid-products/accessories/pencil-2-s2-9500.html",
+      "cover": "assets/product-images/fda497d191e5cb0abebd4faa.jpg",
+      "name": "🖊Pencil 2",
+      "warehouse": "(S2)",
+      "price": 9500
+    },
+    "apple-pencil-usb-c-s4-8100": {
+      "url": "hybrid-products/accessories/apple-pencil-usb-c-s4-8100.html",
+      "url_en": "en/hybrid-products/accessories/apple-pencil-usb-c-s4-8100.html",
+      "cover": "assets/product-images/3d538523d6e220f186331fa3.jpg",
+      "name": "Apple Pencil (USB-C)",
+      "warehouse": "(S4)",
+      "price": 8100
     }
   }
 }
