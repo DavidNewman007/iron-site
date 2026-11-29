@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-28T16:28:53.606Z",
-  "count": 2154,
+  "generated_at": "2026-11-29T16:15:21.578Z",
+  "count": 2157,
   "byId": {
     "macbook-neo-13-a18-pro-8-256gb-indigo-mhff4-hn-a-индия-s1-54500": {
       "url": "hybrid-products/macbook/macbook-neo-13-a18-pro-8-256gb-indigo-mhff4-hn-a-s1-54500.html",
@@ -17233,6 +17233,30 @@
       "name": "MacBook Pro 16 M5 Max 18/40 Core 48+ 2Tb Silver",
       "warehouse": "(S4)",
       "price": 405100
+    },
+    "macbook-air-15-m5-16-512gb-silver-mdv94-ll-a-сша-s1-132100": {
+      "url": "hybrid-products/macbook/macbook-air-15-m5-16-512gb-silver-mdv94-ll-a-s1-132100.html",
+      "url_en": "en/hybrid-products/macbook/macbook-air-15-m5-16-512gb-silver-mdv94-ll-a-s1-132100.html",
+      "cover": "assets/product-images/a6cce842566daf4891aadb3d.jpg",
+      "name": "MacBook Air 15 M5 16+ 512Gb Silver MDV94 LL/A",
+      "warehouse": "(S1)",
+      "price": 132100
+    },
+    "macbook-air-13-m5-16-512gb-blue-mdhh4-сша-s2-110400": {
+      "url": "hybrid-products/macbook/macbook-air-13-m5-16-512gb-blue-mdhh4-s2-110400.html",
+      "url_en": "en/hybrid-products/macbook/macbook-air-13-m5-16-512gb-blue-mdhh4-s2-110400.html",
+      "cover": "assets/product-images/261a8c0931ffe90beac7053f.jpeg",
+      "name": "MacBook Air 13 M5 16+ 512Gb Blue MDHH4",
+      "warehouse": "(S2)",
+      "price": 110400
+    },
+    "macbook-air-13-m5-16-512gb-silver-mdh74-сша-s2-110400": {
+      "url": "hybrid-products/macbook/macbook-air-13-m5-16-512gb-silver-mdh74-s2-110400.html",
+      "url_en": "en/hybrid-products/macbook/macbook-air-13-m5-16-512gb-silver-mdh74-s2-110400.html",
+      "cover": "assets/product-images/5a035a18899fa3843e3aa543.jpeg",
+      "name": "MacBook Air 13 M5 16+ 512Gb Silver MDH74 ✈️",
+      "warehouse": "(S2)",
+      "price": 110400
     }
   }
 }

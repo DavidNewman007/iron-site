@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-28T16:28:53.957Z",
-  "count": 756,
+  "generated_at": "2026-11-29T16:15:21.867Z",
+  "count": 758,
   "byId": {
     "-airpods-4-mxp63-s1-10800": {
       "url": "hybrid-products/airpods/airpods-4-mxp63-s1-10800.html",
@@ -6049,6 +6049,22 @@
       "name": "AirPods Max USB-C Midnight",
       "warehouse": "(S4)",
       "price": 40500
+    },
+    "airpods-max-2-midnight-европа-s3-47800": {
+      "url": "hybrid-products/airpods/airpods-max-2-midnight-s3-47800.html",
+      "url_en": "en/hybrid-products/airpods/airpods-max-2-midnight-s3-47800.html",
+      "cover": "assets/product-images/1611732bf1dd6c4e9030627a.jpg",
+      "name": "AirPods Max 2 Midnight",
+      "warehouse": "(S3)",
+      "price": 47800
+    },
+    "airpods-max-2-purple-европа-s3-42900": {
+      "url": "hybrid-products/airpods/airpods-max-2-purple-s3-42900.html",
+      "url_en": "en/hybrid-products/airpods/airpods-max-2-purple-s3-42900.html",
+      "cover": "assets/product-images/ed05f9e1384c6ce6df3cef52.jpg",
+      "name": "AirPods Max 2 Purple",
+      "warehouse": "(S3)",
+      "price": 42900
     }
   }
 }
