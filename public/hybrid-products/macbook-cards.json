@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-30T20:11:10.422Z",
-  "count": 2164,
+  "generated_at": "2026-12-02T03:52:26.104Z",
+  "count": 2165,
   "byId": {
     "macbook-neo-13-a18-pro-8-256gb-indigo-mhff4-hn-a-индия-s1-54500": {
       "url": "hybrid-products/macbook/macbook-neo-13-a18-pro-8-256gb-indigo-mhff4-hn-a-s1-54500.html",
@@ -17313,6 +17313,14 @@
       "name": "MacBook Air 15 M5 16+ 512Gb Midnight MDVH4",
       "warehouse": "(S2)",
       "price": 131000
+    },
+    "macbook-air-15-m5-16-512gb-blue-mdvq4-сша-s2-129900": {
+      "url": "hybrid-products/macbook/macbook-air-15-m5-16-512gb-blue-mdvq4-s2-129900.html",
+      "url_en": "en/hybrid-products/macbook/macbook-air-15-m5-16-512gb-blue-mdvq4-s2-129900.html",
+      "cover": "assets/product-images/938a35fbb95576f2c524576a.jpg",
+      "name": "MacBook Air 15 M5 16+ 512Gb Blue MDVQ4",
+      "warehouse": "(S2)",
+      "price": 129900
     }
   }
 }

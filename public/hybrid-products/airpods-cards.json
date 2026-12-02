@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-30T20:11:10.657Z",
-  "count": 759,
+  "generated_at": "2026-12-02T03:52:26.400Z",
+  "count": 766,
   "byId": {
     "-airpods-4-mxp63-s1-10800": {
       "url": "hybrid-products/airpods/airpods-4-mxp63-s1-10800.html",
@@ -6073,6 +6073,62 @@
       "name": "🎧AirPods Max 2024 Midnight",
       "warehouse": "(S2)",
       "price": 42100
+    },
+    "-airpods-5-wireless-s2-17500": {
+      "url": "hybrid-products/airpods/airpods-5-wireless-s2-17500.html",
+      "url_en": "en/hybrid-products/airpods/airpods-5-wireless-s2-17500.html",
+      "cover": "assets/product-images/b971cee99de17a92f4f0ca43.jpg",
+      "name": "🔈AirPods 5 Wireless",
+      "warehouse": "(S2)",
+      "price": 17500
+    },
+    "airpods-4-европа-s3-12100": {
+      "url": "hybrid-products/airpods/airpods-4-s3-12100.html",
+      "url_en": "en/hybrid-products/airpods/airpods-4-s3-12100.html",
+      "cover": "assets/product-images/3555e4ead0e3b73f337a6856.jpg",
+      "name": "AirPods 4",
+      "warehouse": "(S3)",
+      "price": 12100
+    },
+    "airpods-5-wireless-европа-s3-18000": {
+      "url": "hybrid-products/airpods/airpods-5-wireless-s3-18000.html",
+      "url_en": "en/hybrid-products/airpods/airpods-5-wireless-s3-18000.html",
+      "cover": "assets/product-images/b971cee99de17a92f4f0ca43.jpg",
+      "name": "AirPods 5 Wireless",
+      "warehouse": "(S3)",
+      "price": 18000
+    },
+    "airpods-max-2024-orange-европа-s3-41700": {
+      "url": "hybrid-products/airpods/airpods-max-2024-orange-s3-41700.html",
+      "url_en": "en/hybrid-products/airpods/airpods-max-2024-orange-s3-41700.html",
+      "cover": "assets/product-images/f1c4a3b965fedf7aa19000e5.jpg",
+      "name": "AirPods Max 2024 Orange",
+      "warehouse": "(S3)",
+      "price": 41700
+    },
+    "airpods-max-2024-purple-европа-s3-41400": {
+      "url": "hybrid-products/airpods/airpods-max-2024-purple-s3-41400.html",
+      "url_en": "en/hybrid-products/airpods/airpods-max-2024-purple-s3-41400.html",
+      "cover": "assets/product-images/ed05f9e1384c6ce6df3cef52.jpg",
+      "name": "AirPods Max 2024 Purple",
+      "warehouse": "(S3)",
+      "price": 41400
+    },
+    "airpods-max-2024-starlight-европа-s3-43300": {
+      "url": "hybrid-products/airpods/airpods-max-2024-starlight-s3-43300.html",
+      "url_en": "en/hybrid-products/airpods/airpods-max-2024-starlight-s3-43300.html",
+      "cover": "assets/product-images/3fc3b26680f7e3f1f7024395.jpg",
+      "name": "AirPods Max 2024 Starlight",
+      "warehouse": "(S3)",
+      "price": 43300
+    },
+    "airpods-max-2-orange-европа-s3-44500": {
+      "url": "hybrid-products/airpods/airpods-max-2-orange-s3-44500.html",
+      "url_en": "en/hybrid-products/airpods/airpods-max-2-orange-s3-44500.html",
+      "cover": "assets/product-images/f1c4a3b965fedf7aa19000e5.jpg",
+      "name": "AirPods Max 2 Orange",
+      "warehouse": "(S3)",
+      "price": 44500
     }
   }
 }
