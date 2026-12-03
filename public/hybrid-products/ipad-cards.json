@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-02T03:52:25.970Z",
-  "count": 1863,
+  "generated_at": "2026-12-03T08:38:04.391Z",
+  "count": 1868,
   "byId": {
     "ipad-11-a16-wi-fi-128gb-blue-j-a-япония-s1-31600": {
       "url": "hybrid-products/ipad/ipad-11-a16-wi-fi-128gb-blue-j-a-s1-31600.html",
@@ -14905,6 +14905,46 @@
       "name": "iPad Air 13 M4 1TB Purple Wi-Fi",
       "warehouse": "(S3)",
       "price": 151100
+    },
+    "ipad-11-128-pink-wi-fi-сша-s3-44500": {
+      "url": "hybrid-products/ipad/ipad-11-128-pink-wi-fi-s3-44500.html",
+      "url_en": "en/hybrid-products/ipad/ipad-11-128-pink-wi-fi-s3-44500.html",
+      "cover": "assets/product-images/106bcc4b2cba9216a4ff8d4b.jpg",
+      "name": "iPad 11 128 Pink Wi-Fi",
+      "warehouse": "(S3)",
+      "price": 44500
+    },
+    "ipad-11-128-silver-wi-fi-сша-s3-44600": {
+      "url": "hybrid-products/ipad/ipad-11-128-silver-wi-fi-s3-44600.html",
+      "url_en": "en/hybrid-products/ipad/ipad-11-128-silver-wi-fi-s3-44600.html",
+      "cover": "assets/product-images/583a2d3c9183b1410db105a8.jpg",
+      "name": "iPad 11 128 Silver Wi-Fi",
+      "warehouse": "(S3)",
+      "price": 44600
+    },
+    "ipad-air-11-m4-128-gray-wi-fi-сша-s3-68800": {
+      "url": "hybrid-products/ipad/ipad-air-11-m4-128-gray-wi-fi-s3-68800.html",
+      "url_en": "en/hybrid-products/ipad/ipad-air-11-m4-128-gray-wi-fi-s3-68800.html",
+      "cover": "assets/product-images/1015822120f43a1d16bf70b2.jpg",
+      "name": "iPad Air 11 M4 128 Gray Wi-Fi",
+      "warehouse": "(S3)",
+      "price": 68800
+    },
+    "ipad-air-11-m4-256-gray-wi-fi-сша-s3-80800": {
+      "url": "hybrid-products/ipad/ipad-air-11-m4-256-gray-wi-fi-s3-80800.html",
+      "url_en": "en/hybrid-products/ipad/ipad-air-11-m4-256-gray-wi-fi-s3-80800.html",
+      "cover": "assets/product-images/1015822120f43a1d16bf70b2.jpg",
+      "name": "iPad Air 11 M4 256 Gray Wi-Fi",
+      "warehouse": "(S3)",
+      "price": 80800
+    },
+    "ipad-air-13-m4-512-blue-lte-сша-s3-147900": {
+      "url": "hybrid-products/ipad/ipad-air-13-m4-512-blue-lte-s3-147900.html",
+      "url_en": "en/hybrid-products/ipad/ipad-air-13-m4-512-blue-lte-s3-147900.html",
+      "cover": "assets/product-images/944bb51eb683e05e6a04d4f8.jpg",
+      "name": "iPad Air 13 M4 512 Blue LTE",
+      "warehouse": "(S3)",
+      "price": 147900
     }
   }
 }

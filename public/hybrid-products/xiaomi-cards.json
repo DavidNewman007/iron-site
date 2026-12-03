@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-02T03:52:26.977Z",
-  "count": 2840,
+  "generated_at": "2026-12-03T08:38:05.645Z",
+  "count": 2849,
   "byId": {
     "xiaomi-15-5g-12-256-green-европа-s3-53000": {
       "url": "hybrid-products/xiaomi/xiaomi-15-5g-12-256-green-s3-53000.html",
@@ -22721,6 +22721,78 @@
       "name": "Poco F9 Ultra 16/512 Black",
       "warehouse": "(S3)",
       "price": 76900
+    },
+    "redmi-note-17-6-128-purple-nfc-европа-s3-23000": {
+      "url": "hybrid-products/xiaomi/redmi-note-17-6-128-purple-nfc-s3-23000.html",
+      "url_en": "en/hybrid-products/xiaomi/redmi-note-17-6-128-purple-nfc-s3-23000.html",
+      "cover": "assets/product-images/ac307f838a17a9986af3c24e.jpg",
+      "name": "Redmi Note 17 6/128 Purple (NFC)",
+      "warehouse": "(S3)",
+      "price": 23000
+    },
+    "redmi-note-17-6-128-sky-teal-nfc-европа-s3-23000": {
+      "url": "hybrid-products/xiaomi/redmi-note-17-6-128-sky-teal-nfc-s3-23000.html",
+      "url_en": "en/hybrid-products/xiaomi/redmi-note-17-6-128-sky-teal-nfc-s3-23000.html",
+      "cover": "assets/product-images/b3137227663a166713e51819.jpg",
+      "name": "Redmi Note 17 6/128 Sky Teal (NFC)",
+      "warehouse": "(S3)",
+      "price": 23000
+    },
+    "redmi-note-17-6-256-sky-teal-nfc-европа-s3-24800": {
+      "url": "hybrid-products/xiaomi/redmi-note-17-6-256-sky-teal-nfc-s3-24800.html",
+      "url_en": "en/hybrid-products/xiaomi/redmi-note-17-6-256-sky-teal-nfc-s3-24800.html",
+      "cover": "assets/product-images/b3137227663a166713e51819.jpg",
+      "name": "Redmi Note 17 6/256 Sky Teal (NFC)",
+      "warehouse": "(S3)",
+      "price": 24800
+    },
+    "redmi-note-17-pro-8-256-black-nfc-европа-s3-32500": {
+      "url": "hybrid-products/xiaomi/redmi-note-17-pro-8-256-black-nfc-s3-32500.html",
+      "url_en": "en/hybrid-products/xiaomi/redmi-note-17-pro-8-256-black-nfc-s3-32500.html",
+      "cover": "assets/product-images/22173115962fa1942a03f52a.jpg",
+      "name": "Redmi Note 17 Pro 8/256 Black (NFC)",
+      "warehouse": "(S3)",
+      "price": 32500
+    },
+    "redmi-note-17-pro-8-256-purple-nfc-европа-s3-32500": {
+      "url": "hybrid-products/xiaomi/redmi-note-17-pro-8-256-purple-nfc-s3-32500.html",
+      "url_en": "en/hybrid-products/xiaomi/redmi-note-17-pro-8-256-purple-nfc-s3-32500.html",
+      "cover": "assets/product-images/fd08ced0420a38cf1e55bf59.jpg",
+      "name": "Redmi Note 17 Pro 8/256 Purple (NFC)",
+      "warehouse": "(S3)",
+      "price": 32500
+    },
+    "redmi-note-17-pro-8-256-satin-orange-nfc-европа-s3-32500": {
+      "url": "hybrid-products/xiaomi/redmi-note-17-pro-8-256-satin-orange-nfc-s3-32500.html",
+      "url_en": "en/hybrid-products/xiaomi/redmi-note-17-pro-8-256-satin-orange-nfc-s3-32500.html",
+      "cover": "assets/product-images/bd6576a435b3319137096ea3.jpg",
+      "name": "Redmi Note 17 Pro 8/256 Satin Orange (NFC)",
+      "warehouse": "(S3)",
+      "price": 32500
+    },
+    "poco-x8-pro-8-256-black-европа-s3-37900": {
+      "url": "hybrid-products/xiaomi/poco-x8-pro-8-256-black-s3-37900.html",
+      "url_en": "en/hybrid-products/xiaomi/poco-x8-pro-8-256-black-s3-37900.html",
+      "cover": "assets/product-images/127bfacc5f93ad8b6a4c17ab.jpg",
+      "name": "Poco X8 Pro 8/256 Black",
+      "warehouse": "(S3)",
+      "price": 37900
+    },
+    "poco-x8-pro-12-512-black-европа-s3-42000": {
+      "url": "hybrid-products/xiaomi/poco-x8-pro-12-512-black-s3-42000.html",
+      "url_en": "en/hybrid-products/xiaomi/poco-x8-pro-12-512-black-s3-42000.html",
+      "cover": "assets/product-images/127bfacc5f93ad8b6a4c17ab.jpg",
+      "name": "Poco X8 Pro 12/512 Black",
+      "warehouse": "(S3)",
+      "price": 42000
+    },
+    "poco-x8-pro-12-512-yellow-европа-s3-42000": {
+      "url": "hybrid-products/xiaomi/poco-x8-pro-12-512-yellow-s3-42000.html",
+      "url_en": "en/hybrid-products/xiaomi/poco-x8-pro-12-512-yellow-s3-42000.html",
+      "cover": "assets/product-images/d775171ba24e4d680f539c90.jpg",
+      "name": "Poco X8 Pro 12/512 Yellow",
+      "warehouse": "(S3)",
+      "price": 42000
     }
   }
 }
