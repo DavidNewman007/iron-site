@@ -106,8 +106,8 @@
     [C.partFrom]: { label: "Откуда запчасть" },
     [C.source]: { label: "Источник клиента" },
     // Без door: сама правка ничего не шлёт. Отправить на новый номер — кнопкой «Отправить статус ещё раз».
-    [C.contactName]: { label: "Имя того, кто на связи" },
-    [C.contactPhone]: { label: "Телефон того, кто на связи", tel: true },
+    [C.contactName]: { label: "Имя того, кто на связи", door: true },
+    [C.contactPhone]: { label: "Телефон того, кто на связи", door: true, tel: true },
     [C.pass]: { label: "Пароль устройства 🔑", area: true },
     [C.type]: { label: "Тип сделки", door: true },
     [C.imei]: { label: "IMEI / S\\N", door: true }, // AD1 в таблице — «IMEI / S\N» (28.09.2026)
@@ -4877,7 +4877,8 @@
       const url = CFG.doors[di]; if (!url) continue;
       const internal=dealKey(list.find(ch=>ch.c===C.type)?.v??cell(S.byNum.get(String(num))||{cells:{}},C.type))==='internal';
       if(internal&&di===1)continue;
-      const outgoing=list.filter(ch=>!F[ch.c]?.tel||JSON.stringify(phones(ch.old).map(p=>p.d))!==JSON.stringify(phones(ch.w??ch.v).map(p=>p.d)));
+      const outgoing=list.filter(ch=> (di===0 || ![C.contactName,C.contactPhone].includes(ch.c)) &&
+        (!F[ch.c]?.tel||JSON.stringify(phones(ch.old).map(p=>p.d))!==JSON.stringify(phones(ch.w??ch.v).map(p=>p.d))));
       if(!outgoing.some(ch=>F[ch.c]?.door))continue;
       const body=JSON.stringify({token:S.token,row,num,force,changes:outgoing.map(ch=>({col:ch.c+1,value:String(ch.w??ch.v??''),old:String(ch.old??'')}))});
       if (only && !only.includes(di)) continue;
@@ -4941,6 +4942,12 @@
         if (location.hash === "#/" + num && ![...S.dirty.keys()].some(k => k.startsWith(r.row + ":"))) renderCard(num);
       }
       const errs = (j?.results || []).flatMap(x => x.errors || []);
+      const contactErrors = (j?.results || []).filter(x => x.errors?.length && [C.name,C.phone,C.contactName,C.contactPhone].includes(x.col - 1));
+      if (contactErrors.length) {
+        const contacts = list.filter(ch => contactErrors.some(result => result.col === ch.c + 1));
+        toast(`№${num}: заказ сохранён, но Google Контакты не обновились`, { label: "Повторить", run: () => doorInBackground(r, num, contacts, [0]) }, 60000);
+        return;
+      }
       if (!told || errs.length) toast(`№${num}: ${doorReport(j, list, r)}`, null, true);
     }).catch(e => toast(`№${num}: записано в таблицу, но ${e.failed?.includes(1) || !e.failed ? "уведомления НЕ ушли" : "часть обработки не прошла"} — ${e.message}`, { label: "Повторить", run: () => doorInBackground(r, num, list, e.failed) }, 60000));
   }
@@ -5028,7 +5035,7 @@
       toast((DEMO ? "Сохранено (демо — в таблицу не пишется)" : dkNow==='internal'?'Внутренний ремонт сохранён ✓ Клиентские уведомления отключены': dkNow === "reminder" ? "Напоминание сохранено ✓ Без автоматических сообщений" : quiet.length && !all.some(ch => F[ch.c]?.door) ? "Закрыт без уведомления ✓ Клиенту ничего не отправлено" : all.some(ch => F[ch.c]?.door) ? `Сохранено ✓${others.size ? ` (и у ${others.size} устр. группы)` : ""} Уведомления отправляются…` : "Сохранено ✓") + skMsg, null, true);
       // Вписали номер на связи в идущий заказ и статус не меняли — предложить отправить ему статус.
       const cp = list.find(ch => ch.c === C.contactPhone);
-      if (cp && phones(cp.v).length && !stCh && !isSilent(cell(r, C.status)) && !all.some(ch => F[ch.c]?.door))
+      if (cp && phones(cp.v).length && !stCh && !isSilent(cell(r, C.status)) && !all.some(ch => F[ch.c]?.door && ![C.contactName, C.contactPhone].includes(ch.c)))
         toast(`№${num}: номер на связи сохранён — дальше уведомления по заказу пойдут ему`, { label: "Отправить ему текущий статус", run: () => resendStatus(r) }, 20000);
       // Двери по очереди: сначала эта строка, потом остальные строки группы.
       [[r, list], ...others].reduce((p, [x, l]) => p.then(() => l.length ? doorInBackground(x, String(cell(x, C.num)).trim(), l) : null), Promise.resolve());
