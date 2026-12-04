@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-03T08:38:05.324Z",
-  "count": 137,
+  "generated_at": "2026-12-04T16:12:41.736Z",
+  "count": 140,
   "byId": {
     "-whoop-5-0-life-годовая-подписка-s2-34500": {
       "url": "hybrid-products/gadgets/whoop-5-0-life-годовая-подписка-s2-34500.html",
@@ -1097,6 +1097,30 @@
       "name": "Whoop 5.0 SuperKnit Obsidian Peak",
       "warehouse": "(S4)",
       "price": 23700
+    },
+    "-canon-powershot-g7-x-mark-iii-black-s2-108800": {
+      "url": "hybrid-products/gadgets/canon-powershot-g7-x-mark-iii-black-s2-108800.html",
+      "url_en": "en/hybrid-products/gadgets/canon-powershot-g7-x-mark-iii-black-s2-108800.html",
+      "cover": "assets/product-images/333874f719a026e25cd64d37.jpg",
+      "name": "📷Canon PowerShot G7 X Mark III, Black",
+      "warehouse": "(S2)",
+      "price": 108800
+    },
+    "whoop-5-0-superknit-obsidian-peak-сша-s4-23100": {
+      "url": "hybrid-products/gadgets/whoop-5-0-superknit-obsidian-peak-s4-23100.html",
+      "url_en": "en/hybrid-products/gadgets/whoop-5-0-superknit-obsidian-peak-s4-23100.html",
+      "cover": "assets/product-images/14727cb6df731ff8ae6ed8f4.jpg",
+      "name": "Whoop 5.0 SuperKnit Obsidian Peak",
+      "warehouse": "(S4)",
+      "price": 23100
+    },
+    "whoop-mg-superknit-luxe-obsidian-life-сша-s4-33700": {
+      "url": "hybrid-products/gadgets/whoop-mg-superknit-luxe-obsidian-life-s4-33700.html",
+      "url_en": "en/hybrid-products/gadgets/whoop-mg-superknit-luxe-obsidian-life-s4-33700.html",
+      "cover": "assets/product-images/dc19fcde756b291fbf288162.jpg",
+      "name": "Whoop MG SuperKnit Luxe Obsidian Life",
+      "warehouse": "(S4)",
+      "price": 33700
     }
   }
 }

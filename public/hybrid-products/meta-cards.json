@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-03T08:38:05.416Z",
-  "count": 618,
+  "generated_at": "2026-12-04T16:12:41.828Z",
+  "count": 628,
   "byId": {
     "-oakley-hstn-black-prizm-black-polarized-145-51-size-c-s1-39100": {
       "url": "hybrid-products/meta/oakley-hstn-black-prizm-black-polarized-145-51-size-c-s1-39100.html",
@@ -4945,6 +4945,86 @@
       "name": "Ray-Ban Meta Wayfarer (Gen 2) S50, Matte Black/Clear (RW4012)",
       "warehouse": "(S2)",
       "price": 36900
+    },
+    "-oakley-hstn-black-prizm-black-polarized-145-51-size-c-s1-38200": {
+      "url": "hybrid-products/meta/oakley-hstn-black-prizm-black-polarized-145-51-size-c-s1-38200.html",
+      "url_en": "en/hybrid-products/meta/oakley-hstn-black-prizm-black-polarized-145-51-size-c-s1-38200.html",
+      "cover": "assets/product-images/66575747d0327e9598d95e50.jpg",
+      "name": "👓 Oakley HSTN Black Prizm Black Polarized 145 - 51 Size C",
+      "warehouse": "(S1)",
+      "price": 38200
+    },
+    "-skyler-gen-2-shiny-black-g15-green-150-52-size-c-601-s1-37300": {
+      "url": "hybrid-products/meta/skyler-gen-2-shiny-black-g15-green-150-52-size-c-601-s1-37300.html",
+      "url_en": "en/hybrid-products/meta/skyler-gen-2-shiny-black-g15-green-150-52-size-c-601-s1-37300.html",
+      "cover": "assets/product-images/aadad7db98276a988d3a73b3.jpg",
+      "name": "👓 Skyler (Gen 2) Shiny Black G15 Green 150 - 52 Size C 601/",
+      "warehouse": "(S1)",
+      "price": 37300
+    },
+    "meta-wayfarer-gen-3-grey-matte-black-150-50-size-s4-48900": {
+      "url": "hybrid-products/meta/meta-wayfarer-gen-3-grey-matte-black-150-50-size-s4-48900.html",
+      "url_en": "en/hybrid-products/meta/meta-wayfarer-gen-3-grey-matte-black-150-50-size-s4-48900.html",
+      "cover": "assets/product-images/d559e797f3c2ed38de5dbc32.jpg",
+      "name": "Meta Wayfarer (Gen 3) Grey Matte Black 150 - 50 Size",
+      "warehouse": "(S4)",
+      "price": 48900
+    },
+    "meta-wayfarer-gen-3-trs-aquamarine-transp-black-150-50-size-s4-48900": {
+      "url": "hybrid-products/meta/meta-wayfarer-gen-3-trs-aquamarine-transp-black-150-50-size-s4-48900.html",
+      "url_en": "en/hybrid-products/meta/meta-wayfarer-gen-3-trs-aquamarine-transp-black-150-50-size-s4-48900.html",
+      "cover": "assets/product-images/da6453b40a7b2e92cfbc38c7.jpg",
+      "name": "Meta Wayfarer (Gen 3) TRS Aquamarine Transp. Black 150 - 50 Size",
+      "warehouse": "(S4)",
+      "price": 48900
+    },
+    "meta-wayfarer-gen-3-g15-green-havana-155-53-size-s4-48900": {
+      "url": "hybrid-products/meta/meta-wayfarer-gen-3-g15-green-havana-155-53-size-s4-48900.html",
+      "url_en": "en/hybrid-products/meta/meta-wayfarer-gen-3-g15-green-havana-155-53-size-s4-48900.html",
+      "cover": "assets/product-images/15c95968e87da5792adfe668.jpg",
+      "name": "Meta Wayfarer (Gen 3) G15 Green Havana 155 - 53 Size",
+      "warehouse": "(S4)",
+      "price": 48900
+    },
+    "meta-wayfarer-gen-3-g15-green-havana-150-50-size-s4-48900": {
+      "url": "hybrid-products/meta/meta-wayfarer-gen-3-g15-green-havana-150-50-size-s4-48900.html",
+      "url_en": "en/hybrid-products/meta/meta-wayfarer-gen-3-g15-green-havana-150-50-size-s4-48900.html",
+      "cover": "assets/product-images/15c95968e87da5792adfe668.jpg",
+      "name": "Meta Wayfarer (Gen 3) G15 Green Havana 150 - 50 Size",
+      "warehouse": "(S4)",
+      "price": 48900
+    },
+    "meta-aviator-gen-3-trs-g-green-shiny-black-150-54-size-s4-48900": {
+      "url": "hybrid-products/meta/meta-aviator-gen-3-trs-g-green-shiny-black-150-54-size-s4-48900.html",
+      "url_en": "en/hybrid-products/meta/meta-aviator-gen-3-trs-g-green-shiny-black-150-54-size-s4-48900.html",
+      "cover": "assets/product-images/8e0f37ae416c46410a54265b.jpg",
+      "name": "Meta Aviator (Gen 3) TRS G. Green Shiny Black 150 - 54 Size",
+      "warehouse": "(S4)",
+      "price": 48900
+    },
+    "meta-aviator-gen-3-trs-jade-transp-umber-150-54-size-s4-48900": {
+      "url": "hybrid-products/meta/meta-aviator-gen-3-trs-jade-transp-umber-150-54-size-s4-48900.html",
+      "url_en": "en/hybrid-products/meta/meta-aviator-gen-3-trs-jade-transp-umber-150-54-size-s4-48900.html",
+      "cover": "assets/product-images/d72db9faa9965b9cd3caa0ae.jpg",
+      "name": "Meta Aviator (Gen 3) TRS Jade Transp. Umber 150 - 54 Size",
+      "warehouse": "(S4)",
+      "price": 48900
+    },
+    "meta-aviator-gen-3-b15-havana-150-54-size-s4-48900": {
+      "url": "hybrid-products/meta/meta-aviator-gen-3-b15-havana-150-54-size-s4-48900.html",
+      "url_en": "en/hybrid-products/meta/meta-aviator-gen-3-b15-havana-150-54-size-s4-48900.html",
+      "cover": "assets/product-images/276493a36a5cbe2466258419.jpg",
+      "name": "Meta Aviator (Gen 3) B15 Havana 150 - 54 Size",
+      "warehouse": "(S4)",
+      "price": 48900
+    },
+    "meta-zena-gen-3-trs-copper-milky-grey-lilac-150-49-size-s4-48700": {
+      "url": "hybrid-products/meta/meta-zena-gen-3-trs-copper-milky-grey-lilac-150-49-size-s4-48700.html",
+      "url_en": "en/hybrid-products/meta/meta-zena-gen-3-trs-copper-milky-grey-lilac-150-49-size-s4-48700.html",
+      "cover": "assets/product-images/a6e5d1521e75d212003657b0.jpg",
+      "name": "Meta Zena (Gen 3) TRS Copper Milky Grey Lilac 150 - 49 Size",
+      "warehouse": "(S4)",
+      "price": 48700
     }
   }
 }

@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-03T08:38:05.242Z",
-  "count": 330,
+  "generated_at": "2026-12-04T16:12:41.658Z",
+  "count": 333,
   "byId": {
     "-ps5-slim-digital-825gb-s2-61700": {
       "url": "hybrid-products/gaming/ps5-slim-digital-825gb-s2-61700.html",
@@ -2641,6 +2641,30 @@
       "name": "🎮PS5 Slim Disk 1TB",
       "warehouse": "(S2)",
       "price": 86100
+    },
+    "oculus-meta-quest-3s-128gb-white-сша-s4-36600": {
+      "url": "hybrid-products/gaming/oculus-meta-quest-3s-128gb-white-s4-36600.html",
+      "url_en": "en/hybrid-products/gaming/oculus-meta-quest-3s-128gb-white-s4-36600.html",
+      "cover": "assets/product-images/a386ff5f4e9b678375ab6f31.jpg",
+      "name": "Oculus Meta Quest 3s 128Gb White",
+      "warehouse": "(S4)",
+      "price": 36600
+    },
+    "oculus-meta-quest-3s-256gb-white-сша-s4-45200": {
+      "url": "hybrid-products/gaming/oculus-meta-quest-3s-256gb-white-s4-45200.html",
+      "url_en": "en/hybrid-products/gaming/oculus-meta-quest-3s-256gb-white-s4-45200.html",
+      "cover": "assets/product-images/a386ff5f4e9b678375ab6f31.jpg",
+      "name": "Oculus Meta Quest 3s 256Gb White",
+      "warehouse": "(S4)",
+      "price": 45200
+    },
+    "sony-playstation-5-slim-digital-825gb-оаэ-s4-82100": {
+      "url": "hybrid-products/gaming/sony-playstation-5-slim-digital-825gb-s4-82100.html",
+      "url_en": "en/hybrid-products/gaming/sony-playstation-5-slim-digital-825gb-s4-82100.html",
+      "cover": "assets/product-images/f95aaad49057003ee5bb2533.jpg",
+      "name": "Sony PlayStation 5 SLIM Digital 825Gb",
+      "warehouse": "(S4)",
+      "price": 82100
     }
   }
 }

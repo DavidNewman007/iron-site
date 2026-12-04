@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-03T08:38:05.222Z",
-  "count": 386,
+  "generated_at": "2026-12-04T16:12:41.634Z",
+  "count": 393,
   "byId": {
     "samsung-galaxy-buds-3-silver-оаэ-s2-9400": {
       "url": "hybrid-products/audio/samsung-galaxy-buds-3-silver-s2-9400.html",
@@ -3089,6 +3089,62 @@
       "name": "Samsung Galaxy Buds 3 FE Black",
       "warehouse": "(S4)",
       "price": 9900
+    },
+    "buds-4-pro-black-оаэ-s2-16800": {
+      "url": "hybrid-products/audio/buds-4-pro-black-s2-16800.html",
+      "url_en": "en/hybrid-products/audio/buds-4-pro-black-s2-16800.html",
+      "cover": "assets/product-images/0b9239fcfeaf320a424faecf.jpg",
+      "name": "Buds 4 Pro Black",
+      "warehouse": "(S2)",
+      "price": 16800
+    },
+    "яндекс-станция-з-серый-s2-28600": {
+      "url": "hybrid-products/audio/яндекс-станция-з-серый-s2-28600.html",
+      "url_en": "en/hybrid-products/audio/яндекс-станция-з-серый-s2-28600.html",
+      "cover": "assets/product-images/e1b3c932a11f1c334824e561.jpg",
+      "name": "Яндекс Станция З Серый",
+      "warehouse": "(S2)",
+      "price": 28600
+    },
+    "samsung-galaxy-buds-3-fe-black-s4-10200": {
+      "url": "hybrid-products/audio/samsung-galaxy-buds-3-fe-black-s4-10200.html",
+      "url_en": "en/hybrid-products/audio/samsung-galaxy-buds-3-fe-black-s4-10200.html",
+      "cover": "assets/product-images/a3b34431d408ef785d89cc50.jpg",
+      "name": "Samsung Galaxy Buds 3 FE Black",
+      "warehouse": "(S4)",
+      "price": 10200
+    },
+    "samsung-galaxy-buds-3-pro-silver-s4-13900": {
+      "url": "hybrid-products/audio/samsung-galaxy-buds-3-pro-silver-s4-13900.html",
+      "url_en": "en/hybrid-products/audio/samsung-galaxy-buds-3-pro-silver-s4-13900.html",
+      "cover": "assets/product-images/9022d9cab6ca8a2548b24a40.jpeg",
+      "name": "Samsung Galaxy Buds 3 Pro Silver",
+      "warehouse": "(S4)",
+      "price": 13900
+    },
+    "samsung-galaxy-buds-4-white-s4-12600": {
+      "url": "hybrid-products/audio/samsung-galaxy-buds-4-white-s4-12600.html",
+      "url_en": "en/hybrid-products/audio/samsung-galaxy-buds-4-white-s4-12600.html",
+      "cover": "assets/product-images/ba363b8c7973322570287f8a.jpg",
+      "name": "Samsung Galaxy Buds 4 White",
+      "warehouse": "(S4)",
+      "price": 12600
+    },
+    "samsung-galaxy-buds-4-pro-black-s4-16000": {
+      "url": "hybrid-products/audio/samsung-galaxy-buds-4-pro-black-s4-16000.html",
+      "url_en": "en/hybrid-products/audio/samsung-galaxy-buds-4-pro-black-s4-16000.html",
+      "cover": "assets/product-images/0b9239fcfeaf320a424faecf.jpg",
+      "name": "Samsung Galaxy Buds 4 Pro Black",
+      "warehouse": "(S4)",
+      "price": 16000
+    },
+    "samsung-galaxy-buds-4-pro-pink-s4-18400": {
+      "url": "hybrid-products/audio/samsung-galaxy-buds-4-pro-pink-s4-18400.html",
+      "url_en": "en/hybrid-products/audio/samsung-galaxy-buds-4-pro-pink-s4-18400.html",
+      "cover": "assets/product-images/9c24473bcf3b07c8103dfb49.jpg",
+      "name": "Samsung Galaxy Buds 4 Pro Pink",
+      "warehouse": "(S4)",
+      "price": 18400
     }
   }
 }

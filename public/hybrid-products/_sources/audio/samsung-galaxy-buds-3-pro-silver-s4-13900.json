@@ -1,0 +1,86 @@
+{
+  "product_id": "samsung-galaxy-buds-3-pro-silver-s4-13900",
+  "category": "audio",
+  "file_slug": "samsung-galaxy-buds-3-pro-silver-s4-13900",
+  "name": "Samsung Galaxy Buds 3 Pro Silver",
+  "country": "",
+  "warehouse": "(S4)",
+  "price": 13900,
+  "catalog_url": "https://sochi.dr-store.ru/audio/naushniki/samsung-buds/samsung-galaxy-buds-3-pro-silver-besprovodnye-naushniki",
+  "catalog_title": "Samsung Galaxy Buds 3 Pro Silve",
+  "specs": [
+    {
+      "key": "Тип устройства",
+      "value": "Беспроводные наушники TWS (True Wireless Stereo)"
+    },
+    {
+      "key": "Тип конструкции",
+      "value": "Внутриканальные"
+    },
+    {
+      "key": "Система активного шумоподавления",
+      "value": "Есть"
+    },
+    {
+      "key": "Встроенный микрофон",
+      "value": "Есть"
+    },
+    {
+      "key": "Беспроводная связь",
+      "value": "Bluetooth 5.4"
+    },
+    {
+      "key": "Ёмкость аккумулятора",
+      "value": "Наушник — 53 мАч, футляр — 515 мАч"
+    },
+    {
+      "key": "Разъём питания",
+      "value": "USB-C на футляре"
+    },
+    {
+      "key": "Время работы",
+      "value": "Без шумоподавления — до 7 ч на одном заряде и до 30 ч с футляром. С шумоподавлением — до 6 ч на одном заряде и до 26 ч с футляром"
+    },
+    {
+      "key": "Вес",
+      "value": "5,4 г (один наушник)"
+    },
+    {
+      "key": "Вес кейса",
+      "value": "46,5 г"
+    },
+    {
+      "key": "Цвет",
+      "value": "Серебристый (Silver)"
+    },
+    {
+      "key": "Стандарт влагозащиты",
+      "value": "IP57 для наушников"
+    },
+    {
+      "key": "Управление",
+      "value": "Сенсорное (касания)"
+    }
+  ],
+  "images_remote": [
+    "https://sochi.dr-store.ru/image/cache/catalog/glav_11zon-5-1200x1200.jpeg",
+    "https://sochi.dr-store.ru/image/cache/catalog/2_11zon-5-1200x1200.jpeg",
+    "https://sochi.dr-store.ru/image/cache/catalog/3_11zon-5-1200x1200.jpeg",
+    "https://sochi.dr-store.ru/image/cache/catalog/4_11zon-5-1200x1200.jpeg",
+    "https://sochi.dr-store.ru/image/cache/catalog/new products/Samsung_Galaxy_Buds_Core_Black_Wireless_Headphones/Samsung_Galaxy_Buds_Core_Black_Wireless_Headphones-0-1200x1200.jpg",
+    "https://sochi.dr-store.ru/image/cache/catalog/demo-prostore/products/audio/buds-4pro/buds-4pro-dr-store-12-1200x1200.jpg",
+    "https://sochi.dr-store.ru/image/cache/catalog/new products/besprovodnye-naushniki-samsung-galaxy-buds-3-fe-black/besprovodnye-naushniki-samsung-galaxy-buds-3-fe-black-1200x1200.jpg",
+    "https://sochi.dr-store.ru/image/cache/catalog/glav_11zon-4-1200x1200.jpeg"
+  ],
+  "images_local": [
+    "assets/product-images/9022d9cab6ca8a2548b24a40.jpeg",
+    "assets/product-images/7def4bab6b8d63924b4e4db1.jpeg",
+    "assets/product-images/0d05a6b3cdd60594aa9290ed.jpeg",
+    "assets/product-images/1e4a0cf7bfc9e87e63529f8a.jpeg",
+    "assets/product-images/de7e5559665f154b7f89ee7a.jpg",
+    "assets/product-images/9c24473bcf3b07c8103dfb49.jpg",
+    "assets/product-images/a3b34431d408ef785d89cc50.jpg",
+    "assets/product-images/8651362d4a8fe83d16df29a8.jpeg"
+  ],
+  "updated_at": "2026-12-04T16:08:03.449318Z"
+}

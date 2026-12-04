@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-03T08:38:05.368Z",
-  "count": 543,
+  "generated_at": "2026-12-04T16:12:41.780Z",
+  "count": 545,
   "byId": {
     "watch-8-40mm-graphite-оаэ-s2-18800": {
       "url": "hybrid-products/galaxy_watch/watch-8-40mm-graphite-s2-18800.html",
@@ -4345,6 +4345,22 @@
       "name": "Galaxy Watch 9 44 LTE Graphite",
       "warehouse": "(S3)",
       "price": 27800
+    },
+    "galaxy-watch-8-44-white-оаэ-s3-19800": {
+      "url": "hybrid-products/galaxy_watch/galaxy-watch-8-44-white-s3-19800.html",
+      "url_en": "en/hybrid-products/galaxy_watch/galaxy-watch-8-44-white-s3-19800.html",
+      "cover": "assets/product-images/6bb59bb70eaa4aa34db94571.jpeg",
+      "name": "Galaxy Watch 8 44 White",
+      "warehouse": "(S3)",
+      "price": 19800
+    },
+    "galaxy-watch-9-44-graphite-оаэ-s3-27100": {
+      "url": "hybrid-products/galaxy_watch/galaxy-watch-9-44-graphite-s3-27100.html",
+      "url_en": "en/hybrid-products/galaxy_watch/galaxy-watch-9-44-graphite-s3-27100.html",
+      "cover": "assets/product-images/0cad74e212681711cdcb4a06.jpg",
+      "name": "Galaxy Watch 9 44 Graphite",
+      "warehouse": "(S3)",
+      "price": 27100
     }
   }
 }

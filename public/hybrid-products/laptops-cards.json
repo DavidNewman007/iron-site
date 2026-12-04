@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-27T17:43:42.787Z",
-  "count": 250,
+  "generated_at": "2026-12-04T16:12:25.843Z",
+  "count": 252,
   "byId": {
     "hp-omnibook-3-bu0305dx-16-core-ultra-5-225u-8-512gb-silver-сша-s4-61100": {
       "url": "hybrid-products/laptops/hp-omnibook-3-bu0305dx-16-core-ultra-5-225u-8-512gb-silver-s4-61100.html",
@@ -2001,6 +2001,22 @@
       "name": "Lenovo LOQ 15ARP10 15.6 AMD Ryzen 7-7735HS 16+ 512Gb Luna Grey",
       "warehouse": "(S4)",
       "price": 97100
+    },
+    "lenovo-loq-15irx9-15-6-intel-core-i7-16-512gb-luna-grey-юар-s4-117600": {
+      "url": "hybrid-products/laptops/lenovo-loq-15irx9-15-6-intel-core-i7-16-512gb-luna-grey-s4-117600.html",
+      "url_en": "en/hybrid-products/laptops/lenovo-loq-15irx9-15-6-intel-core-i7-16-512gb-luna-grey-s4-117600.html",
+      "cover": "assets/product-images/17615abbceb0ea1ceaa62ffb.jpg",
+      "name": "Lenovo LOQ 15IRX9 15.6 Intel Core i7 16+ 512Gb Luna Grey",
+      "warehouse": "(S4)",
+      "price": 117600
+    },
+    "lenovo-loq-15irx9-15-6-intel-core-i7-13650hx-16-512gb-luna-grey-индия-s4-112800": {
+      "url": "hybrid-products/laptops/lenovo-loq-15irx9-15-6-intel-core-i7-13650hx-16-512gb-luna-grey-s4-112800.html",
+      "url_en": "en/hybrid-products/laptops/lenovo-loq-15irx9-15-6-intel-core-i7-13650hx-16-512gb-luna-grey-s4-112800.html",
+      "cover": "assets/product-images/17615abbceb0ea1ceaa62ffb.jpg",
+      "name": "Lenovo LOQ 15IRX9 15.6 Intel Core i7-13650HX 16+ 512Gb Luna Grey",
+      "warehouse": "(S4)",
+      "price": 112800
     }
   }
 }
