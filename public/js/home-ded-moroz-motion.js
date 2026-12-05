@@ -2,6 +2,7 @@
   const media = document.querySelector('.home-hero__media--native');
   const canvas = document.querySelector('#winter-native-frame');
   if (!media || !canvas || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const visual = media.querySelector('.winter-native-visual') || media;
   const ctx=canvas.getContext('2d',{alpha:false});
   if (!ctx) return;
   const scene=media.closest('.home-hero');
@@ -26,13 +27,13 @@
     let mobile=matchMedia('(max-width: 900px)');
     let xAlignment;
     function updateAlignment(){
-      xAlignment=parseFloat(getComputedStyle(media).getPropertyValue('--winter-frame-x'))/100;
+      xAlignment=parseFloat(getComputedStyle(visual).getPropertyValue('--winter-frame-x'))/100;
       lastFrame=-1;
     }
     updateAlignment();
     mobile.addEventListener('change',updateAlignment);
     const geometry=()=>{
-      const area=media.getBoundingClientRect();
+      const area=visual.getBoundingClientRect();
       const scale=Math.max(area.width/layout.width,area.height/layout.height);
       const w=layout.width*scale,h=layout.height*scale;
       return {area,x:(area.width-w)*xAlignment,y:(area.height-h)*.5,w,h};

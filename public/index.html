@@ -63,7 +63,7 @@
   <link href="https://fonts.bunny.net/css?family=oswald:400,600,700|pt-sans-narrow:400,700" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css?v=2026-08-19-3">
   <link rel="stylesheet" href="css/home.css?v=2026-10-30-5">
-  <link rel="stylesheet" href="css/home-ded-moroz.css?v=20261205">
+  <link rel="stylesheet" href="css/home-ded-moroz.css?v=20261205-framing">
   <link rel="preload" as="image" href="assets/home/ded-moroz-20261205/poster.webp" fetchpriority="high">
 </head>
 <body class="page-home">
@@ -97,8 +97,10 @@
     <!-- Праздничная сцена из цельных кадров видео. Постер виден сразу, повороты головы и снег рассчитываются независимо. -->
     <section class="home-hero">
       <div class="home-hero__media home-hero__media--native" data-root="" data-motion-manifest="assets/home/ded-moroz-20261205/motion.json">
-        <img class="winter-native-still" src="assets/home/ded-moroz-20261205/poster.webp" alt="" width="1344" height="768" aria-hidden="true" fetchpriority="high">
-        <canvas id="winter-native-frame" class="winter-native-frame" aria-hidden="true"></canvas>
+        <div class="winter-native-visual">
+          <img class="winter-native-still" src="assets/home/ded-moroz-20261205/poster.webp" alt="" width="1344" height="768" aria-hidden="true" fetchpriority="high">
+          <canvas id="winter-native-frame" class="winter-native-frame" aria-hidden="true"></canvas>
+        </div>
       </div>
       <div class="container home-hero__inner">
         <h1>Железные парни <em>чинят Apple</em></h1>
@@ -218,7 +220,7 @@
   <script defer src="js/main.js"></script>
   <script defer src="js/home.js?v=2026-12-05"></script>
   <script src="js/agent-chat.js?v=2026-11-13-voice-1" defer></script>
-  <script defer src="js/home-ded-moroz-motion.js?v=20261205"></script>
+  <script defer src="js/home-ded-moroz-motion.js?v=20261205-framing"></script>
   <script defer src="js/home-ded-moroz-snow.js?v=radial-drift-v4"></script>
 </body>
 </html>
