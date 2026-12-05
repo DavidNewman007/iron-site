@@ -4245,7 +4245,33 @@
     if([...S.dirty.keys()].some(k=>k.startsWith(r.row+':'))||skPending(r.row).length)return toast('Сначала сохраните изменения заказа');
     if(!approvalOrder(r).phones.length)return toast('Добавьте номер клиента или контакт для связи и сохраните заказ');
     const A=S.approval={kind,number:String(cell(r,C.num)),order:approvalOrder(r),r,form:{plan:'',total:'',note:'',autoStart:true,stage:'diagnosis',phone:Customer.targets(notificationData(r.row,r),'status')[0]?.d||approvalOrder(r).phones[0],address:''},touched:{},busy:true,error:''};renderApproval();
-    try{if(!DEMO){const list=await approvalRows();A.record=list.filter(x=>x.number===A.number&&(x.command.kind||'repair')===kind).at(-1);}if(!A.record)await newApproval(A);else await pollApproval(A);}catch(e){A.error=e.message;}finally{A.busy=false;if(S.approval===A)renderApproval();}
+    try {
+      if (!DEMO) {
+        const list = await approvalRows();
+        if (S.approval !== A) return;
+        A.record = list.filter(x => x.number === A.number && (x.command.kind || 'repair') === kind).at(-1);
+      }
+      if (!A.record) {
+        await newApproval(A);
+      } else {
+        // A ready draft can arrive before the first poll. Restore its form even
+        // when all subsequent polls return the exact same row.
+        A.form.phone = A.record.command.phone || A.form.phone;
+        applyApprovalProposal(A);
+        const payload = A.record.command.payload;
+        if (payload) {
+          for (const key of Object.keys(A.form)) {
+            if (payload[key] != null) A.form[key] = key === 'total' ? String(payload[key]) : payload[key];
+          }
+        }
+        await pollApproval(A);
+      }
+    } catch (e) {
+      A.error = e.message;
+    } finally {
+      A.busy = false;
+      if (S.approval === A) renderApproval();
+    }
   }
   async function newApproval(A=S.approval){
     if(!A)return;A.busy=true;A.error='';renderApproval();
@@ -4272,7 +4298,9 @@
   }
   async function sendApproval(){
     const A=S.approval;if(!A||A.busy)return;const f=A.form,total=approvalRules().amount(f.total),password=A.kind==='password';
-    if(A.record?.agent?.state!=='ready'||A.record.command.action==='send'||!password&&(!f.plan.trim()||total==null)||!f.address)return toast('Проверьте работы, сумму и получателя; дождитесь подготовки предложения');
+    if(A.record?.agent?.state!=='ready'||A.record.command.action!=='draft')return;
+    if(!A.order.master||!A.order.phones.includes(f.phone)||!f.address)return toast('Проверьте мастера, номер и канал отправки');
+    if(!password&&(!f.plan.trim()||total==null))return toast('Проверьте работы и стоимость для клиента');
     A.busy=true;A.error='';renderApproval();
     try{const command={...A.record.command,action:'send',basedOn:A.record.agent.revision,revision:(A.record.command.revision||0)+1,payload:{...f,total},actor:S.email};await approvalCommand(A,command);if(DEMO)A.record.agent={...A.record.agent,state:'awaiting',sentAt:new Date().toISOString(),sentText:password?passwordPreview(A):approvalRules().message({id:A.record.id,number:A.number,device:A.order.device,...f,total})};else A.poll=setTimeout(()=>pollApproval(A),1500);}
     catch(e){A.error='Не удалось подтвердить запись команды. Проверим состояние перед повторной отправкой.';if(!DEMO)A.poll=setTimeout(()=>pollApproval(A),1500);}
@@ -4283,7 +4311,7 @@
     const A=S.approval;if(!A)return;
     const old=$app.querySelector('.approval-overlay'),focus=document.activeElement,field=focus?.dataset?.approvalField,pos=focus?.selectionStart,scroll=old?.querySelector('.approval-panel')?.scrollTop||0;
     old?.remove();
-    const password=A.kind==='password',f=A.form,agent=A.record?.agent||{},phase=agent.state||'drafting',queued=A.record?.command.action==='send'&&phase==='ready',ready=phase==='ready'&&!queued;
+    const password=A.kind==='password',f=A.form,agent=A.record?.agent||{},phase=agent.state||'drafting',queued=A.record?.command.action==='send'&&phase==='ready',ready=phase==='ready'&&A.record?.command.action==='draft';
     const terminal=['accepted','accepted_manual','declined','cancelled','stale','expired','error','send_uncertain','master_uncertain','password_received','password_personal','password_uncertain'].includes(phase);
     const names={drafting:'Агент готовит предложение по заказу и переписке мастера…',ready:'Предложение готово — проверьте и отредактируйте',sending:'Отправляем клиенту…',awaiting:'Сообщение отправлено. Ждём решения клиента',accepting:'Фиксируем согласие и передаём мастеру…',accepted:'Клиент согласовал. Заказ в работе, мастер уведомлён',accepted_manual:'Клиент согласовал. Дальнейший запуск оставлен вам',declined:'Клиент отказался от предложенных работ',cancelled:'Запрос отменён',stale:'Данные изменились — нужен новый запрос',expired:'Срок запроса истёк',send_uncertain:'Доставку клиенту нужно проверить в переписке',master_uncertain:'Согласие получено — проверьте передачу мастеру',error:'Не удалось завершить действие',password_processing:'Записываем код в заказ и передаём мастеру…',password_received:'Код записан в заказ и передан мастеру',password_personal:'Клиент не передаёт код — предложен личный ввод',password_uncertain:'Запись кода или передачу мастеру нужно проверить'};
     if(password){names.drafting='Готовим запрос кода устройства…';names.ready='Запрос готов — проверьте получателя и текст';names.awaiting='Запрос отправлен. Ждём код или решение ввести его лично';}
@@ -4294,7 +4322,7 @@
     const planFields=password?'':`<label class="field"><span>Что предложить клиенту</span><textarea data-approval-field="plan" ${controls?'disabled':''} maxlength="2000" placeholder="Перечислите предстоящие работы и запчасти">${esc(f.plan)}</textarea></label>${priceChoices.length?`<label class="field"><span>Варианты из прайса</span>${selHtml('data-approval-field="pricePreset"','',[{v:'',t:'Выбрать вариант и стоимость'},...priceChoices.map((p,i)=>({v:String(i),t:p.label+' · '+money(p.value)}))],'Выбрать вариант и стоимость',controls)}</label>`:''}<div class="grid2"><label class="field"><span>Стоимость для клиента, ₽</span><input inputmode="decimal" data-approval-field="total" value="${esc(f.total)}" ${controls?'disabled':''} placeholder="Укажите клиентскую сумму"></label><label class="field"><span>Этап</span>${selHtml('data-approval-field="stage"',f.stage,[{v:'diagnosis',t:'После диагностики'},{v:'preliminary',t:'Предварительный план'}],'Этап',controls)}</label></div><label class="approval-check"><input type="checkbox" data-approval-field="autoStart" ${f.autoStart?'checked':''} ${controls?'disabled':''}> После согласия — поставить «В работе» и сообщить мастеру</label>`;
     const source=password?'':`<details><summary>На чём основано предложение</summary>${agent.proposal?.diagnosis?`<p>${esc(agent.proposal.diagnosis)}</p>`:''}<div class="approval-source">${(agent.proposal?.source||[]).map(x=>`<p>${esc(x)}</p>`).join('')||'<p class="note">Ожидаем информацию по заказу.</p>'}</div></details>`;
     $app.insertAdjacentHTML('beforeend',`<div class="approval-overlay" role="dialog" aria-modal="true" aria-label="${password?'Запрос пароля':'Согласование с клиентом'}"><section class="approval-panel"><div class="row"><h2>${password?'Запросить пароль':'Согласовать ремонт'} №${esc(A.number)}</h2><button class="btn btn--ghost btn--sm" data-act="approvalclose">Закрыть</button></div><p><b>${esc(A.order.device)}</b> · мастер ${esc(A.order.master||'не назначен')}</p><p class="approval-state">${esc(queued?'Отправка поставлена в очередь':names[phase]||phase)}${agent.passwordReceipt?.count?' · вариантов: '+agent.passwordReceipt.count:''}</p>${A.error||agent.error?`<p class="approval-error">${esc(A.error||agent.error)}</p>`:''}${agent.proposal?.warning?`<p class="note">${esc(agent.proposal.warning)}</p>`:''}
-      <div class="grid2"><label class="field"><span>Получатель</span>${selHtml('data-approval-field="phone"',f.phone,recipients,'Выберите номер',controls)}</label><label class="field"><span>Куда отправить</span>${selHtml('data-approval-field="address"',f.address,(agent.proposal?.targets||[]).map(x=>({v:x.address,t:x.label})),'Переписка пока не найдена',controls)}</label></div>${planFields}<details ${f.note?'open':''}><summary>Дополнение клиенту</summary><label class="field"><textarea data-approval-field="note" maxlength="700" ${controls?'disabled':''}>${esc(f.note)}</textarea></label></details>${source}<h3>Сообщение клиенту</h3><pre class="approval-preview">${esc(agent.sentText||preview)}</pre>${!A.order.master?'<p class="note">Для отправки сначала назначьте мастера в заказе.</p>':''}<div class="row"><button class="btn btn--red" data-act="approvalsend" ${ready&&!A.busy&&f.address&&(password||f.plan.trim()&&total!=null)&&A.order.master?'':'disabled'}>${password?'Отправить запрос':'Отправить клиенту'}</button>${!['accepted','accepted_manual','declined','cancelled'].includes(phase)?'<button class="btn btn--ghost" data-act="approvalcancel">Отменить запрос</button>':''}${terminal?'<button class="btn btn--ghost" data-act="approvalnew">Новый запрос</button>':''}<button class="btn btn--ghost btn--sm" data-act="approvalrefresh">Обновить состояние</button></div></section></div>`);
+      <div class="grid2"><label class="field"><span>Получатель</span>${selHtml('data-approval-field="phone"',f.phone,recipients,'Выберите номер',controls)}</label><label class="field"><span>Куда отправить</span>${selHtml('data-approval-field="address"',f.address,(agent.proposal?.targets||[]).map(x=>({v:x.address,t:x.label})),'Переписка пока не найдена',controls)}</label></div>${planFields}<details ${f.note?'open':''}><summary>Дополнение клиенту</summary><label class="field"><textarea data-approval-field="note" maxlength="700" ${controls?'disabled':''}>${esc(f.note)}</textarea></label></details>${source}<h3>Сообщение клиенту</h3><pre class="approval-preview">${esc(agent.sentText||preview)}</pre>${!A.order.master?'<p class="note">Для отправки сначала назначьте мастера в заказе.</p>':''}<div class="row"><button class="btn btn--red" data-act="approvalsend" ${ready&&!A.busy&&f.address&&(password||f.plan.trim()&&total!=null)&&A.order.master&&A.order.phones.includes(f.phone)?'':'disabled'}>${password?'Отправить запрос':'Отправить клиенту'}</button>${!['accepted','accepted_manual','declined','cancelled'].includes(phase)?'<button class="btn btn--ghost" data-act="approvalcancel">Отменить запрос</button>':''}${terminal?'<button class="btn btn--ghost" data-act="approvalnew">Новый запрос</button>':''}<button class="btn btn--ghost btn--sm" data-act="approvalrefresh">Обновить состояние</button></div></section></div>`);
     const panel=$app.querySelector('.approval-panel');if(panel)panel.scrollTop=scroll;
     if(field){const input=$app.querySelector('[data-approval-field="'+field+'"]');if(input){input.focus();try{input.setSelectionRange(pos,pos);}catch{}}}
   }
