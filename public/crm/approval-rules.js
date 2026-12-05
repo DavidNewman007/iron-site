@@ -7,7 +7,13 @@
  function matches(a,b,{waiting=false}={}){const x=snapshot(a),y=snapshot(b);if(waiting)x.status=y.status='На согласовании';return same(x,y);}
  function amount(value){const s=text(value).replace(/[\s₽]/g,'').replace(',','.');if(!/^\d+(?:\.\d{1,2})?$/.test(s))return null;const n=+s;return Number.isFinite(n)&&n<=1e7?n:null;}
  const code=id=>text(id).replace(/[^a-z0-9]/gi,'').slice(-6).toUpperCase();
- function passwordMessage({number,device,firstName='',note=''}){const name=text(firstName);return `Здравствуйте${name&&name!=='Клиент'?', '+name:''}! Для дальнейшей проверки вашего устройства (${device}, заказ №${number}) нам потребуется код разблокировки или пароль входа в устройство.\n\nКод будет записан в заказ и передан мастеру, который выполняет проверку. Используем его для диагностики и проверки устройства. Нужен только код устройства — не пароль Apple ID/Google, не банковские пароли и не коды из SMS.\n\nЕсли не готовы сообщить код, можете прийти и ввести его лично. В таком случае проверка может затянуться, а вводить код, возможно, потребуется несколько раз.\n\nПришлите код ответом на это сообщение или напишите, что хотите ввести его лично.${text(note)?'\n\n'+text(note):''}`;}
+ function passwordMessage({number,device,firstName='',note=''}){
+  const name=text(firstName);
+  return `Здравствуйте${name&&name!=='Клиент'?', '+name:''}! Для проверки устройства (${device}, заказ №${number}) нужен код разблокировки или пароль входа.\n\nЗапишем код в заказ и передадим мастеру. Пароли аккаунтов и коды из SMS не нужны.\n\nМожно прийти и ввести код лично. Проверка может занять больше времени.${text(note)?'\n\n'+text(note):''}`;
+ }
+ function phoneTargets(phone){
+  return [{address:'tg:+'+phone,label:'Telegram — по указанному номеру'},{address:'wa-phone:'+phone,label:'WhatsApp — по указанному номеру'}];
+ }
  function matchesPassword(a,b){const select=x=>{const s=snapshot(x);return {number:s.number,row:s.row,device:s.device,master:s.master,type:s.type,phones:s.phones};};return same(select(a),select(b));}
  function message({id,number,device,plan,total,stage='diagnosis',note=''}){
   return `Согласование ремонта №${number}\n${device}\n\n${stage==='preliminary'?'Предварительный план':'По результатам диагностики'}:\n${text(plan)}\n\nСтоимость перечисленных работ и запчастей: ${Number(total).toLocaleString('ru-RU')} ₽.\n${text(note)?text(note)+'\n':''}Дополнительные работы и изменение стоимости согласуем отдельно.\n\nСогласуете выполнение этих работ? Ответьте на это сообщение «Согласен» или «Делайте». Если есть вопросы — напишите.\nКод согласования: ${code(id)}`;
@@ -23,5 +29,5 @@
   if(/^(?:да|ок|окей|okay|ok|хорошо|согласен|согласна|согласны|делайте|приступайте|ремонтируйте|меняйте|давайте делать|давайте ремонтировать|можно делать)(?:[,!\s]+(?:да|ок|хорошо|делайте|приступайте|согласен|согласна))*$/i.test(s))return 'accepted';
   return 'question';
  }
- const api={sheet,snapshot,active,matches,matchesPassword,amount,code,message,passwordMessage,decision};root.IRON_APPROVAL_RULES=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+ const api={sheet,snapshot,active,matches,matchesPassword,amount,code,message,passwordMessage,phoneTargets,decision};root.IRON_APPROVAL_RULES=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);
