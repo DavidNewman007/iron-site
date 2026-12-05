@@ -793,7 +793,19 @@ mark { background: var(--gold); color: var(--black); border-radius: 3px; padding
 .pp__step { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:10px 0; color:var(--muted); }
 .pp__step b { color:var(--cream); }
 .pp__tariff { margin:10px 0; }
+.pp__tariff summary { color:var(--muted); cursor:pointer; }
+.pp__filters { display:grid; gap:8px; margin:12px 0; }
+.pp__filters > .linkbtn { justify-self:start; }
+.pp__filter { min-width:0; margin:0; padding:4px 8px 8px; border:1px solid var(--line); border-radius:10px; }
+.pp__filter legend { padding:0 6px; color:var(--muted); font-size:.85rem; }
+.pp__checks { display:flex; flex-wrap:wrap; gap:4px; }
+.pp__check { display:inline-flex; align-items:center; gap:6px; min-height:36px; border-radius:7px; padding:4px 8px; cursor:pointer; }
+.pp__check:has(input:checked) { background:var(--ready-bg); color:var(--cream); }
+.pp__check input { flex:none; width:16px; height:16px; margin:0; accent-color:var(--gold); }
 .pp__offers { max-height:440px; }
+.pp__quality { display:grid; gap:5px; min-width:0; }
+.pp__quality h4 { position:sticky; top:0; z-index:1; margin:0; padding:6px 9px; background:var(--field); color:var(--cream); border-radius:7px; }
+.pp__labor h4 { margin:10px 0 0; }
 .pp__offers .pp__item { min-width:0; overflow-wrap:anywhere; }
 .pp__offers .pp__item:disabled { opacity:.8; cursor:default; }
 .pp__offers .pp__item strong { color:var(--cream); }

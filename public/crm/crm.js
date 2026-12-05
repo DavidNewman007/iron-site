@@ -1480,23 +1480,53 @@
     return [...groups.values()].sort((a,b)=>(rank(a.operation)-rank(b.operation))||(pop.get(b.operation)||0)-(pop.get(a.operation)||0));
   }
   function ppChoices(key, r, group) {
-    const {device:dev,operation:op}=group, list=S.svc?.list||[], rows=[];
-    list.forEach((x,i)=>{if(x.device===dev&&x.operation===op&&enterFit(group.enter||'',x.variant)&&serviceOfferVisible(x))rows.push({kind:'service',index:i,title:x.variant||cap(op),source:(SRC_NAME.find(([re])=>re.test(x.part_source||''))||[,x.part_source||'Прайс'])[1],cost:x.part_cost,price:x.price,work:x.work,service:x});});
-    if(!OP_PART[norm(op)])return rows;
-    const want=group.enter||'';
-    for(const o of suppList(dev,op))if(enterFit(want,o.f||o.t)&&!rows.some(r=>r.kind==='service'&&!o.a&&!o.u&&(!o.f||norm(o.f)===norm(o.t))&&norm(r.source)===norm(o.s)&&r.cost===o.c&&norm(r.title)===norm(o.t)))rows.push({kind:'supplier',source:o.s,title:o.f||o.t,cost:o.c,when:o.when,where:cmpWhere(o.s,o.t).a||'Остаток уточняется',offer:o});
+    const {device:dev,operation:op,enter:want}=group, hasParts=!!OP_PART[norm(op)], rows=[];
+    const offers=hasParts?suppList(dev,op).filter(o=>o.stock&&enterFit(want,o.f||o.t)):[];
+    const used=new Set();
+    for(const [index,x] of ppServices(group)){
+      const laborOnly=!hasParts||x.work_only||x.part_cost==null&&Number.isFinite(x.work)&&x.work===x.price;
+      const title=x.variant||cap(op);
+      if(laborOnly){
+        const quote=hasParts?{...x,part_cost:undefined,part_price:undefined,part_source:undefined,part_item:undefined,work_only:false,opt:true}:x;
+        rows.push({kind:'service',index,title,source:'Работа без запчасти',price:x.price,work:x.work,service:x,quote});
+        continue;
+      }
+      const source=ppSource(x.part_source);
+      const offer=offers.find(o=>!used.has(o)&&o.c===x.part_cost&&ppSource(o.s)===source&&
+        (x.part_item?norm(o.f||o.t).includes(norm(x.part_item).slice(0,160)):norm(o.t)===norm(title)));
+      if(!offer)continue;
+      used.add(offer);
+      rows.push({...ppSupplierRow(offer),kind:'service',index,source,title,price:x.price,work:x.work,service:x,quote:x});
+    }
+    if(!hasParts)return rows;
+    for(const offer of offers)if(!used.has(offer))rows.push(ppSupplierRow(offer));
     const context=curDevText(),nodes=OP_STOCK[norm(op)],models=skModelsFor(context&&matchDevice(context)===dev?context:dev,dev),taken=new Map();
-    for(const p of partsOf(key,r))if(p.stock&&!p.stockRestored)taken.set(p.stock,(taken.get(p.stock)||0)+1);
-    if(nodes)for(const x of S.stock?.rows||[]){const free=x.qty-(taken.get(x.key)||0);if(free>0&&x.cost!=null&&models.includes(x.model)&&nodes.includes(norm(x.node))&&!skMacMismatch(dev,op,x)&&enterFit(want,x.variant))rows.push({kind:'stock',source:x.src||'Наш склад',title:skShort(x),cost:x.cost,where:'На нашей полке · '+free+' шт',stock:x.key,free});}
+    for(const p of partsOf(key,r))if(p.stock&&!p.stockRestored&&(!S.pp?.replacement||p.svcId!==S.pp.replacement.id))taken.set(p.stock,(taken.get(p.stock)||0)+1);
+    if(nodes&&S.stock?.rows?.length){
+      const reserved=skReserve(key);
+      for(const x of S.stock.rows){
+        const free=x.qty-(taken.get(x.key)||0)-(reserved.get(String(x.key).trim())||0);
+        if(free>0&&x.cost!=null&&models.includes(x.model)&&nodes.includes(norm(x.node))&&!skMacMismatch(dev,op,x)&&enterFit(want,x.variant))
+          rows.push({kind:'stock',source:x.src||'Наша полка',title:skShort(x),cost:x.cost,where:'На нашей полке · '+free+' шт',stock:x.key,free});
+      }
+    }
     return rows;
   }
+  const ppSource = source => (SRC_NAME.find(([re])=>re.test(source||''))||[,source||''])[1];
+  function ppSupplierRow(offer){
+    const location=cmpWhere(offer.s,offer.t);
+    return {kind:'supplier',source:ppSource(offer.s),title:offer.f||offer.t,cost:offer.c,when:offer.when,where:location.here?location.a:'В наличии у поставщика',offer};
+  }
+  function ppServices(group){
+    return (S.svc?.list||[]).map((x,i)=>[i,x]).filter(([,x])=>x.device===group.device&&x.operation===group.operation&&enterFit(group.enter||'',x.variant));
+  }
   function ppTariff(group, selected) {
-    const list=(S.svc?.list||[]).map((x,i)=>({x,i})).filter(({x})=>x.device===group.device&&x.operation===group.operation&&Number.isFinite(x.work)&&enterFit(group.enter||'',x.variant));
-    if(selected!==''&&selected!=null)return list.find(({i})=>i===+selected)?.x||null;
-    return new Set(list.map(({x})=>x.work)).size===1?list[0]?.x:null;
+    const list=ppServices(group).filter(([,x])=>Number.isFinite(x.work));
+    if(selected!==''&&selected!=null)return list.find(([i])=>i===+selected)?.[1]||null;
+    return new Set(list.map(([,x])=>x.work)).size===1?list[0]?.[1]:null;
   }
   function ppQuote(row, tariff, group) {
-    if(row.kind==='service')return row.service;
+    if(row.kind==='service')return row.quote||row.service;
     if(!tariff)return null;
     const part_price=/^MacBook/.test(group.device)&&group.operation==='замена аккумулятора'?Math.ceil(row.cost/500)*500:row.cost;
     const price=part_price!==row.cost?tariff.work+part_price:Math.ceil((tariff.work+row.cost)/100)*100;
@@ -1513,8 +1543,8 @@
   }
   function ppPendingHtml(P, group) {
     const row=P.pending;if(!row)return '';
-    const options=(S.svc?.list||[]).map((x,i)=>({x,i})).filter(({x})=>x.device===group.device&&x.operation===group.operation&&Number.isFinite(x.work)&&enterFit(group.enter||'',x.variant));
-    return `<div class="pp__pending" data-pppending><b>Выбрана запчасть: ${esc(row.source)} · ${esc(row.title)}</b><p>Закупка ${money(row.cost)}. Выберите стоимость работы — после нажатия запчасть добавится в заказ.</p><div class="pp__rates">${options.map(({x,i})=>{const quote=ppQuote(row,x,group);return `<button type="button" class="btn btn--ghost btn--sm" data-act="ppratepick" data-rate="${i}">${esc(x.variant||cap(x.operation))} · работа ${money(x.work)} · итог ${money(quote.price)}</button>`;}).join('')}</div>${options.length?'':'<p class="note">В прайсе нет отдельной ставки работы. Укажите её для этой запчасти или повторите загрузку прайса.</p><label class="field"><span>Стоимость работы, ₽</span><input data-ppwork inputmode="decimal" placeholder="Укажите сумму, можно 0" autocomplete="off"></label><button type="button" class="btn btn--sm" data-act="ppmanualwork">Добавить с указанной работой</button><button type="button" class="linkbtn" data-act="ppretry">Повторить загрузку</button>'}<button type="button" class="linkbtn" data-act="pppendingcancel">Отменить выбор запчасти</button></div>`;
+    const options=ppServices(group).filter(([,x])=>Number.isFinite(x.work));
+    return `<div class="pp__pending" data-pppending><b>Выбрана запчасть: ${esc(row.source)} · ${esc(row.title)}</b><p>Закупка ${money(row.cost)}. Выберите стоимость работы — после нажатия запчасть добавится в заказ.</p><div class="pp__rates">${options.map(([i,x])=>{const quote=ppQuote(row,x,group);return `<button type="button" class="btn btn--ghost btn--sm" data-act="ppratepick" data-rate="${i}">${esc(x.variant||cap(x.operation))} · работа ${money(x.work)} · итог ${money(quote.price)}</button>`;}).join('')}</div>${options.length?'':'<p class="note">В прайсе нет отдельной ставки работы. Укажите её для этой запчасти или повторите загрузку прайса.</p><label class="field"><span>Стоимость работы, ₽</span><input data-ppwork inputmode="decimal" placeholder="Укажите сумму, можно 0" autocomplete="off"></label><button type="button" class="btn btn--sm" data-act="ppmanualwork">Добавить с указанной работой</button><button type="button" class="linkbtn" data-act="ppretry">Повторить загрузку</button>'}<button type="button" class="linkbtn" data-act="pppendingcancel">Отменить выбор запчасти</button></div>`;
   }
   function choosePriceOffer(key,r,i) {
     const P=S.pp,row=P?.choices?.[i];if(!P?.group||!row)return;
@@ -1524,12 +1554,13 @@
   }
   function finishPriceOffer(key,r,row,x) {
     const P=S.pp;if(!P?.group||P.key!==key)return;
-    if(row.kind==='service'&&(!(S.svc?.list||[]).includes(row.service)||!serviceOfferVisible(row.service)))return toast('Предложение обновилось. Выберите запчасть заново',null,true);
-    if(row.kind==='supplier'&&!suppList(P.group.device,P.group.operation).includes(row.offer))return toast('Предложение обновилось. Выберите запчасть заново',null,true);
+    if(row.kind==='service'&&!(S.svc?.list||[]).includes(row.service))return toast('Предложение обновилось. Выберите запчасть заново',null,true);
+    if(row.offer&&(!row.offer.stock||!suppList(P.group.device,P.group.operation).includes(row.offer)))return toast('Предложение обновилось. Выберите запчасть заново',null,true);
     if(row.kind==='stock'&&!ppChoices(key,r,P.group).some(y=>y.stock===row.stock))return toast('Этой позиции уже нет в свободном остатке',null,true);
     P.pending=null;
     if(P.replacement){const old=P.replacement;P.replacement=null;removeService(key,r,old);}
-    addServiceObj(key,r,x,row.kind==='service'?null:{src:row.source,cost:row.cost,stock:row.stock||null,item:row.title});
+    const part=row.offer||row.stock?{src:row.source,cost:row.cost,stock:row.stock||null,item:row.offer?.f||row.title}:null;
+    addServiceObj(key,r,x,part);
   }
   function choosePendingTariff(key,r,rate) {
     const P=S.pp;if(!P?.pending||!P.group||!ppTariff(P.group,String(rate)))return;
@@ -1554,12 +1585,80 @@
     const expanded=!!S.svcInfoOpen?.has(key);
     return `<div class="svc-actions"><button type="button" class="btn btn--ghost btn--sm" data-act="${open?'ppclose':'ppopen'}" aria-expanded="${!!open}">📋 Работа из прайса</button><button type="button" class="btn btn--ghost btn--sm" data-act="svchelp" aria-expanded="${expanded}" aria-controls="svc-help-${esc(key)}">ⓘ Как изменить услугу</button></div><p class="note svc-note" id="svc-help-${esc(key)}" ${expanded?'':'hidden'}>Итог услуги вместе с запчастью можно поменять — сумма заказа пересчитается; «✕» убирает работу из работ, итога и запчастей.</p>`;
   }
+  const PP_QUALITIES = [
+    ["Оригинал / 100% Original", /100\s*%\s*(?:original|оригинал)|(?:original|оригинал)\s*100\s*%|сервисн\S*\s+оригинал|service\s*pack/],
+    ["Оригинал · переклей", /перекле|change\s*glass|refurb/],
+    ["Orig LCD / FOG", /\bfog\b|\borig(?:inal)?[.\s-]*lcd\b|ориг(?:инал)?[.\s-]*лсд/],
+    ["Soft OLED", /soft[-\s]*oled/],
+    ["Hard OLED", /hard[-\s]*oled/],
+    ["In-Cell", /in[-\s]*cell/],
+    ["TFT / LTPS", /\b(?:tft|ltps)\b/],
+    ["OLED / AMOLED", /\b(?:oled|amoled)\b/],
+    ["LCD", /\blcd\b/],
+    ["Повышенная ёмкость", /повышенн\S*\s+(?:емкост|ёмкост)|увеличенн\S*\s+(?:емкост|ёмкост)/],
+    ["Копия", /копи[яий]|аналог|aftermarket/],
+  ];
+  const PP_OTHER_QUALITY = "Качество не указано";
+  const PP_SHOPS = ["MosLCD","Liberti","Виталя Ростов","FOG","Скаймоби","Наша полка","WePro","MacSuper","DetaliApple","PartsLog"];
+  const ppShop = row => row.kind==='stock'?'Наша полка':row.source;
+  const ppHasPart = row => row.kind==='stock'||!!row.offer;
+  function ppQuality(row){
+    // У Liberti «LCD дисплей» есть и в карточках OLED; это префикс каталога.
+    const text=norm(row.title+' '+(row.offer?.f||row.offer?.t||'')).replace(/\blcd\s+диспле[йя]/g,'дисплей');
+    const special=PP_QUALITIES.find(([,pattern])=>pattern.test(text));
+    if(special)return special[0];
+    if(/оригинал|\boriginal\b|\borig\b/.test(text))return PP_QUALITIES[0][0];
+    return PP_OTHER_QUALITY;
+  }
+  function ppOrderNames(values, order){
+    const rank=new Map(order.map((name,i)=>[name,i]));
+    return [...new Set(values)].sort((a,b)=>(rank.get(a)??order.length)-(rank.get(b)??order.length)||a.localeCompare(b,'ru'));
+  }
+  function ppFilterHtml(P, type, title, names){
+    if(!names.length)return '';
+    const off=P.filters?.[type];
+    return `<fieldset class="pp__filter"><legend>${title}</legend><div class="pp__checks">${names.map(name=>
+      `<label class="pp__check"><input type="checkbox" data-act="ppfilter" data-filter="${type}" value="${esc(name)}" ${off?.has(name)?'':'checked'}><span>${esc(name)}</span></label>`
+    ).join('')}</div></fieldset>`;
+  }
+  function ppOfferHtml(P,g,row,i){
+    const x=ppQuote(row,ppOfferTariff(row,g,P.tariff),g),total=x?.price;
+    const heading=ppHasPart(row)?`<strong>${esc(ppShop(row))}${row.kind==='stock'&&row.source!==ppShop(row)?' · '+esc(row.source):''}</strong> · `:'';
+    const note=row.where||(OP_PART[norm(g.operation)]?'Стоимость работы без запчасти':'');
+    return `<button type="button" class="pp__item${row.kind==='stock'?' is-stock':''}${P.pending&&ppOfferKey(P.pending)===ppOfferKey(row)?' is-selected':''}" data-act="ppquote" data-i="${i}"><b>${heading}${esc(row.title)}</b>${note?`<span class="note">${esc(note)}${row.when?' · прайс от '+esc(row.when):''}</span>`:''}<span>${row.cost!=null?'Закупка '+money(row.cost)+' · ':''}${x?.work!=null&&ppHasPart(row)?'Работа '+money(x.work)+' · ':''}<strong>${total?'Итого клиенту '+money(total):x?.price_free?'Бесплатно':x?'Цена по диагностике':'Выбрать запчасть и указать работу'}</strong></span><i>${P.replacement?'↻':'＋'}</i></button>`;
+  }
+  function ppOfferListHtml(P,g,all){
+    const words=norm(P.q||'').split(/\s+/).filter(Boolean);
+    const matches=row=>words.every(w=>norm([row.source,row.title,row.offer?.f,row.offer?.t,row.offer?.a,row.cost,row.where,ppShop(row),row.quality].join(' ')).includes(w));
+    const parts=all.filter(ppHasPart).map(row=>({...row,quality:ppQuality(row)}));
+    const qualities=ppOrderNames(parts.map(row=>row.quality),PP_QUALITIES.map(([name])=>name));
+    const shops=ppOrderNames(parts.map(ppShop),PP_SHOPS);
+    const byQuality=new Map();
+    for(const row of parts){
+      if(P.filters?.shop?.has(ppShop(row))||P.filters?.quality?.has(row.quality)||!matches(row))continue;
+      if(!byQuality.has(row.quality))byQuality.set(row.quality,[]);
+      byQuality.get(row.quality).push(row);
+    }
+    const shopOrder=new Map(shops.map((name,i)=>[name,i]));
+    const labor=all.filter(row=>!ppHasPart(row)&&matches(row));
+    const ordered=qualities.flatMap(quality=>(byQuality.get(quality)||[]).sort((a,b)=>shopOrder.get(ppShop(a))-shopOrder.get(ppShop(b))||a.cost-b.cost));
+    P.choices=[...ordered,...labor];
+    const limit=P.limit||60, blocks=new Map();
+    ordered.slice(0,limit).forEach((row,i)=>{
+      if(!blocks.has(row.quality))blocks.set(row.quality,[]);
+      blocks.get(row.quality).push(ppOfferHtml(P,g,row,i));
+    });
+    const filters=parts.length?`<div class="pp__filters">${ppFilterHtml(P,'shop','Магазины и склады',shops)}${ppFilterHtml(P,'quality','Качество',qualities)}${P.filters?.shop?.size||P.filters?.quality?.size?'<button type="button" class="linkbtn" data-act="ppfilterreset">Сбросить фильтры</button>':''}</div>`:'';
+    const availabilityReady=!S.supp?.loading&&!S.supp?.error&&!S.stock?.wait&&!S.stock?.error;
+    const results=ordered.length?`<div class="pp__list pp__offers">${[...blocks].map(([quality,rows])=>`<section class="pp__quality"><h4>${esc(quality)}</h4>${rows.join('')}</section>`).join('')}</div><p class="note" role="status">Показано ${Math.min(ordered.length,limit)} из ${ordered.length} предложений в наличии</p>${ordered.length>limit?'<button type="button" class="linkbtn" data-act="ppmore">Показать ещё 60 предложений</button>':''}`:OP_PART[norm(g.operation)]&&(parts.length||availabilityReady)?`<p class="note" role="status">${parts.length?'По выбранным фильтрам деталей нет.':'Для этой работы нет деталей с подтверждённым наличием.'}</p>`:'';
+    return `${filters}${ppPendingHtml(P,g)}${results}${labor.length?`<section class="pp__labor">${OP_PART[norm(g.operation)]?'<h4>Только работа</h4>':''}<div class="pp__list">${labor.map((row,i)=>ppOfferHtml(P,g,row,ordered.length+i)).join('')}</div></section>`:''}`;
+  }
   function pricePickHtml(key, deviceText, issueText) {
     const P=S.pp?.key===key?S.pp:null;
     if(!P?.open)return serviceActionsHtml(key,false)+svcLogHtml(key);
     if(!S.svc?.list)return serviceActionsHtml(key,true)+`<div class="pp"><p class="note">${S.svc?.error?'Прайс не загрузился: '+esc(S.svc.error):'Загружаю прайс…'}</p>${S.svc?.error?'<button type="button" class="linkbtn" data-act="ppretry">Повторить загрузку</button>':''}</div>`;
     const dev=P.dev??matchDevice(deviceText),r=key==='new'?null:S.rows.find(x=>x.row===key);
-    if(P.group&&dev&&P.group.device!==dev){P.pending=null;P.group=null;P.replacement=null;P.tariff='';P.q='';P.limit=60;}
+    if(P.group&&dev&&P.group.device!==dev){P.pending=null;P.group=null;P.replacement=null;P.tariff='';P.q='';P.filters=null;P.limit=60;}
     const head=`${dev==='Смартфон Android'?`<p class="note">Подбор деталей для <b>${esc(deviceText)}</b></p>`:''}<div class="pp__head">${selHtml('data-act="ppdev"',dev||'',[{v:'',t:'— модель из прайса —'},...S.svc.devices],'— модель из прайса —')}<button type="button" class="linkbtn" data-act="ppclose">закрыть</button></div>`;
     const search=`<input class="pp__q" data-act="ppq" value="${esc(P.q||'')}" placeholder="${P.group?'Фильтр запчастей: качество, поставщик, артикул…':'Найти работу: дисплей, АКБ, перенос данных…'}" autocomplete="off">`;
     const status=`${S.stock?.error?`<p class="note">Полка не загрузилась: ${esc(S.stock.error)}. <button type="button" class="linkbtn" data-act="ppretry">Повторить загрузку</button></p>`:''}${S.svc.costError?`<p class="note">Разбивка цены не загрузилась: ${esc(S.svc.costError)}. Готовые цены из прайса доступны.</p>`:''}${S.supp?.error?`<p class="note">Цены поставщиков не загрузились: ${esc(S.supp.error)}. <button type="button" class="linkbtn" data-act="ppretry">Повторить загрузку</button></p>`:S.supp?.loading?'<p class="note">Загружаю цены поставщиков…</p>':''}`;
@@ -1568,14 +1667,10 @@
       const groups=P.groups=ppGroups(dev,P.q,issueText),limit=P.limit||60;
       body=`<p class="pp__step"><b>1. Выберите работу</b> → 2. Выберите запчасть и источник</p>${search}<div class="pp__list">${groups.slice(0,limit).map((g,i)=>`<button type="button" class="pp__item" data-act="ppgroup" data-i="${i}"><b>${esc(cap(g.operation))}${dev?'':' · '+esc(g.device)}</b><span>${g.indices.length} вариант(ов) в прайсе</span><i>→</i></button>`).join('')}</div><p class="note">${groups.length?'Показано '+Math.min(groups.length,limit)+' из '+groups.length+' работ.':dev?'Для этой модели по запросу работ не найдено. Измените запрос.':norm(P.q||'').length>=2?'По запросу работ не найдено.':'Выберите модель или введите хотя бы два символа для поиска по всем устройствам.'}</p>${groups.length>limit?'<button type="button" class="linkbtn" data-act="ppmore">Показать ещё 60 работ</button>':''}`;
     }else{
-      const g=P.group,all=ppChoices(key,r,g),tariff=ppTariff(g,P.tariff),rates=[...new Set(all.filter(o=>o.kind==='service'&&Number.isFinite(o.work)).map(o=>o.work))];
-      const rateOptions=[{v:'',t:rates.length===1?'Работа '+money(rates[0])+' — единый тариф':'— выберите вариант работы для других запчастей —'},...all.filter(o=>o.kind==='service'&&Number.isFinite(o.work)).map(o=>({v:String(o.index),t:o.title+' · работа '+money(o.work)}))];
-      const words=norm(P.q||'').split(/\s+/).filter(Boolean);P.choices=all.filter(o=>words.every(w=>norm(o.source+' '+o.title+' '+(o.offer?.t||'')+' '+(o.offer?.a||'')+' '+o.cost+' '+o.where).includes(w))).sort((a,b)=>({stock:0,service:1,supplier:2}[a.kind]-{stock:0,service:1,supplier:2}[b.kind])||(a.cost??1e9)-(b.cost??1e9));
-      const limit=P.limit||60;
-      body=`<p class="pp__step"><button type="button" class="linkbtn" data-act="ppback">← К работам</button><b>2. ${esc(cap(g.operation))} · ${esc(g.device)}</b></p>${all.some(o=>o.service?.year_from||o.service?.year_to)?'<p class="note">Тариф зависит от года выпуска устройства. Выберите подходящий вариант ниже.</p>':''}${P.replacement?`<p class="note">Выбор заменит добавленную услугу «${esc(P.replacement.work)}» вместе с её запчастью и пересчитает итог.</p>`:""}${/клавиатур|топкейс/i.test(g.operation)?`<label class="field"><span>Клавиатура: форма Enter</span>${selHtml('data-act="ppenter"',g.enter||'',[{v:'',t:'Любой — выбрать по названию'},{v:'h',t:'Горизонтальный (US)'},{v:'v',t:'Вертикальный (UK / EU)'}])}</label><p class="note">У вариантов без пометки Enter раскладку нужно уточнить.</p>`:''}${OP_PART[norm(g.operation)]?`<label class="field pp__tariff"><span>Стоимость работы — можно выбрать вручную</span>${selHtml('data-act="pptariff"',P.tariff||'',rateOptions,rates.length===1?'Работа '+money(rates[0])+' — единый тариф':'Выберите вариант работы')}</label>${!tariff?'<p class="note">Нажмите на нужную запчасть. Для известного варианта работа подставится из прайса; если ставок несколько, предложим выбрать после нажатия.</p>':''}`:''}${search}${ppPendingHtml(P,g)}<div class="pp__list pp__offers">${P.choices.slice(0,limit).map((o,i)=>{
-        const x=ppQuote(o,ppOfferTariff(o,g,P.tariff),g),total=x?.price,where=o.where||(o.kind==='service'?(OP_PART[norm(g.operation)]?(o.service?.work_only||Number.isFinite(o.service?.work)&&o.service?.work===o.service?.price&&o.service?.part_cost==null?'Стоимость работы без запчасти':'Готовый вариант прайса · наличие уточняется'):'Работа без запчастей'):'Остаток уточняется');
-        return `<button type="button" class="pp__item${o.kind==='stock'?' is-stock':''}${P.pending&&ppOfferKey(P.pending)===ppOfferKey(o)?' is-selected':''}" data-act="ppquote" data-i="${i}"><b>${o.kind==='stock'?'📦 Наша полка · ':''}${esc(o.source)} · ${esc(o.title)}</b><span class="note">${esc(where)}${o.when?' · прайс от '+esc(o.when):''}</span><span>${o.cost!=null?'Закупка '+money(o.cost)+' · ':''}${x?.work!=null?'Работа '+money(x.work)+' · ':''}<strong>${total? 'Итого клиенту '+money(total):x?.price_free?'Бесплатно':x?'Цена по диагностике':'Выбрать запчасть → уточнить стоимость работы'}</strong></span><i>${P.replacement?'↻':'＋'}</i></button>`;
-      }).join('')}</div><p class="note">${P.choices.length?'Показано '+Math.min(P.choices.length,limit)+' из '+P.choices.length+' предложений'+(words.length?' по фильтру':'')+'.':'По выбранной работе и фильтру предложений нет.'}</p>${P.choices.length>limit?'<button type="button" class="linkbtn" data-act="ppmore">Показать ещё 60 предложений</button>':''}<p class="note">${OP_PART[norm(g.operation)]?"Добавление заполнит выполненную работу, итог и выбранную запчасть. Наличие у поставщика уточняется перед заказом; полка спишется при сохранении.":"Добавление заполнит выполненную работу и прибавит её цену к итогу заказа."}</p>`;
+      const g=P.group,all=ppChoices(key,r,g),hasParts=!!OP_PART[norm(g.operation)],tariff=ppTariff(g,P.tariff);
+      const labor=ppServices(g).filter(([,x])=>Number.isFinite(x.work));
+      const rateOptions=[{v:'',t:tariff&&P.tariff===''?'Единый тариф · '+money(tariff.work):'Автоматически по варианту'},...labor.map(([i,x])=>({v:String(i),t:(x.variant||cap(x.operation))+' · работа '+money(x.work)}))];
+      body=`<p class="pp__step"><button type="button" class="linkbtn" data-act="ppback">← К работам</button><b>2. ${esc(cap(g.operation))} · ${esc(g.device)}</b></p>${all.some(o=>o.service?.year_from||o.service?.year_to)?'<p class="note">Тариф зависит от года выпуска устройства. Выберите подходящий вариант ниже.</p>':''}${P.replacement?`<p class="note">Выбор заменит добавленную услугу «${esc(P.replacement.work)}» вместе с её запчастью и пересчитает итог.</p>`:""}${/клавиатур|топкейс/i.test(g.operation)?`<label class="field"><span>Клавиатура: форма Enter</span>${selHtml('data-act="ppenter"',g.enter||'',[{v:'',t:'Любой — выбрать по названию'},{v:'h',t:'Горизонтальный (US)'},{v:'v',t:'Вертикальный (UK / EU)'}])}</label><p class="note">У вариантов без пометки Enter раскладку нужно уточнить.</p>`:''}${search}${ppOfferListHtml(P,g,all)}${hasParts&&labor.length?`<details class="pp__tariff"><summary>Указать тариф работы вручную</summary><label class="field"><span>Стоимость работы для других запчастей</span>${selHtml('data-act="pptariff"',P.tariff||'',rateOptions)}</label></details>`:''}`;
     }
     return serviceActionsHtml(key,true)+`<div class="pp">${head}${body}${status}</div>${svcLogHtml(key)}`;
   }
@@ -2284,7 +2379,7 @@
         // С v74 закупка в демо — выдуманная (loadServices): настоящей в файле сайта больше нет.
         await loadServices();
         while (S.svc?.loading && !S.svc?.list) await new Promise(res => setTimeout(res, 100));
-        for (const x of S.svc?.list || []) if (x.part_cost) put(x.device, x.operation, { s: (SRC_NAME.find(([re]) => re.test(x.part_source || "")) || [, "MosLCD"])[1], t: x.variant || "", c: x.part_cost });
+        for (const x of S.svc?.list || []) if (x.part_cost) put(x.device, x.operation, { s: ppSource(x.part_source)||"MosLCD", t: x.variant || "", c: x.part_cost, stock: true });
       } else {
         const v=await api(`/values:batchGet?ranges=${encodeURIComponent(`'${SUPP_SHEET}'!A2:J`)}&ranges=${encodeURIComponent(`'${SUPP_SHEET}'!K1`)}`);
         revision=v.valueRanges?.[1]?.values?.[0]?.[0]||'';
@@ -2678,19 +2773,21 @@
   // Резерв (владелец 26.11.2026): запчасть, привязанная «со склада» в незакрытом заказе,
   // ещё не списана — она зарезервирована под этот заказ. Списание происходит только когда
   // заказ закрывают («Выполнен», «Продан» и т.п.), а не в момент сохранения.
-  function skReserve() {
-    const ck = (S.tipRevision || 0) + ":" + S.dirty.size + ":" + (S.loadedAt || 0);
-    if (S.resv && S.resv.ck === ck) return S.resv.map;
+  function skReserve(excludeKey) {
+    const cache = excludeKey == null ? "resv" : "ppResv";
+    const ck = (S.tipRevision || 0) + ":" + S.dirty.size + ":" + (S.loadedAt || 0) + ":" + (excludeKey ?? "");
+    if (S[cache]?.ck === ck) return S[cache].map;
     const map = new Map();
     try {
       for (const r of S.rows) {
+        if (r.row === excludeKey) continue;
         const st = norm(String(cell(r, C.status) || ""));
         if (/выполнен/.test(st) || DEAL_FINAL.some(n => st.startsWith(n))) continue;
         const wo = new Set(skWrittenOff(cell(r, C.num)).map(w => String(w.key).trim()));
         for (const p of partsOf(r.row, r)) if (p.stock && !p.stockRestored && !wo.has(String(p.stock).trim())) map.set(String(p.stock).trim(), (map.get(String(p.stock).trim()) || 0) + 1);
       }
     } catch (e) { console.warn("резервы:", e); }
-    S.resv = { ck, map };
+    S[cache] = { ck, map };
     return map;
   }
   const skPending = key => (S.parts.get(key) || []).filter(p => p.stock && !p.stockRestored && skSrcMatch(p.src, S.stock?.byKey?.get(p.stock))).map(p => ({ key: p.stock, name: String(p.name).trim() }));
@@ -5262,8 +5359,12 @@
       if(c===C.issue||c===C.work)refreshDeviceTips(key,key==='new'?null:S.rows.find(x=>x.row===key));
       refreshSaveBar(key); return;
     }
-    if(t.dataset.act==='ppgroup'){const P=S.pp,g=P?.groups?.[+t.dataset.i];if(g){P.pending=null;P.group=g;P.q='';P.tariff='';P.limit=60;rerenderKeep();}return;}
+    if(t.dataset.act==='ppgroup'){const P=S.pp,g=P?.groups?.[+t.dataset.i];if(g){P.pending=null;P.group=g;P.q='';P.tariff='';P.filters=null;P.limit=60;rerenderKeep();}return;}
     if(t.dataset.act==='ppback'){if(S.pp){S.pp.pending=null;S.pp.group=null;S.pp.replacement=null;S.pp.q='';S.pp.limit=60;rerenderKeep();}return;}
+    if(t.dataset.act==='ppfilterreset'){
+      if(S.pp?.group){S.pp.filters=null;S.pp.limit=60;rerenderKeep();$app.querySelector('[data-act="ppfilter"]')?.focus({preventScroll:true});}
+      return;
+    }
     if(t.dataset.act==='ppmore'){if(S.pp){S.pp.limit=(S.pp.limit||60)+60;rerenderKeep();}return;}
     if(t.dataset.act==='ppmanualwork'){const key=curKey();choosePendingWork(key,key==='new'?null:S.byNum.get(location.hash.slice(2)),document.querySelector('[data-ppwork]')?.value);return;}
     if(t.dataset.act==='ppratepick'){const key=curKey();choosePendingTariff(key,key==='new'?null:S.byNum.get(location.hash.slice(2)),+t.dataset.rate);return;}
@@ -5641,9 +5742,22 @@
       clearTimeout(onEdit.pq); onEdit.pq = setTimeout(() => { render(); window.scrollTo(0, y); const q = $app.querySelector(".pp__q"); if (q) { q.focus({ preventScroll: true }); q.setSelectionRange(pos, pos); } }, 150);
       return;
     }
+    if(t.dataset.act==="ppfilter"){
+      if(e.type==="change"&&S.pp?.group){
+        const {filter}=t.dataset,value=t.value,filters=S.pp.filters||={};
+        const off=filters[filter]||=new Set();
+        if(t.checked)off.delete(value);else off.add(value);
+        S.pp.limit=60;
+        const y=window.scrollY;
+        render();
+        window.scrollTo(0,y);
+        [...$app.querySelectorAll('[data-act="ppfilter"]')].find(input=>input.dataset.filter===filter&&input.value===value)?.focus({preventScroll:true});
+      }
+      return;
+    }
     if(t.dataset.act==="ppenter"){if(e.type==="change"&&S.pp?.group){S.pp.pending=null;S.pp.group.enter=t.value;S.pp.limit=60;rerenderKeep();}return;}
     if (t.dataset.act === "pptariff") { if(e.type==="change"&&S.pp){S.pp.tariff=t.value;rerenderKeep();}return;}
-    if (t.dataset.act === "ppdev") { if (e.type === "change" && S.pp) { S.pp.dev = t.value; S.pp.group=null; S.pp.replacement=null; S.pp.tariff=""; S.pp.q=""; S.pp.limit=60; const y = window.scrollY; render(); window.scrollTo(0, y); } return; }
+    if (t.dataset.act === "ppdev") { if (e.type === "change" && S.pp) { S.pp.dev = t.value; S.pp.group=null; S.pp.replacement=null; S.pp.tariff=""; S.pp.q=""; S.pp.filters=null; S.pp.limit=60; const y = window.scrollY; render(); window.scrollTo(0, y); } return; }
     if (t.dataset.part != null) {
       const key = curKey(); if (key == null) return;
       const r = key === "new" ? null : S.byNum.get(location.hash.slice(2));
