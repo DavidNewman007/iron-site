@@ -18,7 +18,7 @@
   // строчка сразу после блока сцены (до первой отрисовки).
   (function () {
     var media = media0, still = media && media.querySelector(".home-hero__still");
-    if (!media) return;
+    if (!media || media.classList.contains("home-hero__media--native")) return;
     var shown = false, show = function () { if (!shown) { shown = true; media.classList.remove("is-wait"); media.dispatchEvent(new Event("hero:shown")); } };
     var dec = function (src, img) { img = img || new Image(); if (!img.src) img.src = src; return img.decode ? img.decode().catch(function () {}) : Promise.resolve(); };
     Promise.all([dec(ROOT + "assets/home/hero-poster.webp?v=2026-10-30f"), still ? dec(null, still) : null]).then(show);

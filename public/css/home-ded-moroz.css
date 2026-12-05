@@ -1,0 +1,11 @@
+.home-hero__media--native { --winter-frame-x: 52%; overflow: hidden; background: #100f10; isolation: isolate; }
+.winter-native-still, .winter-native-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.winter-native-still { object-fit: cover; object-position: var(--winter-frame-x) 50%; }
+.winter-native-frame { opacity: 0; }
+.winter-native-frame.is-ready { opacity: 1; }
+.home-hero__media--native::after { z-index: 1; background: linear-gradient(90deg,rgba(8,7,8,.95),rgba(8,7,8,.61) 27%,transparent 62%),linear-gradient(0deg,rgba(8,7,8,.65),transparent 30%); }
+.winter-snow-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+@media (max-width: 900px) {
+  .home-hero__media--native { --winter-frame-x: 81%; height: min(104vw, 560px); }
+  .home-hero__media--native::after { background: linear-gradient(0deg,rgba(8,7,8,.98),rgba(8,7,8,.65) 27%,transparent 55%); }
+}

@@ -63,8 +63,8 @@
   <link href="https://fonts.bunny.net/css?family=oswald:400,600,700|pt-sans-narrow:400,700" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css?v=2026-08-19-3">
   <link rel="stylesheet" href="css/home.css?v=2026-10-30-5">
-  <link rel="preload" as="image" href="assets/home/hero-poster.webp?v=2026-10-30f" fetchpriority="high">
-  <link rel="preload" as="image" href="assets/home/hero-still.webp?v=2026-10-30f" fetchpriority="high">
+  <link rel="stylesheet" href="css/home-ded-moroz.css?v=20261205">
+  <link rel="preload" as="image" href="assets/home/ded-moroz-20261205/poster.webp" fetchpriority="high">
 </head>
 <body class="page-home">
   <header class="site-header">
@@ -94,27 +94,12 @@
   </header>
 
   <main>
-    <!--
-      Главная — гибрид A+B (план 118, выбран владельцем 25.10.2026). До этого первым экраном стоял постер с
-      Железным человеком Marvel (чужой персонаж и бренд) — заменён своим героем. Слои первого экрана: <video> —
-      светлая мастерская в размытии, у паяльника живой дымок (с 30.10.2026, раньше — мрачная мастерская), hero-still.webp —
-      неподвижный герой до загрузки, <canvas> — герой, который следит за курсором (скрипт внизу). Камера неподвижна. Пока фон и герой не
-      пришли оба, блок скрыт и затем проявляется целиком — без кадра «мастерская без героя» (29.10.2026).
-      Цифр, которые устаревают молча (число позиций, цены техники), здесь нет; «АКБ iPhone от …» считается из
-      data/services.json скриптом внизу страницы.
-    -->
+    <!-- Праздничная сцена из цельных кадров видео. Постер виден сразу, повороты головы и снег рассчитываются независимо. -->
     <section class="home-hero">
-      <div class="home-hero__media" data-root="">
-        <video id="home-video" autoplay muted loop playsinline preload="auto" poster="assets/home/hero-poster.webp?v=2026-10-30f" disablepictureinpicture aria-hidden="true">
-          <source src="assets/home/hero-loop.mp4?v=2026-10-30f" type="video/mp4">
-        </video>
-        <img class="home-hero__still" src="assets/home/hero-still.webp?v=2026-10-30f" alt="" width="1280" height="704" aria-hidden="true">
-        <canvas class="home-head" id="home-head" aria-hidden="true"></canvas>
+      <div class="home-hero__media home-hero__media--native" data-root="" data-motion-manifest="assets/home/ded-moroz-20261205/motion.json">
+        <img class="winter-native-still" src="assets/home/ded-moroz-20261205/poster.webp" alt="" width="1344" height="768" aria-hidden="true" fetchpriority="high">
+        <canvas id="winter-native-frame" class="winter-native-frame" aria-hidden="true"></canvas>
       </div>
-      <script>
-        // Скрыть сцену до прихода фона и героя (снимает скрипт внизу). Класс ставит скрипт, поэтому без JS сцена видна.
-        document.querySelector(".home-hero__media").classList.add("is-wait");
-      </script>
       <div class="container home-hero__inner">
         <h1>Железные парни <em>чинят Apple</em></h1>
         <span class="hero-badge">Ремонт и магазин Apple в Сочи · с 2014 года</span>
@@ -231,7 +216,9 @@
   <script defer src="js/i18n.js?v=2026-08-19-3"></script>
   <script defer src="js/config.js"></script>
   <script defer src="js/main.js"></script>
-  <script defer src="js/home.js?v=2026-10-30-11"></script>
+  <script defer src="js/home.js?v=2026-12-05"></script>
   <script src="js/agent-chat.js?v=2026-11-13-voice-1" defer></script>
+  <script defer src="js/home-ded-moroz-motion.js?v=20261205"></script>
+  <script defer src="js/home-ded-moroz-snow.js?v=radial-drift-v4"></script>
 </body>
 </html>
