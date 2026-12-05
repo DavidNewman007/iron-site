@@ -1,6 +1,9 @@
-(() => {
+(async () => {
   const media = document.querySelector('.home-hero__media--native');
-  if (!media || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!media) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches && !media.dataset.winterMotionEnabled) {
+    await new Promise(resolve => media.addEventListener('winter:enable-motion', resolve, {once: true}));
+  }
 
   const canvas = document.createElement('canvas');
   canvas.className = 'winter-snow-canvas';
@@ -67,6 +70,10 @@
 
   window.addEventListener('mousemove', event => {
     disturb(event.clientX, event.clientY, false);
+  }, {passive: true, capture: true});
+  media.closest('.home-hero').addEventListener('touchstart', event => {
+    const finger = event.touches[0];
+    if (finger) disturb(finger.clientX, finger.clientY, false);
   }, {passive: true, capture: true});
   window.addEventListener('touchmove', event => {
     const finger = event.touches[0];
