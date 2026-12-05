@@ -5,7 +5,12 @@
  function snapshot(order){return {number:text(order.number),row:+order.row,device:text(order.device),master:text(order.master),status:text(order.status),total:text(order.total),type:text(order.type),work:text(order.work),issue:text(order.issue),parts:text(order.parts),serviceMeta:text(order.serviceMeta),phones:[...(order.phones||[])].sort()};}
  function active(order){return order&&(!text(order.type)||text(order.type).toLowerCase()==='ремонт')&&!/^(выполн|закрыт|отказ|ремонт невозмож|без ремонта|готов)/i.test(text(order.status));}
  function matches(a,b,{waiting=false}={}){const x=snapshot(a),y=snapshot(b);if(waiting)x.status=y.status='На согласовании';return same(x,y);}
- function amount(value){const s=text(value).replace(/[\s₽]/g,'').replace(',','.');if(!/^\d+(?:\.\d{1,2})?$/.test(s))return null;const n=+s;return Number.isFinite(n)&&n<=1e7?n:null;}
+ function amount(value){
+  const s=text(value).replace(/р(?:уб(?:ль|ля|лей)?)?\.?$/i,'').replace(/[\s₽]/g,'').replace(',','.');
+  if(!/^\d+(?:\.\d{1,2})?$/.test(s))return null;
+  const n=+s;
+  return Number.isFinite(n)&&n<=1e7?n:null;
+ }
  const code=id=>text(id).replace(/[^a-z0-9]/gi,'').slice(-6).toUpperCase();
  function passwordMessage({number,device,firstName='',note=''}){
   const name=text(firstName);
@@ -13,6 +18,14 @@
  }
  function phoneTargets(phone){
   return [{address:'tg:+'+phone,label:'Telegram — по указанному номеру'},{address:'wa-phone:'+phone,label:'WhatsApp — по указанному номеру'}];
+ }
+ const bothChannels='telegram-whatsapp';
+ const recipientChannel=address=>String(address).split(':')[0].replace('wa-phone','wa');
+ function deliveryAddresses(targets,choice){
+  if(choice!==bothChannels)return targets.some(x=>x.address===choice)?[choice]:[];
+  const telegram=targets.find(x=>recipientChannel(x.address)==='tg');
+  const whatsapp=targets.find(x=>recipientChannel(x.address)==='wa');
+  return telegram&&whatsapp?[telegram.address,whatsapp.address]:[];
  }
  function matchesPassword(a,b){const select=x=>{const s=snapshot(x);return {number:s.number,row:s.row,device:s.device,master:s.master,type:s.type,phones:s.phones};};return same(select(a),select(b));}
  function message({id,number,device,plan,total,stage='diagnosis',note=''}){
@@ -29,5 +42,5 @@
   if(/^(?:да|ок|окей|okay|ok|хорошо|согласен|согласна|согласны|делайте|приступайте|ремонтируйте|меняйте|давайте делать|давайте ремонтировать|можно делать)(?:[,!\s]+(?:да|ок|хорошо|делайте|приступайте|согласен|согласна))*$/i.test(s))return 'accepted';
   return 'question';
  }
- const api={sheet,snapshot,active,matches,matchesPassword,amount,code,message,passwordMessage,phoneTargets,decision};root.IRON_APPROVAL_RULES=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+ const api={sheet,snapshot,active,matches,matchesPassword,amount,code,message,passwordMessage,phoneTargets,bothChannels,recipientChannel,deliveryAddresses,decision};root.IRON_APPROVAL_RULES=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);
