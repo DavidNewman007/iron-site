@@ -1,0 +1,72 @@
+{
+  "product_id": "dyson-spot-scrub-ai-black-blue-европа-s3-97700",
+  "category": "dyson",
+  "file_slug": "dyson-spot-scrub-ai-black-blue-s3-97700",
+  "name": "Dyson Spot+Scrub AI Black/Blue",
+  "country": "🇪🇺 Европа",
+  "warehouse": "(S3)",
+  "price": 97700,
+  "catalog_url": "https://sochi.dr-store.ru/dyson/dyson-pylesosy/robot-pylesos-dyson-spot-scrub-ai",
+  "catalog_title": "Робот-пылесос Dyson Spot + Scrub Ai",
+  "specs": [
+    {
+      "key": "Тип уборки",
+      "value": "Сухая и влажная"
+    },
+    {
+      "key": "Модель",
+      "value": "Spot+Scrub Ai"
+    },
+    {
+      "key": "Мощность всасывания",
+      "value": "18 000 Па"
+    },
+    {
+      "key": "Цвет",
+      "value": "Чёрный (Black)"
+    },
+    {
+      "key": "Тип питания",
+      "value": "От аккумулятора"
+    },
+    {
+      "key": "Время работы",
+      "value": "До 200 мин"
+    },
+    {
+      "key": "Время зарядки",
+      "value": "3 ч"
+    },
+    {
+      "key": "Объем пылесборника",
+      "value": "3 л (контейнер станции)"
+    },
+    {
+      "key": "Длина",
+      "value": "Робот — 370 мм, станция — 508 мм"
+    },
+    {
+      "key": "Ширина",
+      "value": "Робот — 373 мм, станция — 440 мм"
+    },
+    {
+      "key": "Высота",
+      "value": "Робот — 110 мм, станция — 455 мм"
+    },
+    {
+      "key": "Вес",
+      "value": "Робот — 6,6 кг, станция — 9 кг"
+    }
+  ],
+  "images_remote": [
+    "https://sochi.dr-store.ru/image/cache/catalog/demo-prostore/products/dyson/dr-30/586180-02-1200x1200.jpg",
+    "https://sochi.dr-store.ru/image/cache/catalog/demo-prostore/products/dyson/dr-30/805A-PDP-Spec-Image-1200x1200.jpg",
+    "https://sochi.dr-store.ru/image/cache/catalog/new products/pylesos-besprovodnoj-dyson-v12s-detect-slim-submarine-complete-yellow-nickel/pylesos-besprovodnoj-dyson-v12s-detect-slim-submarine-complete-yellow-nickel-01-1200x1200.jpg"
+  ],
+  "images_local": [
+    "assets/product-images/fe86ff3412160bf316c05dd5.jpg",
+    "assets/product-images/1151c724ea369a8083a5f98f.jpg",
+    "assets/product-images/742cd664a7f8c69753640da5.jpg"
+  ],
+  "updated_at": "2026-12-06T16:37:47.022975Z"
+}

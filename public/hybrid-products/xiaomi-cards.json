@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-05T16:27:16.639Z",
-  "count": 2914,
+  "generated_at": "2026-12-06T16:38:51.156Z",
+  "count": 2917,
   "byId": {
     "xiaomi-15-5g-12-256-green-европа-s3-53000": {
       "url": "hybrid-products/xiaomi/xiaomi-15-5g-12-256-green-s3-53000.html",
@@ -23313,6 +23313,30 @@
       "name": "Poco F8 Pro 12/256 Blue",
       "warehouse": "(S3)",
       "price": 45200
+    },
+    "xiaomi-17t-pro-12-512-blue-европа-s3-64500": {
+      "url": "hybrid-products/xiaomi/xiaomi-17t-pro-12-512-blue-s3-64500.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17t-pro-12-512-blue-s3-64500.html",
+      "cover": "assets/product-images/239e65f1d4bee6c1da29f8d2.jpg",
+      "name": "Xiaomi 17T Pro 12/512 Blue",
+      "warehouse": "(S3)",
+      "price": 64500
+    },
+    "xiaomi-17t-pro-12-512-deep-violet-европа-s3-64500": {
+      "url": "hybrid-products/xiaomi/xiaomi-17t-pro-12-512-deep-violet-s3-64500.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17t-pro-12-512-deep-violet-s3-64500.html",
+      "cover": "assets/product-images/3e10e6fbfeeb4f0f36061f53.jpg",
+      "name": "Xiaomi 17T Pro 12/512 Deep Violet",
+      "warehouse": "(S3)",
+      "price": 64500
+    },
+    "redmi-note-17-pro-max-8-512-green-nfc-европа-s3-42400": {
+      "url": "hybrid-products/xiaomi/redmi-note-17-pro-max-8-512-green-nfc-s3-42400.html",
+      "url_en": "en/hybrid-products/xiaomi/redmi-note-17-pro-max-8-512-green-nfc-s3-42400.html",
+      "cover": "assets/product-images/b4be79a5af6ecaf848fd8239.jpg",
+      "name": "Redmi Note 17 Pro Max 8/512 Green (NFC)",
+      "warehouse": "(S3)",
+      "price": 42400
     }
   }
 }

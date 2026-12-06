@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-05T16:27:15.931Z",
-  "count": 781,
+  "generated_at": "2026-12-06T16:38:50.558Z",
+  "count": 783,
   "byId": {
     "-airpods-4-mxp63-s1-10800": {
       "url": "hybrid-products/airpods/airpods-4-mxp63-s1-10800.html",
@@ -6249,6 +6249,22 @@
       "name": "AirPods Max 2 Purple",
       "warehouse": "(S3)",
       "price": 44100
+    },
+    "-airpods-5-s2-20100": {
+      "url": "hybrid-products/airpods/airpods-5-s2-20100.html",
+      "url_en": "en/hybrid-products/airpods/airpods-5-s2-20100.html",
+      "cover": "assets/product-images/b971cee99de17a92f4f0ca43.jpg",
+      "name": "🔈AirPods 5",
+      "warehouse": "(S2)",
+      "price": 20100
+    },
+    "-airpods-5-wireless-s2-21700": {
+      "url": "hybrid-products/airpods/airpods-5-wireless-s2-21700.html",
+      "url_en": "en/hybrid-products/airpods/airpods-5-wireless-s2-21700.html",
+      "cover": "assets/product-images/b971cee99de17a92f4f0ca43.jpg",
+      "name": "🔈AirPods 5 Wireless",
+      "warehouse": "(S2)",
+      "price": 21700
     }
   }
 }
