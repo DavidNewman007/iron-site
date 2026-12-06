@@ -1,5 +1,16 @@
 [
   {
+    "slug": "zagolovok-doveryat-etomu-kompyuteru",
+    "title": "Заголовок: Доверять этому компьютеру",
+    "excerpt": "Когда вы подключаете iPhone или iPad к компьютеру, система спрашивает, доверяете ли вы этому устройству. Это не просто формальность. Согласие позволяет ко…",
+    "image": "assets/articles/zagolovok-doveryat-etomu-kompyuteru.jpg",
+    "date": "2026-12-06",
+    "url": "articles/zagolovok-doveryat-etomu-kompyuteru.html",
+    "title_en": "Title: Trust this computer",
+    "excerpt_en": "When you connect an iPhone or iPad to a computer, the system asks whether you trust this device. This is not just a formality. Granting permission allows…",
+    "url_en": "en/articles/zagolovok-doveryat-etomu-kompyuteru.html"
+  },
+  {
     "slug": "neznakomyy-treker-ryadom",
     "title": "Незнакомый трекер рядом",
     "excerpt": "iPhone и iPad оснащены защитой от нежелательного отслеживания. Если к вам прилагается чужой AirTag, наушники AirPods или другой аксессуар с поддержкой сет…",
