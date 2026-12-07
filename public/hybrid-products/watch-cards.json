@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-06T16:38:50.510Z",
-  "count": 4031,
+  "generated_at": "2026-12-07T20:30:25.556Z",
+  "count": 4046,
   "byId": {
     "series-se-3-40mm-s-m-midnight-mid-meh94-j-a-япония-s1-21900": {
       "url": "hybrid-products/watch/series-se-3-40mm-s-m-midnight-mid-meh94-j-a-s1-21900.html",
@@ -32249,6 +32249,126 @@
       "name": "Apple Watch Ultra 4 Natural / Sand Trail Loop M/L",
       "warehouse": "(S3)",
       "price": 75400
+    },
+    "series-12-42mm-s-m-black-black-mjea4-ls-a-сша-s1-40300": {
+      "url": "hybrid-products/watch/series-12-42mm-s-m-black-black-mjea4-ls-a-s1-40300.html",
+      "url_en": "en/hybrid-products/watch/series-12-42mm-s-m-black-black-mjea4-ls-a-s1-40300.html",
+      "cover": "assets/product-images/5bc75a20a16701546d65d521.jpg",
+      "name": "Series 12 42mm S/M Black Black MJEA4 LS/A",
+      "warehouse": "(S1)",
+      "price": 40300
+    },
+    "series-12-42mm-s-m-black-black-mjea4-ls-a-сша-s1-40700": {
+      "url": "hybrid-products/watch/series-12-42mm-s-m-black-black-mjea4-ls-a-s1-40700.html",
+      "url_en": "en/hybrid-products/watch/series-12-42mm-s-m-black-black-mjea4-ls-a-s1-40700.html",
+      "cover": "assets/product-images/5bc75a20a16701546d65d521.jpg",
+      "name": "Series 12 42mm S/M Black Black MJEA4 LS/A",
+      "warehouse": "(S1)",
+      "price": 40700
+    },
+    "series-12-42mm-s-m-space-gray-navy-blue-mje74-ls-a-сша-s1-39900": {
+      "url": "hybrid-products/watch/series-12-42mm-s-m-space-gray-navy-blue-mje74-ls-a-s1-39900.html",
+      "url_en": "en/hybrid-products/watch/series-12-42mm-s-m-space-gray-navy-blue-mje74-ls-a-s1-39900.html",
+      "cover": "assets/product-images/56347aa9d566dcd702f543a4.jpg",
+      "name": "Series 12 42mm S/M Space Gray Navy Blue MJE74 LS/A",
+      "warehouse": "(S1)",
+      "price": 39900
+    },
+    "series-12-42mm-s-m-space-gray-navy-blue-mje74-ls-a-сша-s1-40300": {
+      "url": "hybrid-products/watch/series-12-42mm-s-m-space-gray-navy-blue-mje74-ls-a-s1-40300.html",
+      "url_en": "en/hybrid-products/watch/series-12-42mm-s-m-space-gray-navy-blue-mje74-ls-a-s1-40300.html",
+      "cover": "assets/product-images/56347aa9d566dcd702f543a4.jpg",
+      "name": "Series 12 42mm S/M Space Gray Navy Blue MJE74 LS/A",
+      "warehouse": "(S1)",
+      "price": 40300
+    },
+    "apple-watch-se3-40-midnight-m-l-сша-s3-24700": {
+      "url": "hybrid-products/watch/apple-watch-se3-40-midnight-m-l-s3-24700.html",
+      "url_en": "en/hybrid-products/watch/apple-watch-se3-40-midnight-m-l-s3-24700.html",
+      "cover": "assets/product-images/a062e06c1e21c43699fd517c.jpg",
+      "name": "Apple Watch SE3 40 Midnight M/L",
+      "warehouse": "(S3)",
+      "price": 24700
+    },
+    "apple-watch-s12-42-dark-bronze-s-m-сша-s3-36800": {
+      "url": "hybrid-products/watch/apple-watch-s12-42-dark-bronze-s-m-s3-36800.html",
+      "url_en": "en/hybrid-products/watch/apple-watch-s12-42-dark-bronze-s-m-s3-36800.html",
+      "cover": "assets/product-images/da62f58f27fac74e9f589049.jpg",
+      "name": "Apple Watch S12 42 Dark Bronze S/M",
+      "warehouse": "(S3)",
+      "price": 36800
+    },
+    "apple-watch-s12-42-jet-black-m-l-сша-s3-38600": {
+      "url": "hybrid-products/watch/apple-watch-s12-42-jet-black-m-l-s3-38600.html",
+      "url_en": "en/hybrid-products/watch/apple-watch-s12-42-jet-black-m-l-s3-38600.html",
+      "cover": "assets/product-images/5bc75a20a16701546d65d521.jpg",
+      "name": "Apple Watch S12 42 Jet Black M/L",
+      "warehouse": "(S3)",
+      "price": 38600
+    },
+    "apple-watch-s12-42-natural-m-l-lte-titanium-сша-s3-72600": {
+      "url": "hybrid-products/watch/apple-watch-s12-42-natural-m-l-lte-titanium-s3-72600.html",
+      "url_en": "en/hybrid-products/watch/apple-watch-s12-42-natural-m-l-lte-titanium-s3-72600.html",
+      "cover": "assets/product-images/377590cb0cde0681c58a35a8.jpg",
+      "name": "Apple Watch S12 42 Natural M/L (LTE) (titanium)",
+      "warehouse": "(S3)",
+      "price": 72600
+    },
+    "apple-watch-s12-42-natural-s-m-lte-titanium-сша-s3-72600": {
+      "url": "hybrid-products/watch/apple-watch-s12-42-natural-s-m-lte-titanium-s3-72600.html",
+      "url_en": "en/hybrid-products/watch/apple-watch-s12-42-natural-s-m-lte-titanium-s3-72600.html",
+      "cover": "assets/product-images/377590cb0cde0681c58a35a8.jpg",
+      "name": "Apple Watch S12 42 Natural S/M (LTE) (titanium)",
+      "warehouse": "(S3)",
+      "price": 72600
+    },
+    "apple-watch-s12-42-space-gray-s-m-сша-s3-37100": {
+      "url": "hybrid-products/watch/apple-watch-s12-42-space-gray-s-m-s3-37100.html",
+      "url_en": "en/hybrid-products/watch/apple-watch-s12-42-space-gray-s-m-s3-37100.html",
+      "cover": "assets/product-images/56347aa9d566dcd702f543a4.jpg",
+      "name": "Apple Watch S12 42 Space Gray S/M",
+      "warehouse": "(S3)",
+      "price": 37100
+    },
+    "apple-watch-s12-46-jet-black-s-m-сша-s3-42500": {
+      "url": "hybrid-products/watch/apple-watch-s12-46-jet-black-s-m-s3-42500.html",
+      "url_en": "en/hybrid-products/watch/apple-watch-s12-46-jet-black-s-m-s3-42500.html",
+      "cover": "assets/product-images/5bc75a20a16701546d65d521.jpg",
+      "name": "Apple Watch S12 46 Jet Black S/M",
+      "warehouse": "(S3)",
+      "price": 42500
+    },
+    "apple-watch-s12-46-light-gold-m-l-сша-s3-41500": {
+      "url": "hybrid-products/watch/apple-watch-s12-46-light-gold-m-l-s3-41500.html",
+      "url_en": "en/hybrid-products/watch/apple-watch-s12-46-light-gold-m-l-s3-41500.html",
+      "cover": "assets/product-images/a8c3a73714aa94bda36ea9e4.jpg",
+      "name": "Apple Watch S12 46 Light Gold M/L",
+      "warehouse": "(S3)",
+      "price": 41500
+    },
+    "apple-watch-s12-46-natural-s-m-lte-titanium-сша-s3-75700": {
+      "url": "hybrid-products/watch/apple-watch-s12-46-natural-s-m-lte-titanium-s3-75700.html",
+      "url_en": "en/hybrid-products/watch/apple-watch-s12-46-natural-s-m-lte-titanium-s3-75700.html",
+      "cover": "assets/product-images/377590cb0cde0681c58a35a8.jpg",
+      "name": "Apple Watch S12 46 Natural S/M (LTE) (titanium)",
+      "warehouse": "(S3)",
+      "price": 75700
+    },
+    "apple-watch-s12-46-space-gray-s-m-сша-s3-43400": {
+      "url": "hybrid-products/watch/apple-watch-s12-46-space-gray-s-m-s3-43400.html",
+      "url_en": "en/hybrid-products/watch/apple-watch-s12-46-space-gray-s-m-s3-43400.html",
+      "cover": "assets/product-images/56347aa9d566dcd702f543a4.jpg",
+      "name": "Apple Watch S12 46 Space Gray S/M",
+      "warehouse": "(S3)",
+      "price": 43400
+    },
+    "apple-watch-ultra-4-black-burgundy-trail-loop-s-m-сша-s3-75700": {
+      "url": "hybrid-products/watch/apple-watch-ultra-4-black-burgundy-trail-loop-s-m-s3-75700.html",
+      "url_en": "en/hybrid-products/watch/apple-watch-ultra-4-black-burgundy-trail-loop-s-m-s3-75700.html",
+      "cover": "assets/product-images/7572323ac874aab8f53289a4.jpg",
+      "name": "Apple Watch Ultra 4 Black / Burgundy Trail Loop S/M",
+      "warehouse": "(S3)",
+      "price": 75700
     }
   }
 }

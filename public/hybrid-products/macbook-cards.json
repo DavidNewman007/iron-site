@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-06T16:38:50.253Z",
-  "count": 2242,
+  "generated_at": "2026-12-07T20:30:25.357Z",
+  "count": 2244,
   "byId": {
     "macbook-neo-13-a18-pro-8-256gb-indigo-mhff4-hn-a-индия-s1-54500": {
       "url": "hybrid-products/macbook/macbook-neo-13-a18-pro-8-256gb-indigo-mhff4-hn-a-s1-54500.html",
@@ -17937,6 +17937,22 @@
       "name": "MacBook Neo 13 A18 Pro 8+ 256Gb Blush MHFH4 ✈️",
       "warehouse": "(S2)",
       "price": 67900
+    },
+    "macbook-neo-13-a18-pro-8-256gb-indigo-mhff4-сша-s2-66900": {
+      "url": "hybrid-products/macbook/macbook-neo-13-a18-pro-8-256gb-indigo-mhff4-s2-66900.html",
+      "url_en": "en/hybrid-products/macbook/macbook-neo-13-a18-pro-8-256gb-indigo-mhff4-s2-66900.html",
+      "cover": "assets/product-images/093ebe2c24f53305a43f4ae8.jpg",
+      "name": "MacBook Neo 13 A18 Pro 8+ 256Gb Indigo MHFF4",
+      "warehouse": "(S2)",
+      "price": 66900
+    },
+    "macbook-air-13-m5-16-512gb-midnight-mdhe4-сша-s2-113000": {
+      "url": "hybrid-products/macbook/macbook-air-13-m5-16-512gb-midnight-mdhe4-s2-113000.html",
+      "url_en": "en/hybrid-products/macbook/macbook-air-13-m5-16-512gb-midnight-mdhe4-s2-113000.html",
+      "cover": "assets/product-images/d175b8d82f4f397e8d14991f.jpeg",
+      "name": "MacBook Air 13 M5 16+ 512Gb Midnight MDHE4 ✈️",
+      "warehouse": "(S2)",
+      "price": 113000
     }
   }
 }
