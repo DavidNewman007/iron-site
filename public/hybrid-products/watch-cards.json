@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-07T20:30:25.556Z",
-  "count": 4046,
+  "generated_at": "2026-12-08T19:21:40.926Z",
+  "count": 4052,
   "byId": {
     "series-se-3-40mm-s-m-midnight-mid-meh94-j-a-япония-s1-21900": {
       "url": "hybrid-products/watch/series-se-3-40mm-s-m-midnight-mid-meh94-j-a-s1-21900.html",
@@ -32369,6 +32369,54 @@
       "name": "Apple Watch Ultra 4 Black / Burgundy Trail Loop S/M",
       "warehouse": "(S3)",
       "price": 75700
+    },
+    "s11-46mm-rose-gold-s-m-сша-s2-37900": {
+      "url": "hybrid-products/watch/s11-46mm-rose-gold-s-m-s2-37900.html",
+      "url_en": "en/hybrid-products/watch/s11-46mm-rose-gold-s-m-s2-37900.html",
+      "cover": "assets/product-images/17ce71b4b66cf5cc09050825.jpg",
+      "name": "S11 46mm Rose Gold S/M",
+      "warehouse": "(S2)",
+      "price": 37900
+    },
+    "apple-watch-s12-42-dark-bronze-s-m-сша-s3-36900": {
+      "url": "hybrid-products/watch/apple-watch-s12-42-dark-bronze-s-m-s3-36900.html",
+      "url_en": "en/hybrid-products/watch/apple-watch-s12-42-dark-bronze-s-m-s3-36900.html",
+      "cover": "assets/product-images/da62f58f27fac74e9f589049.jpg",
+      "name": "Apple Watch S12 42 Dark Bronze S/M",
+      "warehouse": "(S3)",
+      "price": 36900
+    },
+    "apple-watch-s12-42-dark-bronze-s-m-мятая-коробка-сша-s3-36600": {
+      "url": "hybrid-products/watch/apple-watch-s12-42-dark-bronze-s-m-мятая-коробка-s3-36600.html",
+      "url_en": "en/hybrid-products/watch/apple-watch-s12-42-dark-bronze-s-m-мятая-коробка-s3-36600.html",
+      "cover": "assets/product-images/da62f58f27fac74e9f589049.jpg",
+      "name": "Apple Watch S12 42 Dark Bronze S/M (мятая коробка)",
+      "warehouse": "(S3)",
+      "price": 36600
+    },
+    "apple-watch-s12-42-space-gray-s-m-сша-s3-37200": {
+      "url": "hybrid-products/watch/apple-watch-s12-42-space-gray-s-m-s3-37200.html",
+      "url_en": "en/hybrid-products/watch/apple-watch-s12-42-space-gray-s-m-s3-37200.html",
+      "cover": "assets/product-images/56347aa9d566dcd702f543a4.jpg",
+      "name": "Apple Watch S12 42 Space Gray S/M",
+      "warehouse": "(S3)",
+      "price": 37200
+    },
+    "apple-watch-s12-46-dark-bronze-s-m-сша-s3-42600": {
+      "url": "hybrid-products/watch/apple-watch-s12-46-dark-bronze-s-m-s3-42600.html",
+      "url_en": "en/hybrid-products/watch/apple-watch-s12-46-dark-bronze-s-m-s3-42600.html",
+      "cover": "assets/product-images/da62f58f27fac74e9f589049.jpg",
+      "name": "Apple Watch S12 46 Dark Bronze S/M",
+      "warehouse": "(S3)",
+      "price": 42600
+    },
+    "apple-watch-s12-46-jet-black-m-l-сша-s3-41000": {
+      "url": "hybrid-products/watch/apple-watch-s12-46-jet-black-m-l-s3-41000.html",
+      "url_en": "en/hybrid-products/watch/apple-watch-s12-46-jet-black-m-l-s3-41000.html",
+      "cover": "assets/product-images/5bc75a20a16701546d65d521.jpg",
+      "name": "Apple Watch S12 46 Jet Black M/L",
+      "warehouse": "(S3)",
+      "price": 41000
     }
   }
 }
