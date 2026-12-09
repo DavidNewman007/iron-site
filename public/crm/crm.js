@@ -1481,10 +1481,18 @@
   }
   function ppChoices(key, r, group) {
     const {device:dev,operation:op,enter:want}=group, hasParts=!!OP_PART[norm(op)], rows=[];
-    const offers=hasParts?suppList(dev,op).filter(o=>o.stock&&enterFit(want,o.f||o.t)):[];
+    // Склад с колонкой J=0 (Liberti, Скаймоби прямо написали «нет») уже отсечён в
+    // loadSupplierPrices и сюда не попадает. `stock` (J=1) у нас есть только у Liberti, Скаймоби и
+    // MacSuper; у MOS-LCD и Витали прайс остатка не передаёт вовсе. CRM141 требовала `o.stock`, и
+    // из-за этого детали MOS-LCD и Витали исчезали из панели, а вместе с ними — вся строка прайса
+    // ниже «если!offer continue» (найдено 09.12.2026: на iPhone 12 Pro «замена аккумулятора»
+    // выходила пустой, хотя 9 предложений в индексе есть). Теперь неопределённый остаток показан
+    // с честной пометкой, а отсутствует — по-прежнему скрыт (просьба владельца 05.12).
+    const offers=hasParts?suppList(dev,op).filter(o=>!o.absent&&enterFit(want,o.f||o.t)):[];
     const used=new Set();
+    const same=(o,x,source)=>!used.has(o)&&o.c===x.part_cost&&ppSource(o.s)===source;
     for(const [index,x] of ppServices(group)){
-      const laborOnly=!hasParts||x.work_only||x.part_cost==null&&Number.isFinite(x.work)&&x.work===x.price;
+      const laborOnly=!hasParts||x.work_only||x.part_cost==null||Number.isFinite(x.work)&&x.work===x.price;
       const title=x.variant||cap(op);
       if(laborOnly){
         const quote=hasParts?{...x,part_cost:undefined,part_price:undefined,part_source:undefined,part_item:undefined,work_only:false,opt:true}:x;
@@ -1492,11 +1500,23 @@
         continue;
       }
       const source=ppSource(x.part_source);
-      const offer=offers.find(o=>!used.has(o)&&o.c===x.part_cost&&ppSource(o.s)===source&&
-        (x.part_item?norm(o.f||o.t).includes(norm(x.part_item).slice(0,160)):norm(o.t)===norm(title)));
-      if(!offer)continue;
-      used.add(offer);
-      rows.push({...ppSupplierRow(offer),kind:'service',index,source,title,price:x.price,work:x.work,service:x,quote:x});
+      // Живое предложение той же складской цены. Сначала точное (по полному наименованию или
+      // названию варианта), затем — просто та же закупка у того же склада: прайс ремонта и индекс
+      // цен собраны из одного снимка, поэтому цена общая, а названия у MOS-LCD и Витали расходятся
+      // («BOX» в прайсе против «АКБ на iP 12/12 Pro» в индексе). Без второй пары одна деталь
+      // показалась бы дважды.
+      const offer=offers.find(o=>same(o,x,source)&&(x.part_item?norm(o.f||o.t).includes(norm(x.part_item).slice(0,160)):norm(o.t)===norm(title)))||
+        offers.find(o=>same(o,x,source));
+      if(offer){
+        used.add(offer);
+        rows.push({...ppSupplierRow(offer),kind:'service',index,source,title,price:x.price,work:x.work,service:x,quote:x});
+        continue;
+      }
+      // Предложения нет ни у одного склада: строку прайса не выбрасываем (CRM146, 09.12.2026). До
+      // CRM141 она была в списке всегда — так владелец берёт утверждённую работу с запчастью прайса,
+      // когда подтверждённого наличия нет.
+      rows.push({kind:'service',index,title,source,cost:x.part_cost,where:cmpWhere(x.part_source||'',x.part_item||'').a,
+        price:x.price,work:x.work,service:x,quote:x});
     }
     if(!hasParts)return rows;
     for(const offer of offers)if(!used.has(offer))rows.push(ppSupplierRow(offer));
@@ -1515,7 +1535,10 @@
   const ppSource = source => (SRC_NAME.find(([re])=>re.test(source||''))||[,source||''])[1];
   function ppSupplierRow(offer){
     const location=cmpWhere(offer.s,offer.t);
-    return {kind:'supplier',source:ppSource(offer.s),title:offer.f||offer.t,cost:offer.c,when:offer.when,where:location.here?location.a:'В наличии у поставщика',offer};
+    // Наличие подтверждено колонкой J — говорим «в наличии»; у MOS-LCD и Витали остатка в прайсе
+    // нет, и выдумывать его нечем: «остаток уточняется» (CRM146, 09.12.2026).
+    return {kind:'supplier',source:ppSource(offer.s),title:offer.f||offer.t,cost:offer.c,when:offer.when,
+      where:offer.stock?(location.here?location.a:'В наличии у поставщика'):location.a,offer};
   }
   function ppServices(group){
     return (S.svc?.list||[]).map((x,i)=>[i,x]).filter(([,x])=>x.device===group.device&&x.operation===group.operation&&enterFit(group.enter||'',x.variant));
@@ -1555,7 +1578,10 @@
   function finishPriceOffer(key,r,row,x) {
     const P=S.pp;if(!P?.group||P.key!==key)return;
     if(row.kind==='service'&&!(S.svc?.list||[]).includes(row.service))return toast('Предложение обновилось. Выберите запчасть заново',null,true);
-    if(row.offer&&(!row.offer.stock||!suppList(P.group.device,P.group.operation).includes(row.offer)))return toast('Предложение обновилось. Выберите запчасть заново',null,true);
+    // Предложение протухло, если его больше нет в индексе или склад перевёл его в «нет» (J=0).
+    // `stock:false` само по себе больше не причина отказать: у MOS-LCD и Витали признак наличия
+    // отсутствует всегда (CRM146, 09.12.2026 — раньше клик по такой детали давал «Предложение обновилось»).
+    if(row.offer&&(row.offer.absent||!suppList(P.group.device,P.group.operation).includes(row.offer)))return toast('Предложение обновилось. Выберите запчасть заново',null,true);
     if(row.kind==='stock'&&!ppChoices(key,r,P.group).some(y=>y.stock===row.stock))return toast('Этой позиции уже нет в свободном остатке',null,true);
     P.pending=null;
     if(P.replacement){const old=P.replacement;P.replacement=null;removeService(key,r,old);}
@@ -1585,29 +1611,75 @@
     const expanded=!!S.svcInfoOpen?.has(key);
     return `<div class="svc-actions"><button type="button" class="btn btn--ghost btn--sm" data-act="${open?'ppclose':'ppopen'}" aria-expanded="${!!open}">📋 Работа из прайса</button><button type="button" class="btn btn--ghost btn--sm" data-act="svchelp" aria-expanded="${expanded}" aria-controls="svc-help-${esc(key)}">ⓘ Как изменить услугу</button></div><p class="note svc-note" id="svc-help-${esc(key)}" ${expanded?'':'hidden'}>Итог услуги вместе с запчастью можно поменять — сумма заказа пересчитается; «✕» убирает работу из работ, итога и запчастей.</p>`;
   }
-  const PP_QUALITIES = [
-    ["Оригинал / 100% Original", /100\s*%\s*(?:original|оригинал)|(?:original|оригинал)\s*100\s*%|сервисн\S*\s+оригинал|service\s*pack/],
+  // ── порядок качеств и складов в «Работе из прайса» (CRM146, 09.12.2026) ──────────────
+  // Владелец: «после выбора работы показывать только то, что есть; первым — оригинал, все склады
+  // подряд (сначала наша полка, если есть, потом Liberti, MOS-LCD, Скаймоби; нет у склада такого
+  // качества — просто не показываем), дальше soft OLED, затем FOG/Orig LCD, потом остальные копии.
+  // По АКБ — оригинал снятый или сервисный, затем оригинальный чип/BOX, затем копия под привязку
+  // повышенной ёмкости, привязка как б/у, затем как новый. По остальным запчастям — примерно так же».
+  // Лестницы разведены по типу работы: слово «оригинал» у дисплея и у АКБ значит разное, а у АКБ
+  // важны разделы прайса MOS-LCD («АКБ оригинал контроллер», «IC SMART (под привязку, статус Б/У)»,
+  // «АКБ под привязку статус "Подлинный"») — они попадают в полное наименование позиции.
+  const PP_Q_DISPLAY = [
+    // «OR» и «(orig)» у Скаймоби и Liberti — снятый оригинал; «Orig» в связке с LCD к ним не
+    // относится, для него есть отдельный класс ниже (FOG / Orig LCD).
+    ["Оригинал / 100% Original", /100\s*%\s*(?:original|оригинал)|(?:original|оригинал)\s*100\s*%|сервисн\S*\s+оригинал|service\s*pack|\(orig(?![-.\s]*(?:lcd|лсд))|\bor\b(?![-.\s]*(?:lcd|лсд))/],
     ["Оригинал · переклей", /перекле|change\s*glass|refurb/],
-    ["Orig LCD / FOG", /\bfog\b|\borig(?:inal)?[.\s-]*lcd\b|ориг(?:инал)?[.\s-]*лсд/],
     ["Soft OLED", /soft[-\s]*oled/],
+    ["Orig LCD / FOG", /\bfog\b|\borig(?:inal)?[.\s-]*lcd\b|ориг(?:инал)?[.\s-]*лсд/],
     ["Hard OLED", /hard[-\s]*oled/],
     ["In-Cell", /in[-\s]*cell/],
     ["TFT / LTPS", /\b(?:tft|ltps)\b/],
     ["OLED / AMOLED", /\b(?:oled|amoled)\b/],
     ["LCD", /\blcd\b/],
-    ["Повышенная ёмкость", /повышенн\S*\s+(?:емкост|ёмкост)|увеличенн\S*\s+(?:емкост|ёмкост)/],
     ["Копия", /копи[яий]|аналог|aftermarket/],
   ];
+  const PP_Q_AKB = [
+    // Порядок показа — как просил владелец 09.12.2026: сначала оригинал (снятый/сервисный), затем
+    // оригинальный чип BOX, потом копия под привязку с повышенной ёмкостью, привязка как б/у,
+    // «как новый» (статус «Подлинный»), остальные копии.
+    ["Оригинал · снятый или сервисный", /сервисн\S*\s+оригинал|service\s*pack|б\/?у[\s-]*оригинал|genuine|\boem\b|\(orig\b|\borig\b(?![а-яёa-z])|оригинал/],
+    ["Оригинальный чип · BOX", /ориг\w*\s+контроллер|ориг\w*\s*chip|\bbox\b/],
+    ["Повышенная ёмкость", /повышенн\S*\s+(?:емкост|ёмкост)|увеличенн\S*\s+(?:емкост|ёмкост)|усиленн|extended/],
+    ["Под привязку · статус Б/У", /ic\s*smart|привязк[^·]*б\/?у/],
+    ["Под привязку · статус «Подлинный»", /подлинн/],
+    ["Копия · без привязки", /ic\s*standard|аналог|копи[яий]|aftermarket|без\s+привязк/],
+  ];
+  // Порядок РАЗБОРА отдельно от порядка ПОКАЗА: раздел MOS-LCD «АКБ оригинал контроллер» (позиция
+  // BOX) содержит слово «оригинал», поэтому его чип-класс надо снимать раньше оригинала, а показать
+  // его владелец просил вторым. Здесь — имена классов, которые проверяются первыми.
+  const PP_Q_MATCH_FIRST = { "замена аккумулятора": ["Оригинальный чип · BOX"] };
+  const PP_Q_OTHER = [
+    ["Оригинал / 100% Original", /100\s*%\s*(?:original|оригинал)|(?:original|оригинал)\s*100\s*%|сервисн\S*\s+оригинал|service\s*pack|genuine|\boem\b/],
+    ["Оригинал · переклей", /перекле|change\s*glass|refurb/],
+    ["Копия · аналог", /копи[яий]|аналог|aftermarket|премиум|premium/],
+  ];
+  const PP_Q_BY_OP = {
+    "замена дисплея": PP_Q_DISPLAY, "замена матрицы без крышки": PP_Q_DISPLAY, "замена стекла": PP_Q_DISPLAY,
+    "замена стекла дисплея": PP_Q_DISPLAY, "переклейка стекла дисплея": PP_Q_DISPLAY, "замена сенсора": PP_Q_DISPLAY,
+    "замена аккумулятора": PP_Q_AKB,
+  };
+  const ppQualities = op => PP_Q_BY_OP[norm(op)] || PP_Q_OTHER;
+  const ppMatchQualities = op => {
+    const ladder=ppQualities(op), first=PP_Q_MATCH_FIRST[norm(op)]||[];
+    return [...first.map(name=>ladder.find(([n])=>n===name)).filter(Boolean), ...ladder.filter(([n])=>!first.includes(n))];
+  };
   const PP_OTHER_QUALITY = "Качество не указано";
-  const PP_SHOPS = ["MosLCD","Liberti","Виталя Ростов","FOG","Скаймоби","Наша полка","WePro","MacSuper","DetaliApple","PartsLog"];
+  // Склады внутри качества — порядок владельца от 09.12.2026: сначала то, что лежит у нас, затем
+  // Liberti, MOS-LCD, Скаймоби; остальные источники — за ними.
+  const PP_SHOPS = ["Наша полка","Liberti","MosLCD","Скаймоби","Виталя Ростов","FOG","WePro","MacSuper","DetaliApple","PartsLog"];
   const ppShop = row => row.kind==='stock'?'Наша полка':row.source;
-  const ppHasPart = row => row.kind==='stock'||!!row.offer;
-  function ppQuality(row){
+  const ppHasPart = row => row.kind==='stock'||!!row.offer||(row.kind==='service'&&row.cost!=null);
+  // Строка без подтверждения наличия (MOS-LCD, Виталя, и строка прайса, у которой живого
+  // предложения нет) — «остаток уточняется»; своя полка подтверждена самим остатком.
+  const ppConfirmed = row => row.kind==='stock'||!!row.offer?.stock;
+  function ppQuality(row, op){
     // У Liberti «LCD дисплей» есть и в карточках OLED; это префикс каталога.
     const text=norm(row.title+' '+(row.offer?.f||row.offer?.t||'')).replace(/\blcd\s+диспле[йя]/g,'дисплей');
-    const special=PP_QUALITIES.find(([,pattern])=>pattern.test(text));
+    const ladder=ppQualities(op??row.op);
+    const special=ppMatchQualities(op??row.op).find(([,pattern])=>pattern.test(text));
     if(special)return special[0];
-    if(/оригинал|\boriginal\b|\borig\b/.test(text))return PP_QUALITIES[0][0];
+    if(/оригинал|\boriginal\b|\borig\b/.test(text))return ladder[0][0];
     return PP_OTHER_QUALITY;
   }
   function ppOrderNames(values, order){
@@ -1630,8 +1702,8 @@
   function ppOfferListHtml(P,g,all){
     const words=norm(P.q||'').split(/\s+/).filter(Boolean);
     const matches=row=>words.every(w=>norm([row.source,row.title,row.offer?.f,row.offer?.t,row.offer?.a,row.cost,row.where,ppShop(row),row.quality].join(' ')).includes(w));
-    const parts=all.filter(ppHasPart).map(row=>({...row,quality:ppQuality(row)}));
-    const qualities=ppOrderNames(parts.map(row=>row.quality),PP_QUALITIES.map(([name])=>name));
+    const parts=all.filter(ppHasPart).map(row=>({...row,quality:ppQuality(row,g.operation)}));
+    const qualities=ppOrderNames(parts.map(row=>row.quality),ppQualities(g.operation).map(([name])=>name));
     const shops=ppOrderNames(parts.map(ppShop),PP_SHOPS);
     const byQuality=new Map();
     for(const row of parts){
@@ -1650,7 +1722,8 @@
     });
     const filters=parts.length?`<div class="pp__filters">${ppFilterHtml(P,'shop','Магазины и склады',shops)}${ppFilterHtml(P,'quality','Качество',qualities)}${P.filters?.shop?.size||P.filters?.quality?.size?'<button type="button" class="linkbtn" data-act="ppfilterreset">Сбросить фильтры</button>':''}</div>`:'';
     const availabilityReady=!S.supp?.loading&&!S.supp?.error&&!S.stock?.wait&&!S.stock?.error;
-    const results=ordered.length?`<div class="pp__list pp__offers">${[...blocks].map(([quality,rows])=>`<section class="pp__quality"><h4>${esc(quality)}</h4>${rows.join('')}</section>`).join('')}</div><p class="note" role="status">Показано ${Math.min(ordered.length,limit)} из ${ordered.length} предложений в наличии</p>${ordered.length>limit?'<button type="button" class="linkbtn" data-act="ppmore">Показать ещё 60 предложений</button>':''}`:OP_PART[norm(g.operation)]&&(parts.length||availabilityReady)?`<p class="note" role="status">${parts.length?'По выбранным фильтрам деталей нет.':'Для этой работы нет деталей с подтверждённым наличием.'}</p>`:'';
+    const unclear=ordered.filter(row=>!ppConfirmed(row)).length;
+    const results=ordered.length?`<div class="pp__list pp__offers">${[...blocks].map(([quality,rows])=>`<section class="pp__quality"><h4>${esc(quality)}</h4>${rows.join('')}</section>`).join('')}</div><p class="note" role="status">Показано ${Math.min(ordered.length,limit)} из ${ordered.length} предложений: ${ordered.length-unclear} подтверждены складом${unclear?`, ${unclear} — остаток нужно уточнить (у MOS-LCD и Витали прайс остатка не передаёт)`:''}</p>${ordered.length>limit?'<button type="button" class="linkbtn" data-act="ppmore">Показать ещё 60 предложений</button>':''}`:OP_PART[norm(g.operation)]&&(parts.length||availabilityReady)?`<p class="note" role="status">${parts.length?'По выбранным фильтрам деталей нет — сними галочку или нажми «Сбросить фильтры».':'Для этой работы в индексе цен нет ни одного предложения поставщика — добавь запчасть вручную или возьми работу без запчасти ниже.'}</p>`:'';
     return `${filters}${ppPendingHtml(P,g)}${results}${labor.length?`<section class="pp__labor">${OP_PART[norm(g.operation)]?'<h4>Только работа</h4>':''}<div class="pp__list">${labor.map((row,i)=>ppOfferHtml(P,g,row,ordered.length+i)).join('')}</div></section>`:''}`;
   }
   function pricePickHtml(key, deviceText, issueText) {
@@ -2384,7 +2457,10 @@
         const v=await api(`/values:batchGet?ranges=${encodeURIComponent(`'${SUPP_SHEET}'!A2:J`)}&ranges=${encodeURIComponent(`'${SUPP_SHEET}'!K1`)}`);
         revision=v.valueRanges?.[1]?.values?.[0]?.[0]||'';
         for(const [d,o,sp,t,c,when,u,f,a,stock] of v.valueRanges?.[0]?.values||[])
-          if(toNum(c)&&(!stockOnlySupplier(sp)||String(stock)==='1'))put(d,o,{s:sp,t,c:toNum(c),when,u:u||'',f:f||'',a:a||'',stock:String(stock)==='1'});
+          // `stock` — наличие подтверждено колонкой J=1; `absent` — склад прямо сказал «нет» (J=0).
+          // Пустая J (MOS-LCD и внешний прайс Витали остаток не передают) — остаток неизвестен:
+          // такие позиции показываем с пометкой «остаток уточняется», а J=0 скрываем (CRM146, 09.12.2026).
+          if(toNum(c)&&(!stockOnlySupplier(sp)||String(stock)==='1'))put(d,o,{s:sp,t,c:toNum(c),when,u:u||'',f:f||'',a:a||'',stock:String(stock)==='1',absent:String(stock)==='0'});
       }
       S.supp = {map,revision};
       return true;
