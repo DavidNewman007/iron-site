@@ -4306,28 +4306,76 @@
       <h1>№${esc(num)}</h1>
       ${accepted ? `<span class="head-meta">принят <b>${esc(accepted)}</b>${age != null ? ` · ${age === 0 ? "сегодня" : age + " дн."}` : ""}</span>` : ""}
       ${dk !== "repair" ? `<span class="chip">${esc(cell(r, C.type))}</span>` : ""}<span class="chip chip--big chip--${statusKind(st)}">${esc(stLabel(st) || "без статуса")}${since ? `<small>с ${esc(since)}</small>` : ""}</span>${dk==='repair'&&!isFinal(st)&&!isReady(st)?'<button class="btn btn--ghost btn--sm" data-act="approvalopen">Согласовать с клиентом</button><button class="btn btn--ghost btn--sm" data-act="passwordopen">Запросить пароль</button>':''}</div>`;
-    renderShell(head + reminderOrigin(r) + groupBlock(r) + cardBody(r.row, r, false), { search: false });
+    // Согласование может быть недоступно, и короткого тоста на телефоне не видно:
+    // причину держим строкой под шапкой, пока она не исчезнет сама (09.12).
+    const canApprove = dk === 'repair' && !isFinal(st) && !isReady(st), approveNote = canApprove && !S.approval ? approvalGuardNote(r) : '';
+    renderShell(head + (approveNote ? `<p class="approval-error">${esc(approveNote)}</p>` : '') + reminderOrigin(r) + groupBlock(r) + cardBody(r.row, r, false), { search: false });
     saveBar(r.row, `data-num="${esc(num)}"`);
     if(S.approval)renderApproval();
   }
 
   const approvalRules=()=>globalThis.IRON_APPROVAL_RULES;
+  // Закрытые состояния, после которых прошлый запрос только мешает: панель открывалась на
+  // нём, всё серое, «Отправить» недоступна (владелец 09.12: «не работает форма согласования»).
+  const approvalRestart = new Set(["cancelled", "stale", "expired", "declined"]);
+  const approvalClosedText = { cancelled: "запрос отменён", stale: "данные заказа изменились", expired: "срок запроса истёк", declined: "клиент отказался" };
+  const approvalDate = v => { const d = new Date(v); return isNaN(d) ? "" : d.toLocaleDateString("ru-RU", { timeZone: "Europe/Moscow" }); };
+  // Причина, по которой согласование сейчас недоступно. Одна и та же строка и для тоста,
+  // и для постоянной подсказки в карточке: короткого тоста на телефоне не видно (09.12).
+  function approvalGuardNote(r) {
+    const dirty = [...S.dirty.keys()].some(k => k.startsWith(r.row + ":")), sk = skPending(r.row).length;
+    if (dirty || sk) return "Есть несохранённые изменения заказа" + (sk ? " и запчасти склада, которые надо провести" : "") + " — сохраните заказ, и «Согласовать с клиентом» заработает.";
+    if (!approvalOrder(r).phones.length) return "У заказа нет телефона клиента — впишите номер и сохраните заказ, тогда согласование станет доступно.";
+    return "";
+  }
   function approvalOrder(r){return {number:String(cell(r,C.num)),row:r.row,name:cell(r,C.name),device:cell(r,C.device),master:cell(r,C.master),status:cell(r,C.status),total:cell(r,C.total),type:cell(r,C.type),work:cell(r,C.work),issue:cell(r,C.issue),parts:cell(r,C.parts),serviceMeta:cell(r,C.serviceMeta),phones:[...new Set([...phones(cell(r,C.phone)),...phones(cell(r,C.contactPhone))].map(x=>x.d))]};}
   const approvalRange=r=>encodeURIComponent("'"+approvalRules().sheet+"'!"+r);
   async function approvalRows(){const j=await api('/values/'+approvalRange('A2:F'));return (j.values||[]).map((v,i)=>{let command={},agent={};try{command=JSON.parse(v[3]||'{}');agent=JSON.parse(v[4]||'{}');}catch{}return {sheetRow:i+2,id:v[0],number:String(v[1]),created:v[2],command,agent};});}
   async function approvalCommand(A,command){if(DEMO){A.record.command=command;return;}await api('/values/'+approvalRange('D'+A.record.sheetRow)+'?valueInputOption=RAW',{method:'PUT',body:JSON.stringify({values:[[JSON.stringify(command)]]})});A.record.command=command;}
+  // «Сообщить мастеру, что согласовано» (09.12.2026, план93 §11.111). Владелец просит кнопку после
+  // согласования с клиентом: когда согласие получено не ответом в переписке (позвонили, написали
+  // в другой чат), мастер сидит без разрешения. Сообщение мастеру — ОТДЕЛЬНАЯ строка того же
+  // служебного листа (kind «master»), а не правка согласования: редакция и состояние запроса должны
+  // остаться прежними, иначе ответ клиента «да» после нажатия кнопки агент прочитал бы как отмену.
+  const approvalNoticeOf=(list,record)=>list.filter(x=>x.command?.kind==='master'&&x.command.for===record?.id).at(-1)||null;
+  const noticeText=n=>{const a=n?.agent||{};return {drafting:'Отправляем мастеру…',sending:'Отправляем мастеру…',sent:a.notice?.internal?'Мастер — вы, отдельное сообщение не отправляли':'Мастеру сообщено о согласовании',failed:'Мастеру не ушло: '+(a.error||'проверьте переписку мастера'),uncertain:'Отправку мастеру нужно проверить в переписке — агент её не повторяет',cancelled:'Отменено'}[a.state]||'';};
+  async function notifyMaster(A=S.approval){
+    if(!A||A.busy||!A.record)return;
+    if(!A.order.master)return toast('Сначала назначьте мастера в заказе',null,true);
+    A.busy=true;A.error='';renderApproval();
+    try{
+      const id=crypto.randomUUID(),created=new Date().toISOString(),command={v:1,kind:'master',action:'notify',revision:1,for:A.record.id,actor:S.email};
+      const record={id,number:A.number,created,command,agent:{}};
+      if(DEMO)record.agent={state:'sent',notice:{revision:1,at:created},updatedAt:created};
+      else{const j=await api('/values/'+approvalRange('A:D')+':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS',{method:'POST',body:JSON.stringify({values:[[id,A.number,created,JSON.stringify(command)]]})});record.sheetRow=+j.updates?.updatedRange?.match(/!A(\d+)/)?.[1];if(!record.sheetRow)throw Error('Не удалось определить строку сообщения мастеру');}
+      A.notice=record;
+      if(!DEMO)A.poll=setTimeout(()=>pollApproval(A),1500);
+    }catch(e){A.error=e.message;}
+    finally{A.busy=false;if(S.approval===A)renderApproval();}
+  }
   async function openApproval(kind='repair'){
-    const r=S.byNum.get(location.hash.slice(2));if(!r||!approvalRules().active(approvalOrder(r)))return toast('Согласование доступно для незавершённого ремонта');
-    if([...S.dirty.keys()].some(k=>k.startsWith(r.row+':'))||skPending(r.row).length)return toast('Сначала сохраните изменения заказа');
-    if(!approvalOrder(r).phones.length)return toast('Добавьте номер клиента или контакт для связи и сохраните заказ');
+    const r=S.byNum.get(location.hash.slice(2));if(!r||!approvalRules().active(approvalOrder(r)))return toast('Согласование доступно для незавершённого ремонта',null,true);
+    const blockedBy=approvalGuardNote(r);if(blockedBy)return toast(blockedBy,null,true);
     const A=S.approval={kind,number:String(cell(r,C.num)),order:approvalOrder(r),r,form:{plan:'',total:'',note:'',autoStart:true,stage:'diagnosis',phone:Customer.targets(notificationData(r.row,r),'status')[0]?.d||approvalOrder(r).phones[0],address:''},touched:{},busy:true,error:''};renderApproval();
     try {
       if (!DEMO) {
         const list = await approvalRows();
         if (S.approval !== A) return;
         A.record = list.filter(x => x.number === A.number && (x.command.kind || 'repair') === kind).at(-1);
+        A.notice = approvalNoticeOf(list, A.record);
       }
       if (!A.record) {
+        await newApproval(A);
+      } else if (approvalRestart.has(A.record.agent?.state)) {
+        // Прошлый запрос закрыт (отменён, устарел, клиент отказал). Раньше панель открывалась
+        // именно на нём: все поля серые, «Отправить клиенту» недоступна, а выход — маленькая
+        // «Новый запрос» внизу; владелец 09.12 принял это за поломку формы. Теперь новый
+        // черновик создаётся сразу, прежняя запись остаётся в листе и в истории заказа.
+        const closed = A.record, when = approvalDate(closed.created), payload = closed.command?.payload || {};
+        for (const key of ['plan', 'note', 'autoStart', 'stage']) if (payload[key] != null) A.form[key] = payload[key];
+        if (payload.total != null) A.form.total = String(payload.total);
+        if (A.order.phones.includes(closed.command?.phone)) A.form.phone = closed.command.phone;
+        A.closedNote = `Прежний запрос${when ? ` от ${when}` : ""}: ${approvalClosedText[closed.agent.state]}. Создан новый черновик — проверьте план и сумму.`;
         await newApproval(A);
       } else {
         // A ready draft can arrive before the first poll. Restore its form even
@@ -4358,7 +4406,7 @@
       const record={id,number:A.number,created,command,agent:{state:'drafting'}};
       if(DEMO)record.agent={state:'ready',revision:1,expected:command.expected,proposal:{plan:A.kind==='password'?'':cell(A.r,C.work)||'Диагностика и ремонт устройства по согласованному плану',total:A.kind==='password'?null:toNum(cell(A.r,C.total)),source:['Демонстрационные данные. Реальным клиентам сообщения не отправляются.'],targets:[{address:'tg:demo',label:'Telegram'},{address:'wa:demo',label:'WhatsApp'}]}};
       else{const j=await api('/values/'+approvalRange('A:D')+':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS',{method:'POST',body:JSON.stringify({values:[[id,A.number,created,JSON.stringify(command)]]})});record.sheetRow=+j.updates?.updatedRange?.match(/!A(\d+)/)?.[1];if(!record.sheetRow)throw Error('Не удалось определить строку согласования');}
-      A.record=record;applyApprovalProposal(A);if(!DEMO)A.poll=setTimeout(()=>pollApproval(A),3000);
+      A.record=record;A.notice=null;applyApprovalProposal(A);if(!DEMO)A.poll=setTimeout(()=>pollApproval(A),3000);
     }catch(e){A.error=e.message;}finally{A.busy=false;if(S.approval===A)renderApproval();}
   }
   function approvalTargets(A){
@@ -4386,12 +4434,13 @@
   async function pollApproval(A,once=false){
     clearTimeout(A.poll);if(S.approval!==A)return;
     if(document.visibilityState==='hidden'){A.poll=setTimeout(()=>pollApproval(A),30000);return;}
-    try{const record=(await approvalRows()).find(x=>x.id===A.record.id);if(S.approval!==A)return;if(record&&(record.command?.revision||0)>=(A.record.command.revision||0)&&JSON.stringify(record)!==JSON.stringify(A.record)){A.record=record;applyApprovalProposal(A);A.error='';
+    try{const list=await approvalRows();if(S.approval!==A)return;const record=list.find(x=>x.id===A.record.id);const notice=approvalNoticeOf(list,A.record);if(notice&&JSON.stringify(notice)!==JSON.stringify(A.notice||{}))A.notice=notice;if(record&&(record.command?.revision||0)>=(A.record.command.revision||0)&&JSON.stringify(record)!==JSON.stringify(A.record)){A.record=record;applyApprovalProposal(A);A.error='';
       const state=record.agent?.state,sync=['accepted','accepted_manual','password_received'].includes(state)&&A.syncedAt!==record.agent.updatedAt&&!([...S.dirty.keys()].some(k=>k.startsWith(A.r.row+':')));
       if(sync){const j=await api('/values/'+encodeURIComponent(`'${CFG.sheet}'!A${A.r.row}:${CFG.lastCol}${A.r.row}`)+'?valueRenderOption=FORMATTED_VALUE');if(String(j.values?.[0]?.[0])===A.number&&S.approval===A){A.r.cells=j.values[0];index(A.r);A.order=approvalOrder(A.r);A.syncedAt=record.agent.updatedAt;renderCard(A.number);}}
       renderApproval();}}
     catch(e){A.error=e.message;renderApproval();}
-    const sending=A.record.command.action==='send'&&['ready','sending'].includes(A.record.agent?.state);
+    const noticePending=!!A.notice&&!['sent','failed','uncertain','cancelled'].includes(A.notice.agent?.state||'');
+    const sending=A.record.command.action==='send'&&['ready','sending'].includes(A.record.agent?.state)||noticePending;
     if(!once&&S.approval===A)A.poll=setTimeout(()=>pollApproval(A),sending?3000:10000);
   }
   async function sendApproval(){
@@ -4400,7 +4449,7 @@
     if(!A.order.master||!A.order.phones.includes(f.phone)||!approvalTargets(A).some(x=>x.address===f.address))return toast('Проверьте мастера, номер и канал отправки');
     if(!password&&(!f.plan.trim()||total==null))return toast('Проверьте работы и стоимость для клиента');
     clearTimeout(A.poll);A.busy=true;A.sending=true;A.error='';renderApproval();
-    try{const command={...A.record.command,action:'send',basedOn:A.record.agent.revision,revision:(A.record.command.revision||0)+1,payload:{...f,total},actor:S.email};await approvalCommand(A,command);if(DEMO)A.record.agent={...A.record.agent,state:'awaiting',sentAt:new Date().toISOString(),sentText:password?passwordPreview(A):approvalRules().message({id:A.record.id,number:A.number,device:A.order.device,...f,total})};else A.poll=setTimeout(()=>pollApproval(A),1500);}
+    try{const command={...A.record.command,action:'send',basedOn:A.record.agent.revision,revision:(A.record.command.revision||0)+1,payload:{...f,total},actor:S.email};await approvalCommand(A,command);if(DEMO)A.record.agent={...A.record.agent,state:'awaiting',offer:{...f,total,addresses:[f.address]},sentAt:new Date().toISOString(),sentText:password?passwordPreview(A):approvalRules().message({id:A.record.id,number:A.number,device:A.order.device,...f,total})};else A.poll=setTimeout(()=>pollApproval(A),1500);}
     catch(e){A.error='Не удалось подтвердить запись команды. Проверим состояние перед повторной отправкой.';if(!DEMO)A.poll=setTimeout(()=>pollApproval(A),1500);}
     finally{A.busy=false;A.sending=false;if(S.approval===A)renderApproval();}
   }
@@ -4418,14 +4467,27 @@
     const targets=approvalTargets(A);
     const controls=terminal||['sending','awaiting','accepting','password_processing'].includes(phase)||pendingSend||A.busy;
     const priceChoices=agent.proposal?.prices||[],invalidTotal=!password&&f.total.trim()!==''&&total==null;
+    // Почему «Отправить» серая — вслух, а не догадками (владелец 09.12: «форма не работает»).
+    const blocking=[];
+    if(!ready){ if(phase==='drafting')blocking.push('агент ещё не подготовил предложение по заказу — план и сумму можно вписать самому, отправка включится, когда предложение придёт'); else if(['sending','awaiting','accepting','password_processing'].includes(phase))blocking.push('этот запрос уже отправлен клиенту'); else if(pendingSend)blocking.push('запрос уже уходит клиенту'); else if(A.record?.command?.action==='cancel')blocking.push('этот запрос отменён'); else blocking.push('этот запрос уже закрыт — нажмите «Новый запрос»'); }
+    if(!A.order.master)blocking.push('в заказе не назначен мастер');
+    if(!A.order.phones.includes(f.phone))blocking.push('получатель не относится к этому заказу');
+    if(!targets.some(x=>x.address===f.address))blocking.push('не выбран канал отправки');
+    if(!password&&(!f.plan.trim()||total==null))blocking.push('нужны перечисленные работы и стоимость для клиента');
+    const blockedLine=blocking.length&&!terminal?`<p class="approval-error">Отправка недоступна: ${esc(blocking.join('; '))}.</p>`:'';
+    // Кнопка «Сообщить мастеру, что согласовано»: доступна, когда клиенту уже уходило предложение.
+    const canNotifyMaster=!password&&!!agent.offer&&['awaiting','accepted','accepted_manual','master_uncertain'].includes(phase)&&A.record?.command?.action==='send';
+    const noticeState=A.notice?.agent?.state||'';
+    const noticeLine=canNotifyMaster&&noticeState?`<p class="note">${esc(noticeText(A.notice))}${noticeState==='sent'&&A.notice.agent.notice?.confirmedByClient===false?' — подтверждение владельца, не ответ клиента':''}</p>`:'';
+    const masterButton=canNotifyMaster?`<button class="btn btn--ghost" data-act="approvalmaster" ${['drafting','sending'].includes(noticeState)?'disabled':''}>${noticeState==='sent'?'Сообщить мастеру ещё раз':'Сообщить мастеру, что согласовано'}</button>`:'';
     const delivery=phase!=='sending'&&(agent.offer?.addresses||[]).length>1?`<p class="note">${agent.offer.addresses.map(address=>{
       const channel=approvalRules().recipientChannel(address)==='tg'?'Telegram':'WhatsApp';
       return channel+(agent.deliveries?.some(d=>d.address===address&&d.receipt?.ok)?' — отправлено':' — доставка не подтверждена');
     }).join(' · ')}</p>`:'';
     const planFields=password?'':`<label class="field"><span>Что предложить клиенту</span><textarea data-approval-field="plan" ${controls?'disabled':''} maxlength="2000" placeholder="Перечислите предстоящие работы и запчасти">${esc(f.plan)}</textarea></label>${priceChoices.length?`<label class="field"><span>Варианты из прайса</span>${selHtml('data-approval-field="pricePreset"','',[{v:'',t:'Выбрать вариант и стоимость'},...priceChoices.map((p,i)=>({v:String(i),t:p.label+' · '+money(p.value)}))],'Выбрать вариант и стоимость',controls)}</label>`:''}<div class="grid2"><label class="field"><span>Стоимость для клиента, ₽</span><input inputmode="decimal" data-approval-field="total" value="${esc(f.total)}" ${controls?'disabled':''} ${invalidTotal?'aria-invalid="true" aria-describedby="approval-total-help"':''} placeholder="Например, 12 000 ₽">${invalidTotal?'<small id="approval-total-help" class="approval-error">Введите одну сумму в рублях, например 12 000 ₽.</small>':''}</label><label class="field"><span>Этап</span>${selHtml('data-approval-field="stage"',f.stage,[{v:'diagnosis',t:'После диагностики'},{v:'preliminary',t:'Предварительный план'}],'Этап',controls)}</label></div><label class="approval-check"><input type="checkbox" data-approval-field="autoStart" ${f.autoStart?'checked':''} ${controls?'disabled':''}> После согласия — поставить «В работе» и сообщить мастеру</label>`;
     const source=password?'':`<details><summary>На чём основано предложение</summary>${agent.proposal?.diagnosis?`<p>${esc(agent.proposal.diagnosis)}</p>`:''}<div class="approval-source">${(agent.proposal?.source||[]).map(x=>`<p>${esc(x)}</p>`).join('')||'<p class="note">Ожидаем информацию по заказу.</p>'}</div></details>`;
-    $app.insertAdjacentHTML('beforeend',`<div class="approval-overlay" role="dialog" aria-modal="true" aria-label="${password?'Запрос пароля':'Согласование с клиентом'}"><section class="approval-panel"><div class="row"><h2>${password?'Запросить пароль':'Согласовать ремонт'} №${esc(A.number)}</h2><button class="btn btn--ghost btn--sm" data-act="approvalclose">Закрыть</button></div><p><b>${esc(A.order.device)}</b> · мастер ${esc(A.order.master||'не назначен')}</p><p class="approval-state">${esc(pendingSend?names.sending:names[phase]||phase)}${agent.passwordReceipt?.count?' · вариантов: '+agent.passwordReceipt.count:''}</p>${A.error||agent.error?`<p class="approval-error">${esc(A.error||agent.error)}</p>`:''}${agent.proposal?.warning?`<p class="note">${esc(agent.proposal.warning)}</p>`:''}${delivery}
-      <div class="grid2"><label class="field"><span>Получатель</span>${selHtml('data-approval-field="phone"',f.phone,recipients,'Выберите номер',controls)}</label><label class="field"><span>Куда отправить</span>${selHtml('data-approval-field="address"',f.address,targets.map(x=>({v:x.address,t:x.label})),'Переписка пока не найдена',controls)}</label></div>${planFields}<details ${f.note?'open':''}><summary>Дополнение клиенту</summary><label class="field"><textarea data-approval-field="note" maxlength="700" ${controls?'disabled':''}>${esc(f.note)}</textarea></label></details>${source}<h3>Сообщение клиенту</h3><pre class="approval-preview">${esc(agent.sentText||preview)}</pre>${!A.order.master?'<p class="note">Для отправки сначала назначьте мастера в заказе.</p>':''}<div class="row"><button class="btn btn--red" data-act="approvalsend" ${ready&&!A.busy&&targets.some(x=>x.address===f.address)&&(password||f.plan.trim()&&total!=null)&&A.order.master&&A.order.phones.includes(f.phone)?'':'disabled'}>${password?'Отправить запрос':'Отправить клиенту'}</button>${!['accepted','accepted_manual','declined','cancelled'].includes(phase)?'<button class="btn btn--ghost" data-act="approvalcancel">Отменить запрос</button>':''}${terminal?'<button class="btn btn--ghost" data-act="approvalnew">Новый запрос</button>':''}<button class="btn btn--ghost btn--sm" data-act="approvalrefresh">Обновить состояние</button></div></section></div>`);
+    $app.insertAdjacentHTML('beforeend',`<div class="approval-overlay" role="dialog" aria-modal="true" aria-label="${password?'Запрос пароля':'Согласование с клиентом'}"><section class="approval-panel"><div class="row"><h2>${password?'Запросить пароль':'Согласовать ремонт'} №${esc(A.number)}</h2><button class="btn btn--ghost btn--sm" data-act="approvalclose">Закрыть</button></div><p><b>${esc(A.order.device)}</b> · мастер ${esc(A.order.master||'не назначен')}</p><p class="approval-state">${esc(pendingSend?names.sending:names[phase]||phase)}${agent.passwordReceipt?.count?' · вариантов: '+agent.passwordReceipt.count:''}</p>${A.error||agent.error?`<p class="approval-error">${esc(A.error||agent.error)}</p>`:''}${A.closedNote?`<p class="note">${esc(A.closedNote)}</p>`:''}${agent.proposal?.warning?`<p class="note">${esc(agent.proposal.warning)}</p>`:''}${delivery}
+      <div class="grid2"><label class="field"><span>Получатель</span>${selHtml('data-approval-field="phone"',f.phone,recipients,'Выберите номер',controls)}</label><label class="field"><span>Куда отправить</span>${selHtml('data-approval-field="address"',f.address,targets.map(x=>({v:x.address,t:x.label})),'Переписка пока не найдена',controls)}</label></div>${planFields}<details ${f.note?'open':''}><summary>Дополнение клиенту</summary><label class="field"><textarea data-approval-field="note" maxlength="700" ${controls?'disabled':''}>${esc(f.note)}</textarea></label></details>${source}<h3>Сообщение клиенту</h3><pre class="approval-preview">${esc(agent.sentText||preview)}</pre>${blockedLine}${noticeLine}<div class="row"><button class="btn btn--red" title="${esc(blocking.length? 'Отправка недоступна: ' + blocking.join('; ') : 'Отправить это сообщение клиенту')}" data-act="approvalsend" ${ready&&!A.busy&&targets.some(x=>x.address===f.address)&&(password||f.plan.trim()&&total!=null)&&A.order.master&&A.order.phones.includes(f.phone)?'':'disabled'}>${password?'Отправить запрос':'Отправить клиенту'}</button>${masterButton}${!['accepted','accepted_manual','declined','cancelled'].includes(phase)?'<button class="btn btn--ghost" data-act="approvalcancel">Отменить запрос</button>':''}${terminal?'<button class="btn" data-act="approvalnew">Новый запрос</button>':''}<button class="btn btn--ghost btn--sm" data-act="approvalrefresh">Обновить состояние</button></div></section></div>`);
     const panel=$app.querySelector('.approval-panel');if(panel)panel.scrollTop=scroll;
     if(field){const input=$app.querySelector('[data-approval-field="'+field+'"]');if(input){input.focus();try{input.setSelectionRange(pos,pos);}catch{}}}
   }
@@ -5558,6 +5620,7 @@
     if(act==='approvalsend'){await sendApproval();return;}
     if(act==='approvalnew'){await newApproval();return;}
     if(act==='approvalrefresh'){if(S.approval&&!DEMO)await pollApproval(S.approval);else renderApproval();return;}
+    if(act==='approvalmaster'){await notifyMaster();return;}
     if(act==='approvalcancel'){const A=S.approval;if(!A||A.busy||!A.record)return;A.busy=true;try{await approvalCommand(A,{...A.record.command,action:'cancel',revision:(A.record.command.revision||0)+1});if(DEMO)A.record.agent.state='cancelled';else A.poll=setTimeout(()=>pollApproval(A),1000);}catch(e){A.error=e.message;}finally{A.busy=false;renderApproval();}return;}
     if(act==='listfilterclear'){S.listFilters={master:'',device:''};S.limit=60;renderList();return;}
     if(act==='internalgoods'){S.internalGoodsOpen=!S.internalGoodsOpen;if(S.internalGoodsOpen)loadGoods();render();return;}
