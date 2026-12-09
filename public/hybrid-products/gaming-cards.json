@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-08T19:21:41.274Z",
-  "count": 333,
+  "generated_at": "2026-12-09T22:06:24.639Z",
+  "count": 335,
   "byId": {
     "-ps5-slim-digital-825gb-s2-61700": {
       "url": "hybrid-products/gaming/ps5-slim-digital-825gb-s2-61700.html",
@@ -2665,6 +2665,22 @@
       "name": "Sony PlayStation 5 SLIM Digital 825Gb",
       "warehouse": "(S4)",
       "price": 82100
+    },
+    "-gamepad-ps5-cobalt-blue-s2-8100": {
+      "url": "hybrid-products/gaming/gamepad-ps5-cobalt-blue-s2-8100.html",
+      "url_en": "en/hybrid-products/gaming/gamepad-ps5-cobalt-blue-s2-8100.html",
+      "cover": "assets/product-images/fb299bc84f2757ff25a6764b.jpg",
+      "name": "🎮GamePad PS5 Cobalt Blue",
+      "warehouse": "(S2)",
+      "price": 8100
+    },
+    "-gamepad-ps5-camouflage-s2-8100": {
+      "url": "hybrid-products/gaming/gamepad-ps5-camouflage-s2-8100.html",
+      "url_en": "en/hybrid-products/gaming/gamepad-ps5-camouflage-s2-8100.html",
+      "cover": "assets/product-images/627bd94cba9e9bc334f6e71b.jpg",
+      "name": "🎮GamePad PS5 Camouflage",
+      "warehouse": "(S2)",
+      "price": 8100
     }
   }
 }

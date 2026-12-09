@@ -1,0 +1,86 @@
+{
+  "product_id": "dyson-hd17-jasper-plum-европа-s3-38400",
+  "category": "dyson",
+  "file_slug": "dyson-hd17-jasper-plum-s3-38400",
+  "name": "Dyson HD17 Jasper Plum",
+  "country": "🇪🇺 Европа",
+  "warehouse": "(S3)",
+  "price": 38400,
+  "catalog_url": "https://sochi.dr-store.ru/dyson/dyson-feny/Dyson_Supersonic_Nural_HD17_R_Pro_Hair_dryer_Jusper_Plum",
+  "catalog_title": "Фен Dyson Supersonic r HD17, Jasper Plum",
+  "specs": [
+    {
+      "key": "Модель",
+      "value": "Supersonic r HD17"
+    },
+    {
+      "key": "Производитель",
+      "value": "Dyson"
+    },
+    {
+      "key": "Количество скоростей",
+      "value": "3"
+    },
+    {
+      "key": "Количество температурных режимов",
+      "value": "4 (включая холодный обдув)"
+    },
+    {
+      "key": "Тип питания",
+      "value": "От сети"
+    },
+    {
+      "key": "Длина сетевого шнура",
+      "value": "2,7 м"
+    },
+    {
+      "key": "Мощность",
+      "value": "1 700 Вт"
+    },
+    {
+      "key": "Ширина",
+      "value": "55 мм"
+    },
+    {
+      "key": "Высота",
+      "value": "285 мм"
+    },
+    {
+      "key": "Толщина",
+      "value": "108 мм"
+    },
+    {
+      "key": "Вес",
+      "value": "325 г"
+    },
+    {
+      "key": "Цвет",
+      "value": "Сливовый (Jasper Plum)"
+    },
+    {
+      "key": "Ионизация",
+      "value": "Есть"
+    },
+    {
+      "key": "Скорость воздушного потока",
+      "value": "12,4 л/с"
+    },
+    {
+      "key": "Подача холодного воздуха",
+      "value": "Есть"
+    }
+  ],
+  "images_remote": [
+    "https://sochi.dr-store.ru/image/cache/catalog/demo-prostore/products/dyson/hd17-jasper/122783-02-1200x1200.jpg",
+    "https://sochi.dr-store.ru/image/cache/catalog/new products/Dyson_Supersonic_Nural_HD17_R_Pro_Hair_dryer_Jusper_Plum/Dyson_Supersonic_Nural_HD17_R_Pro_Hair_dryer_Jusper_Plum-2-1200x1200.jpg",
+    "https://sochi.dr-store.ru/image/cache/catalog/demo-prostore/products/dyson/hd17-jasper/Jasper_Plum_T3_No_Case-1200x1200.jpg",
+    "https://sochi.dr-store.ru/image/cache/catalog/demo-prostore/products/dyson/hd17-jasper/505D_web_gallery_all_JP_01_JWY-1200x1200.jpg"
+  ],
+  "images_local": [
+    "assets/product-images/12ea27b40a41ed563989f201.jpg",
+    "assets/product-images/4d6a6ec0c92869c561552dfc.jpg",
+    "assets/product-images/2bfbdd0b2ba9087be7846cf2.jpg",
+    "assets/product-images/2d4903fdb6dd8b8408cb24b8.jpg"
+  ],
+  "updated_at": "2026-12-09T22:05:13.781920Z"
+}
