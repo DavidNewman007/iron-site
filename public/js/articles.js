@@ -14,7 +14,7 @@
       // с русским текстом в английском списке выглядит как поломка, а не как
       // «перевода пока нет».
       const список = Array.isArray(items)
-        ? EN ? items.filter((i) => i.url_en && i.title_en) : items
+        ? items.filter((i) => EN ? i.url_en && i.title_en : i.url && i.title)
         : [];
       if (!список.length) {
         if (empty) empty.style.display = "";
