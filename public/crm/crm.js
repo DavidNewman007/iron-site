@@ -2792,8 +2792,13 @@
     if (!best) {
       const s = " " + skWords(text) + " "; let len = 0;
       for (const m of models) {
-        const w = skWords(m); if (!w || / серия$/.test(w)) continue;
-        if (w.split(" ").every(x => s.includes(" " + x + " ")) && w.length > len) { best = m; len = w.length; }
+        // Объединённая позиция («iPhone 12 / 12 Pro» — деталь подходит и к 12, и к 12 Pro,
+        // владелец 10.12.2026) находится по любой из своих моделей: заказ «iPhone 12» не
+        // содержит слово «pro», поэтому проверяем каждую часть отдельно.
+        for (const part of String(m).split("/").map(x => x.trim()).filter(Boolean)) {
+          const w = skWords(part); if (!w || / серия$/.test(w)) continue;
+          if (w.split(" ").every(x => s.includes(" " + x + " ")) && w.length > len) { best = m; len = w.length; }
+        }
       }
     }
     if (!best) return [];
