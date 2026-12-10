@@ -1,0 +1,136 @@
+{
+  "product_id": "ipad-air-11-m4-256-starlight-wi-fi-сша-s3-80000",
+  "category": "ipad",
+  "file_slug": "ipad-air-11-m4-256-starlight-wi-fi-s3-80000",
+  "name": "iPad Air 11 M4 256 Starlight Wi-Fi",
+  "country": "🇺🇸 США",
+  "warehouse": "(S3)",
+  "price": 80000,
+  "catalog_url": "https://sochi.dr-store.ru/apple/ipad/ipad-air/ipad-air-11-m4/ipad-air-11-2026-256gb-starlight",
+  "catalog_title": "планшет Apple iPad Air 11\" M4 (2026) Wi-Fi 256GB, Starlight",
+  "specs": [
+    {
+      "key": "Тип дисплея",
+      "value": "Liquid Retina IPS LCD"
+    },
+    {
+      "key": "Диагональ",
+      "value": "11 дюймов"
+    },
+    {
+      "key": "Разрешение",
+      "value": "2360×1640 пикселей"
+    },
+    {
+      "key": "Плотность пикселей",
+      "value": "264 пикселя на дюйм"
+    },
+    {
+      "key": "Процессор",
+      "value": "Apple M4"
+    },
+    {
+      "key": "Графический процессор",
+      "value": "9 ядер"
+    },
+    {
+      "key": "Оперативная память",
+      "value": "12 ГБ"
+    },
+    {
+      "key": "Встроенная память",
+      "value": "256 ГБ"
+    },
+    {
+      "key": "Разрешение основной камеры",
+      "value": "12 Мп"
+    },
+    {
+      "key": "Диафрагма основной камеры",
+      "value": "ƒ/1,8"
+    },
+    {
+      "key": "Разрешение фронтальной камеры",
+      "value": "12 Мп"
+    },
+    {
+      "key": "Диафрагма фронтальной камеры",
+      "value": "ƒ/2,0"
+    },
+    {
+      "key": "Сотовая и беспроводная сеть",
+      "value": "Wi-Fi 7 (802.11be), Bluetooth 6"
+    },
+    {
+      "key": "Интерфейсы",
+      "value": "USB-C с поддержкой USB 3 до 10 Гбит/с и DisplayPort"
+    },
+    {
+      "key": "Тип аккумулятора",
+      "value": "Литий-полимерный"
+    },
+    {
+      "key": "Ёмкость аккумулятора",
+      "value": "28,93 Вт·ч"
+    },
+    {
+      "key": "Время работы",
+      "value": "До 10 часов"
+    },
+    {
+      "key": "Материал",
+      "value": "Алюминий"
+    },
+    {
+      "key": "Ширина",
+      "value": "178,5 мм"
+    },
+    {
+      "key": "Высота",
+      "value": "247,6 мм"
+    },
+    {
+      "key": "Толщина",
+      "value": "6,1 мм"
+    },
+    {
+      "key": "Вес",
+      "value": "464 г"
+    },
+    {
+      "key": "Операционная система",
+      "value": "iPadOS"
+    },
+    {
+      "key": "Аудиотехнологии",
+      "value": "Стереодинамики"
+    },
+    {
+      "key": "Поддержка",
+      "value": "Apple Pencil Pro и Apple Pencil (USB-C), клавиатура Magic Keyboard для iPad Air"
+    },
+    {
+      "key": "Датчики",
+      "value": "Touch ID, трёхосевой гироскоп, акселерометр, барометр, датчик внешней освещённости"
+    }
+  ],
+  "images_remote": [
+    "https://sochi.dr-store.ru/image/cache/catalog/demo-prostore/products/apple/ipad/ipad-air-11-2024/ipad-air-11-m2-dr-store-21-1200x1200.jpg",
+    "https://sochi.dr-store.ru/image/cache/catalog/demo-prostore/products/apple/ipad/ipad-air-11-2024/ipad-air-11-m2-dr-store-4-1200x1200.jpg",
+    "https://sochi.dr-store.ru/image/cache/catalog/demo-prostore/products/apple/ipad/ipad-air-11-2024/ipad-air-11-m2-dr-store-9-1200x1200.jpg",
+    "https://sochi.dr-store.ru/image/cache/catalog/demo-prostore/products/apple/ipad/ipad-air-11-2024/ipad-air-11-all-wf-dr-store-1200x1200.jpg",
+    "https://sochi.dr-store.ru/image/cache/catalog/demo-prostore/products/apple/ipad/ipad-air-11-2024/ipad-air-11-m2-dr-store-22-1200x1200.jpg",
+    "https://sochi.dr-store.ru/image/cache/catalog/demo-prostore/products/apple/ipad/ipad-air-11-2024/ipad-air-11-m2-dr-store-11-1200x1200.jpg",
+    "https://sochi.dr-store.ru/image/cache/catalog/demo-prostore/products/apple/ipad/ipad-air-11-2024/ipad-air-11-m2-dr-store-12-1200x1200.jpg"
+  ],
+  "images_local": [
+    "assets/product-images/6f26c4cb4de3f1a635ecfafe.jpg",
+    "assets/product-images/20393378827bfa64cbd49a9a.jpg",
+    "assets/product-images/9f83beae723314f8eab7b57c.jpg",
+    "assets/product-images/dc43fccd78af8c74d2f38d05.jpg",
+    "assets/product-images/1015822120f43a1d16bf70b2.jpg",
+    "assets/product-images/7d16c56cca0192a21b02abfb.jpg",
+    "assets/product-images/df510e99e4da1424247ed7b3.jpg"
+  ],
+  "updated_at": "2026-12-10T23:49:44.729310Z"
+}

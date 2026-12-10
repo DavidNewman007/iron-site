@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-09T22:06:24.703Z",
-  "count": 1332,
+  "generated_at": "2026-12-10T23:53:11.178Z",
+  "count": 1357,
   "byId": {
     "-hs08-jasper-plum-s2-45900": {
       "url": "hybrid-products/dyson/hs08-jasper-plum-s2-45900.html",
@@ -10657,6 +10657,206 @@
       "name": "Dyson Gen5 Purple",
       "warehouse": "(S3)",
       "price": 74900
+    },
+    "dyson-hs08-ceramic-pink-европа-s3-43300": {
+      "url": "hybrid-products/dyson/dyson-hs08-ceramic-pink-s3-43300.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hs08-ceramic-pink-s3-43300.html",
+      "cover": "assets/product-images/cc30c5da38c09de41d16dd32.jpg",
+      "name": "Dyson HS08 Ceramic Pink",
+      "warehouse": "(S3)",
+      "price": 43300
+    },
+    "dyson-hs08-plum-copper-европа-s3-45200": {
+      "url": "hybrid-products/dyson/dyson-hs08-plum-copper-s3-45200.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hs08-plum-copper-s3-45200.html",
+      "cover": "assets/product-images/283cfdeab919bb945b98659f.jpg",
+      "name": "Dyson HS08 Plum Copper",
+      "warehouse": "(S3)",
+      "price": 45200
+    },
+    "dyson-hs08-plum-copper-великобритания-s3-43500": {
+      "url": "hybrid-products/dyson/dyson-hs08-plum-copper-s3-43500.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hs08-plum-copper-s3-43500.html",
+      "cover": "assets/product-images/283cfdeab919bb945b98659f.jpg",
+      "name": "Dyson HS08 Plum Copper",
+      "warehouse": "(S3)",
+      "price": 43500
+    },
+    "dyson-hs08-prussian-blue-великобритания-s3-40100": {
+      "url": "hybrid-products/dyson/dyson-hs08-prussian-blue-s3-40100.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hs08-prussian-blue-s3-40100.html",
+      "cover": "assets/product-images/0be37ad63e9c742ac751d335.jpg",
+      "name": "Dyson HS08 Prussian Blue",
+      "warehouse": "(S3)",
+      "price": 40100
+    },
+    "dyson-hs09-ceramic-pink-re-492472-01-австралия-s3-48000": {
+      "url": "hybrid-products/dyson/dyson-hs09-ceramic-pink-re-492472-01-s3-48000.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hs09-ceramic-pink-re-492472-01-s3-48000.html",
+      "cover": "assets/product-images/3cc99ad2cd24f0f15570eae6.jpg",
+      "name": "Dyson HS09 Ceramic Pink- Re 492472-01",
+      "warehouse": "(S3)",
+      "price": 48000
+    },
+    "dyson-hs09-coanda-2x-apricot-topaz-великобритания-s3-46500": {
+      "url": "hybrid-products/dyson/dyson-hs09-coanda-2x-apricot-topaz-s3-46500.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hs09-coanda-2x-apricot-topaz-s3-46500.html",
+      "cover": "assets/product-images/1f01eeb70cce6f791cd24e57.jpg",
+      "name": "Dyson HS09 Coanda 2x Apricot Topaz",
+      "warehouse": "(S3)",
+      "price": 46500
+    },
+    "dyson-hs09-coanda-2x-jasper-plum-гонконг-s3-47200": {
+      "url": "hybrid-products/dyson/dyson-hs09-coanda-2x-jasper-plum-s3-47200.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hs09-coanda-2x-jasper-plum-s3-47200.html",
+      "cover": "assets/product-images/436d73c15f3360ad305a0147.jpg",
+      "name": "Dyson HS09 Coanda 2x Jasper Plum",
+      "warehouse": "(S3)",
+      "price": 47200
+    },
+    "dyson-hs07-copper-nickel-южная-корея-s3-37700": {
+      "url": "hybrid-products/dyson/dyson-hs07-copper-nickel-s3-37700.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hs07-copper-nickel-s3-37700.html",
+      "cover": "assets/product-images/4e1cb60b9f7541f7c4a05475.jpg",
+      "name": "Dyson HS07 Copper/Nickel",
+      "warehouse": "(S3)",
+      "price": 37700
+    },
+    "dyson-ht01-nickel-copper-китай-s3-36300": {
+      "url": "hybrid-products/dyson/dyson-ht01-nickel-copper-s3-36300.html",
+      "url_en": "en/hybrid-products/dyson/dyson-ht01-nickel-copper-s3-36300.html",
+      "cover": "assets/product-images/b028af352d0c4e82aa81fbc7.jpg",
+      "name": "Dyson HT01 Nickel/Copper",
+      "warehouse": "(S3)",
+      "price": 36300
+    },
+    "dyson-ht01-nickel-copper-индия-s3-36300": {
+      "url": "hybrid-products/dyson/dyson-ht01-nickel-copper-s3-36300.html",
+      "url_en": "en/hybrid-products/dyson/dyson-ht01-nickel-copper-s3-36300.html",
+      "cover": "assets/product-images/b028af352d0c4e82aa81fbc7.jpg",
+      "name": "Dyson HT01 Nickel/Copper",
+      "warehouse": "(S3)",
+      "price": 36300
+    },
+    "dyson-ht01-prussian-blue-китай-s3-34800": {
+      "url": "hybrid-products/dyson/dyson-ht01-prussian-blue-s3-34800.html",
+      "url_en": "en/hybrid-products/dyson/dyson-ht01-prussian-blue-s3-34800.html",
+      "cover": "assets/product-images/a943b8f7d9da186f03984e66.jpg",
+      "name": "Dyson HT01 Prussian Blue",
+      "warehouse": "(S3)",
+      "price": 34800
+    },
+    "dyson-ht01-prussian-blue-великобритания-s3-35000": {
+      "url": "hybrid-products/dyson/dyson-ht01-prussian-blue-s3-35000.html",
+      "url_en": "en/hybrid-products/dyson/dyson-ht01-prussian-blue-s3-35000.html",
+      "cover": "assets/product-images/a943b8f7d9da186f03984e66.jpg",
+      "name": "Dyson HT01 Prussian Blue",
+      "warehouse": "(S3)",
+      "price": 35000
+    },
+    "dyson-hd16-ceramic-patina-topaz-великобритания-s3-38700": {
+      "url": "hybrid-products/dyson/dyson-hd16-ceramic-patina-topaz-s3-38700.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hd16-ceramic-patina-topaz-s3-38700.html",
+      "cover": "assets/product-images/4275a484247b33e00d469516.jpg",
+      "name": "Dyson HD16 Ceramic Patina/Topaz",
+      "warehouse": "(S3)",
+      "price": 38700
+    },
+    "dyson-hd16-ceramic-pink-rose-gold-европа-s3-33400": {
+      "url": "hybrid-products/dyson/dyson-hd16-ceramic-pink-rose-gold-s3-33400.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hd16-ceramic-pink-rose-gold-s3-33400.html",
+      "cover": "assets/product-images/642c6166727ce1cde83f1885.jpg",
+      "name": "Dyson HD16 Ceramic Pink/Rose Gold",
+      "warehouse": "(S3)",
+      "price": 33400
+    },
+    "dyson-hd16-prussian-blue-оаэ-s3-38500": {
+      "url": "hybrid-products/dyson/dyson-hd16-prussian-blue-s3-38500.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hd16-prussian-blue-s3-38500.html",
+      "cover": "assets/product-images/db42adecb55826d26a702201.jpg",
+      "name": "Dyson HD16 Prussian Blue",
+      "warehouse": "(S3)",
+      "price": 38500
+    },
+    "dyson-hd16-prussian-blue-европа-s3-36200": {
+      "url": "hybrid-products/dyson/dyson-hd16-prussian-blue-s3-36200.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hd16-prussian-blue-s3-36200.html",
+      "cover": "assets/product-images/db42adecb55826d26a702201.jpg",
+      "name": "Dyson HD16 Prussian Blue",
+      "warehouse": "(S3)",
+      "price": 36200
+    },
+    "dyson-hd17-apricot-topaz-великобритания-s3-40100": {
+      "url": "hybrid-products/dyson/dyson-hd17-apricot-topaz-s3-40100.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hd17-apricot-topaz-s3-40100.html",
+      "cover": "assets/product-images/49c5844fc9874055352cd773.jpg",
+      "name": "Dyson HD17 Apricot Topaz",
+      "warehouse": "(S3)",
+      "price": 40100
+    },
+    "dyson-hd17-jasper-plum-европа-s3-37900": {
+      "url": "hybrid-products/dyson/dyson-hd17-jasper-plum-s3-37900.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hd17-jasper-plum-s3-37900.html",
+      "cover": "assets/product-images/12ea27b40a41ed563989f201.jpg",
+      "name": "Dyson HD17 Jasper Plum",
+      "warehouse": "(S3)",
+      "price": 37900
+    },
+    "dyson-hd17-jasper-plum-гонконг-s3-36700": {
+      "url": "hybrid-products/dyson/dyson-hd17-jasper-plum-s3-36700.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hd17-jasper-plum-s3-36700.html",
+      "cover": "assets/product-images/12ea27b40a41ed563989f201.jpg",
+      "name": "Dyson HD17 Jasper Plum",
+      "warehouse": "(S3)",
+      "price": 36700
+    },
+    "dyson-hd19-ceramic-pink-австралия-s3-27600": {
+      "url": "hybrid-products/dyson/dyson-hd19-ceramic-pink-s3-27600.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hd19-ceramic-pink-s3-27600.html",
+      "cover": "assets/product-images/57f5764224f8503f6b8d153e.jpg",
+      "name": "Dyson HD19 Ceramic Pink",
+      "warehouse": "(S3)",
+      "price": 27600
+    },
+    "dyson-hd19-ceramic-pink-европа-s3-29400": {
+      "url": "hybrid-products/dyson/dyson-hd19-ceramic-pink-s3-29400.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hd19-ceramic-pink-s3-29400.html",
+      "cover": "assets/product-images/57f5764224f8503f6b8d153e.jpg",
+      "name": "Dyson HD19 Ceramic Pink",
+      "warehouse": "(S3)",
+      "price": 29400
+    },
+    "dyson-gen5-purple-европа-s3-74400": {
+      "url": "hybrid-products/dyson/dyson-gen5-purple-s3-74400.html",
+      "url_en": "en/hybrid-products/dyson/dyson-gen5-purple-s3-74400.html",
+      "cover": "assets/product-images/8c325f9a31ee5f8d54991b19.jpeg",
+      "name": "Dyson Gen5 Purple",
+      "warehouse": "(S3)",
+      "price": 74400
+    },
+    "dyson-v15s-detect-submarine-sv47-yellow-nickel-великобритания-s3-66400": {
+      "url": "hybrid-products/dyson/dyson-v15s-detect-submarine-sv47-yellow-nickel-s3-66400.html",
+      "url_en": "en/hybrid-products/dyson/dyson-v15s-detect-submarine-sv47-yellow-nickel-s3-66400.html",
+      "cover": "assets/product-images/3e262a9d4712fcea13fd0644.jpg",
+      "name": "Dyson V15S Detect Submarine SV47 Yellow/Nickel",
+      "warehouse": "(S3)",
+      "price": 66400
+    },
+    "dyson-pencil-wash-wr-04-европа-s3-44200": {
+      "url": "hybrid-products/dyson/dyson-pencil-wash-wr-04-s3-44200.html",
+      "url_en": "en/hybrid-products/dyson/dyson-pencil-wash-wr-04-s3-44200.html",
+      "cover": "assets/product-images/c944e2666b1858bc1f122547.jpg",
+      "name": "Dyson Pencil Wash WR 04",
+      "warehouse": "(S3)",
+      "price": 44200
+    },
+    "dyson-spot-scrub-ai-black-blue-европа-s3-96900": {
+      "url": "hybrid-products/dyson/dyson-spot-scrub-ai-black-blue-s3-96900.html",
+      "url_en": "en/hybrid-products/dyson/dyson-spot-scrub-ai-black-blue-s3-96900.html",
+      "cover": "assets/product-images/fe86ff3412160bf316c05dd5.jpg",
+      "name": "Dyson Spot+Scrub AI Black/Blue",
+      "warehouse": "(S3)",
+      "price": 96900
     }
   }
 }
