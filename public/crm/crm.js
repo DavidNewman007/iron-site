@@ -598,9 +598,16 @@
     r.ph2 = phones(r.cells[C.contactPhone]).map(p => p.d);
     r.nameN = norm(String(r.cells[C.name] ?? "").split("\n")[0]);
     r.deviceSearch=globalThis.IRON_DEVICE_SEARCH?.prepare(cell(r,C.device));
+    r.acceptedAt = globalThis.IRON_REPAIR_MODELS.dateKey(cell(r, C.date));
+  }
+  const compareOrderDates = (a, b) => (b.acceptedAt ?? -Infinity) - (a.acceptedAt ?? -Infinity) || 0;
+  const newestOrderFirst = (a, b) => compareOrderDates(a, b) || b.row - a.row;
+  function orderDateLabel(r) {
+    return r.acceptedAt == null ? "—" : new Date(r.acceptedAt).toISOString().slice(0, 10).split("-").reverse().join(".");
   }
   function normDigits(d) { return d.length === 11 && d[0] === "8" ? "7" + d.slice(1) : d; }
   const isDigitQuery = q => Customer.isPhoneQuery(q);
+  const exactOrderQuery = q => isDigitQuery(q) ? S.byNum.get(normDigits(digits(q))) : null;
 
   // Книга клиентов из самой базы: одно имя — один клиент, у клиента может быть несколько
   // телефонов. Свежие написание имени и телефоны — сверху.
@@ -776,12 +783,21 @@
     if (S.tab === "done") return S.rows.filter(r => dealKey(cell(r, C.type)) !== "reminder" && isFinal(cell(r, C.status)) && (daysSince(cell(r, C.issued) || cell(r, C.date)) ?? 999) <= 30).reverse();
     return S.rows.slice().reverse();
   }
-  function filterOrders(rows){
+  function filterOrders(rows, sortByDate = false, first = null) {
     const F=S.listFilters,query=F.device.trim(),variants=query?globalThis.IRON_DEVICE_SEARCH.queries(query):null;
     const masters=v=>norm(v).split(/[,;\n/]+/).map(s=>s.trim()).filter(Boolean);
-    return rows.map((r,i)=>({r,i,score:query?globalThis.IRON_DEVICE_SEARCH.score(r.deviceSearch||cell(r,C.device),variants):1})).filter(x=>(F.master==='__none'? !norm(cell(x.r,C.master)):!F.master||masters(cell(x.r,C.master)).includes(norm(F.master)))&&x.score>0).sort((a,b)=>query?b.score-a.score||a.i-b.i:a.i-b.i).map(x=>x.r);
+    const matches = [];
+    for (const r of rows) {
+      const master = cell(r, C.master);
+      const matchesMaster = F.master === '__none' ? !norm(master) : !F.master || masters(master).includes(norm(F.master));
+      if (!matchesMaster) continue;
+      const score = query ? globalThis.IRON_DEVICE_SEARCH.score(r.deviceSearch || cell(r, C.device), variants) : 1;
+      if (score > 0) matches.push({ r, score });
+    }
+    if (query && sortByDate) matches.sort((a, b) => Number(b.r === first) - Number(a.r === first) || compareOrderDates(a.r, b.r) || b.score - a.score);
+    return matches.map(x => x.r);
   }
-  function pick(){return filterOrders(pickBase());}
+  function pick() { return filterOrders(pickBase(), true, exactOrderQuery(norm(S.q))); }
   // Dropdown option colours observed in the sheet's validation editor, 27.11.2026.
   // The Sheets API does not expose these colours; bind to the exact master name,
   // never to its position, so reordering the validation list does not change them.
@@ -790,24 +806,22 @@
     const names=[...new Set((S.opts[C.master]||[]).map(v=>String(v||'').trim()).filter(Boolean))];
     return `<section class="list-filters"><label class="field"><span>Мастер</span>${selHtml('data-list-master="1"',S.listFilters.master,[{v:'',t:'Все мастера'},{v:'__none',t:'Без мастера'},...names.map(v=>({v,t:v,color:MASTER_COLORS[v]}))],'Все мастера')}${!names.length?'<small class="note">Список мастеров загружается из таблицы. Если он не появился, обновите данные.</small>':''}</label><label class="field"><span>Устройство</span><input type="search" data-act="listdevice" value="${esc(S.listFilters.device)}" placeholder="Айфон 13, макбук эйр м1, Honor 9X…" autocomplete="off"></label>${S.listFilters.master||S.listFilters.device?'<button class="btn btn--ghost btn--sm" data-act="listfilterclear">Сбросить фильтры</button>':''}</section>`;
   }
-  // Поиск одной строкой. Цифры: точный номер заказа → телефон (любая часть, от 4 цифр,
-  // «8…» и «+7…» одинаково) → IMEI → номер по началу. Слова: должны найтись ВСЕ
-  // («иван 13 pro»), в имени, телефоне, устройстве, неисправности, работах, запчастях,
-  // комментарии, мастере, IMEI, типе и статусе; выше — где слово совпало с началом имени
-  // или фамилии. При равенстве — свежие заказы выше.
+  // Общий поиск сохраняет совпадения по тексту, телефону, IMEI и началу номера.
+  // Точный номер показываем сразу, остальные заказы — по дате приёма.
   function search(q) {
     // «все заказы клиента» — весь клиент целиком: все его номера и заказы без телефона
-    if (q.startsWith("@c")) { const c = clients().find(x => x.key === q.slice(1)); return c ? c.rows.slice().reverse() : []; }
+    if (q.startsWith("@c")) { const c = clients().find(x => x.key === q.slice(1)); return c ? c.rows.slice().sort(newestOrderFirst) : []; }
     const tokens = q.split(" ").filter(Boolean);
     const d = normDigits(digits(q)), digitsOnly = isDigitQuery(q);
-    const out = [];
+    const exact = exactOrderQuery(q);
+    const matches = [];
     for (const r of S.rows) {
+      if (r === exact) continue;
       let score;
       if (digitsOnly) {
         const num = String(cell(r, C.num)).trim();
-        if (num === d) score = 1000;
-        else if (d.length >= 4 && r.ph.some(p => Customer.phoneMatches(p,q))) score = 400;
-        else if (d.length >= 4 && r.ph2.some(p => Customer.phoneMatches(p,q))) score = 350;
+        if (d.length >= 4 && r.ph.some(p => Customer.phoneMatches(p, q))) score = 400;
+        else if (d.length >= 4 && r.ph2.some(p => Customer.phoneMatches(p, q))) score = 350;
         else if (d.length >= 4 && digits(cell(r, C.imei)).includes(d)) score = 300;
         else if (num.startsWith(d)) score = 200;
         else continue;
@@ -816,9 +830,11 @@
         const words = r.nameN.split(" ");
         score = 100 + tokens.filter(t => words.some(w => w.startsWith(t))).length * 50;
       }
-      out.push([score, r.row, r]);
+      matches.push({ r, score });
     }
-    return out.sort((a, b) => b[0] - a[0] || b[1] - a[1]).map(x => x[2]);
+    const ordered = matches.sort((a, b) => compareOrderDates(a.r, b.r) || b.score - a.score || b.r.row - a.r.row).map(x => x.r);
+    if (exact) ordered.unshift(exact);
+    return ordered;
   }
   // Подсветка найденного в результатах поиска.
   function mark(text) {
@@ -901,12 +917,12 @@
   function itemHtml(r) {
     const st = cell(r, C.status), age = daysSince(cell(r, C.date));
     const old = dealKey(cell(r,C.type)) === "reminder" ? reminderOverdue(r) : !isFinal(st) && age != null && age > 14;
-    const dk = dealKey(cell(r, C.type)), date = String(cell(r, C.date)).slice(0, 10);
+    const dk = dealKey(cell(r, C.type)), date = orderDateLabel(r);
     const ageTxt = dk === "reminder" ? (reminderOverdue(r) ? "просрочен контакт" : "") : age == null ? "" : age === 0 ? "сегодня" : age + " дн.";
     const stChip = lstHtml(r, st), menu = S.lst?.num === String(cell(r, C.num)).trim() ? " has-menu" : ""; // у элемента overflow:hidden — меню иначе обрежется
     if (S.view === "rows") return `<div class="ritem${menu}" role="button" tabindex="0" data-open="${esc(cell(r, C.num))}">
       <span class="ri__num">№${mark(cell(r, C.num))}</span>
-      <span class="ri__date">${esc(date.slice(0, 5))}<small${old ? ' class="is-old"' : ""}>${esc(ageTxt)}</small></span>
+      <span class="ri__date">${esc(date)}<small${old ? ' class="is-old"' : ""}>${esc(ageTxt)}</small></span>
       <span class="ri__name">${mark(personLabel(cell(r,C.name)) || "без имени")}${listPhoneHtml(r)}</span>
       <span class="ri__dev">${mark(cell(r, C.device) || "—")}${riWhat(r, dk)}</span>
       <span class="ri__st">${stChip}</span>
