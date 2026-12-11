@@ -3846,17 +3846,18 @@
         <p class="note">${dk==='internal'?'Статус внутреннего ремонта сохраняется без клиентских сообщений.':'Клиенту уйдёт одно сообщение — по этому статусу. Итоговый отчёт — кнопкой в карточке после создания.'}</p></section>`;
     }
     if (!isNew) {
-      const reportSent = isTrue(cell(r, C.report));
+      const reportRequested = isTrue(cell(r, C.report));
       const statusBlock = editable(C.status, r)
         ? `${ddHtml(key, C.status, S.dirty.has(key + ":" + C.status) ? S.dirty.get(key + ":" + C.status) : st, statusesFor(dk), { allowEmpty: false })}<p class="note">${dk==='internal'?'Внутренний ремонт: статус сохранится без клиентских уведомлений.':'Выберите статус и нажмите «Сохранить» внизу — клиенту уйдёт уведомление, как из таблицы.'}${groupOf(r)?.shared ? " <b>Статус поменяется у всех устройств группы.</b>" : ""}</p>
           ${isSilent(st) ? "" : `<button type="button" class="btn btn--ghost btn--sm btn--silent" data-choice="${C.status}" data-value="${SILENT}" aria-pressed="${norm(S.dirty.get(key + ":" + C.status)) === norm(SILENT)}">🔕 Закрыть без уведомления</button>`}
           ${dk==='internal'?'':resendBtn(r,st)}`
         : `<div class="big">${esc(stLabel(st) || "без статуса")}</div><div class="row"><a class="btn btn--red" href="${sheetLink(r.row, C.status)}" target="_blank" rel="noopener">Сменить статус в таблице ↗</a></div>`;
       const reportBtn = editable(C.report, r)
-        ? `<button type="button" class="btn ${reportSent ? "btn--ghost" : ""}" data-act="report">${reportSent ? "Отчёт уже отправлен — отправить заново" : groupOf(r)?.shared ? "📨 Отправить общий отчёт" : "📨 Отправить итоговый отчёт клиенту"}</button>`
+        ? `<button type="button" class="btn ${reportRequested ? "btn--ghost" : ""}" data-act="report">${reportRequested ? "Отправить отчёт ещё раз" : groupOf(r)?.shared ? "📨 Отправить общий отчёт" : "📨 Отправить итоговый отчёт клиенту"}</button>`
         : `<a class="btn" href="${sheetLink(r.row, C.report)}" target="_blank" rel="noopener">Отчёт клиенту (Ok) ↗</a>`;
       html += `<section class="block"><h3>Статус</h3>${statusBlock}
-        <div class="row row--report">${dk==='internal'?'':reportBtn+reviewBtn(key,r)}</div></section>`;
+        <div class="row row--report">${dk==='internal'?'':reportBtn+reviewBtn(key,r)}</div>
+        ${dk==='internal'||DEMO?'':`<button type="button" class="btn btn--ghost btn--sm" data-act="wa-delivery">Проверить WhatsApp</button><p class="note" data-wa-delivery hidden aria-live="polite"></p>`}</section>`;
     }
     // v85 (25.10.2026), владелец: «блок статус и клиент поменять местами» — клиент сразу под типом сделки, статус после
     // него (и после «Что продаём» у новой продажи). order — для телефона, где колонки сливаются в одну ленту.
@@ -5141,7 +5142,7 @@
   // о статусе рабочая дверь не нужна. Нужна она только отчёту (L) и напоминанию об отзыве (J): в
   // отчёте «Дата выдачи», а её ставит рабочая дверь по закрывающему статусу. Поэтому личная — первой,
   // кроме сохранений с L или J. onDone — итог каждой двери сразу, не дожидаясь второй.
-  const doorOrder = list => list.some(ch => ch.c === C.report || ch.c === C.review) ? [0, 1] : [1, 0];
+  const doorOrder = list => list.some(ch => [C.report, C.review, C.name, C.phone, C.contactName, C.contactPhone].includes(ch.c)) ? [0, 1] : [1, 0];
   // Google иногда отдаёт на исправную дверь свою страницу «Страница не найдена» (05.10.2026: у рабочей
   // двери 2 запроса из 20; в 15:19 из-за этого пришла тревога сторожа дверей). До скрипта такой запрос
   // не доходит, а оболочка считала его ошибкой двери и не повторяла — уведомление терялось. Теперь до
@@ -5161,7 +5162,7 @@
       await new Promise(res => setTimeout(res, 1500 * (i + 1)));
     }
   }
-  async function door(row, num, list, only, onDone) {
+  async function door(row, num, list, only, onDone, submission) {
     if (DEMO || !CFG.doors.length) return null;
     // force — «отправить ещё раз»: статус кнопкой resend и отчёт поверх уже отправленного (Ok → Ok).
     // Без него дверь пропустила бы то же значение как «уже обработано» в течение 10 минут.
@@ -5175,7 +5176,7 @@
       const outgoing=list.filter(ch=> (di===0 || ![C.contactName,C.contactPhone].includes(ch.c)) &&
         (!F[ch.c]?.tel||JSON.stringify(phones(ch.old).map(p=>p.d))!==JSON.stringify(phones(ch.w??ch.v).map(p=>p.d))));
       if(!outgoing.some(ch=>F[ch.c]?.door))continue;
-      const body=JSON.stringify({token:S.token,row,num,force,changes:outgoing.map(ch=>({col:ch.c+1,value:String(ch.w??ch.v??''),old:String(ch.old??'')}))});
+      const body=JSON.stringify({token:S.token,row,num,force,submission,changes:outgoing.map(ch=>({col:ch.c+1,value:String(ch.w??ch.v??''),old:String(ch.old??'')}))});
       if (only && !only.includes(di)) continue;
       try {
       // «Дверь занята» — дверь держит один запрос за раз (замок на 25 с). Когда в оболочке
@@ -5210,6 +5211,17 @@
     const px = r && phones(cell(r, C.contactPhone)).length;
     const errs = (j.results || []).flatMap(x => x.errors || []);
     if (errs.length) return "Записано, но обработчик споткнулся: " + errs[0];
+    const outcomes = (j.results || []).filter(x => x.delivery);
+    if (outcomes.length) return outcomes.map(x => {
+      const label = x.col === C.report + 1 ? "Отчёт" : "Статус";
+      const result = x.delivery;
+      const pieces = [];
+      if (result.confirmed.length) pieces.push("приняли " + result.confirmed.join(", "));
+      if (result.pending.length) pieces.push("ждём подтверждение " + result.pending.join(", "));
+      if (result.failed.length) pieces.push("не приняли " + result.failed.join(", "));
+      return label + " — " + (pieces.join(". ") || "каналы недоступны");
+    }).join(". ");
+    if ((j.results || []).some(x => x.skipped === "результат требует проверки")) return "Записано. Результат отправки требует проверки";
     if (list.some(ch => ch.c === C.status)) {
       const bg = String(j.statusBackground || "").toLowerCase();
       if (bg === "#00bfff") return px ? "Отправлено человеку на связи ✓" : "Клиенту отправлено ✓";
@@ -5217,21 +5229,48 @@
       if (bg === "#ffff00") return "Статус сохранён, но клиенту не ушёл: его номера нет ни в Telegram, ни в WhatsApp";
       if (bg === "#ff0000") return px ? "Отправка на номер для связи не удалась — проверьте номер" : "Статус сохранён, но отправка клиенту не удалась — проверьте номер";
     }
-    if (list.some(ch => ch.c === C.report && isTrue(ch.v))) return px ? "Отчёт отправлен человеку на связи ✓" : "Отчёт клиенту отправлен ✓";
+    if (list.some(ch => ch.c === C.report && isTrue(ch.v))) return "Отчёт запрошен. Подтверждение отправки отсутствует";
     return "Уведомления обработаны ✓";
+  }
+  async function checkWaDelivery(r, button) {
+    const field = $app.querySelector('[data-wa-delivery]');
+    if (!field || button.disabled) return;
+    field.hidden = false;
+    field.textContent = "Проверяем квитанции…";
+    button.disabled = true;
+    try {
+      if (refreshing) await refreshing;
+      const group = groupOf(r);
+      const order = group?.shared ? group.head : r;
+      const { text } = await doorPost(CFG.doors[1], "crm-wa-delivery", JSON.stringify({ token: S.token, row: order.row, num: cell(order, C.num) }));
+      const data = JSON.parse(text);
+      if (!data.ok) throw new Error(data.error || "журнал недоступен");
+      const descriptions = {
+        pending: "отправка пока не подтверждена", submitted: "ждём подтверждение", uncertain: "результат неизвестен",
+        unavailable: "номер недоступен", rejected: "WhatsApp отклонил", accepted: "WhatsApp принял",
+        delivered: "доставлено", read: "прочитано",
+      };
+      field.textContent = data.receipts.map(x => {
+        const time = new Intl.DateTimeFormat("ru-RU", { timeZone: "Europe/Moscow", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }).format(new Date(x.at));
+        return `${x.kind === 'report' ? 'Отчёт' : 'Статус'}, ${time} МСК — ${descriptions[x.state] || 'нет подтверждения'}`;
+      }).join(". ") || "В журнале WhatsApp пока нет квитанций по этому заказу";
+    } catch (error) {
+      field.textContent = "Квитанции не прочитались. Нажмите «Проверить WhatsApp» ещё раз";
+    } finally { button.disabled = false; }
   }
   // Уведомления — в фоне: человек видит «Сохранено» сразу после записи в таблицу (~1 с),
   // а не ждёт, пока обе двери разошлют сообщения (раньше это было ~5 с).
-  function doorInBackground(r, num, list, only) {
+  function doorInBackground(r, num, list, only, submission) {
     if (dealKey(cell(r, C.type)) === "reminder") return;
     if (DEMO || !CFG.doors.length) return;
     const notify = list.some(ch => F[ch.c]?.door);
     if (!notify) return;
+    submission ||= crypto.randomUUID();
     S.pendingDoors = (S.pendingDoors || 0) + 1;
     // Итог для клиента — как только ответила личная дверь (она шлёт сообщения), не дожидаясь рабочей.
     let told = false;
     const early = (di, j) => { if (di === 1 && doorOrder(list)[0] === 1) { told = true; toast(`№${num}: ${doorReport({ ...j, results: j.results || [] }, list, r)}`, null, true); } };
-    return door(r.row, num, list, only, early).finally(() => { S.pendingDoors--; }).then(j => {
+    return door(r.row, num, list, only, early, submission).finally(() => { S.pendingDoors--; }).then(j => {
       if (j?.issued != null && j.issued !== cell(r, C.issued)) {
         r.cells[C.issued] = j.issued;
         if (location.hash === "#/" + num && ![...S.dirty.keys()].some(k => k.startsWith(r.row + ":"))) renderCard(num);
@@ -5244,7 +5283,7 @@
         return;
       }
       if (!told || errs.length) toast(`№${num}: ${doorReport(j, list, r)}`, null, true);
-    }).catch(e => toast(`№${num}: записано в таблицу, но ${e.failed?.includes(1) || !e.failed ? "уведомления НЕ ушли" : "часть обработки не прошла"} — ${e.message}`, { label: "Повторить", run: () => doorInBackground(r, num, list, e.failed) }, 60000));
+    }).catch(e => toast(`№${num}: записано в таблицу. Итог обработки требует проверки — ${e.message}`, { label: "Продолжить обработку", run: () => doorInBackground(r, num, list, e.failed, submission) }, 60000));
   }
 
   function normalizeCustomerFields(key,r) {
@@ -5384,6 +5423,7 @@
       // общие поля клиента и сделки плюс свои поля устройства.
       const shared = [...S.dirty].filter(([k]) => k.startsWith("new:")).map(([k, v]) => ({ c: +k.split(":")[1], v, old: "" }));
       // Контакт, заведённый заранее (v45): ждём ответ до 8 с и пишем его ID в X.
+      precontact();
       const px = preSig();
       if (S.pre && px && S.pre.sig === px.sig) {
         const j = await Promise.race([S.pre.promise, new Promise(res => setTimeout(() => res(null), 8000))]);
@@ -5779,6 +5819,10 @@
     else if (act === "gclose") { if (S.goods) S.goods.open = false; rerenderKeep(); }
     else if (act === "gunpick") unpickGood(t.dataset.device);
     else if (act === "proxyon") { S.proxyOpen = curKey(); const y = window.scrollY; render(); window.scrollTo(0, y); $app.querySelector(`[data-edit="${C.contactName}"]`)?.focus({ preventScroll: true }); }
+    else if (act === "wa-delivery") {
+      const r = S.byNum.get(location.hash.slice(2));
+      if (r) checkWaDelivery(r, t);
+    }
     else if (act === "resend") {
       const key = curKey(), r = S.byNum.get(location.hash.slice(2)); if (!r) return;
       if (S.dirty.has(key + ":" + C.status)) return toast("Статус изменён — он уйдёт при «Сохранить»");
@@ -6047,9 +6091,9 @@
   // ── Google-контакт заранее (v45, 03.10.2026) ───────────────────────────────────────
   // Владелец: «новый заказ — в WhatsApp у меня „Неизвестный пользователь“: синхронизация Google с
   // айфоном не успела. Раньше через таблицу контакт успевал создаться до отправки статуса». С v44
-  // сообщение уходит первым, а контакт рабочая дверь заводила следом. Теперь — как только в новом
-  // заказе есть имя и правильный номер и человек ушёл из поля: к «Сохранить» контакт уже в книге
-  // ironsapple и успевает доехать до телефона. Дверь — только рабочая (CrmDoor.js, crm-contact).
+  // сообщение уходило первым. Запускаем запись в Google, как только в новом заказе есть имя и номер,
+  // и повторно проверяем запуск при сохранении. iPhone синхронизирует контакты отдельно.
+  // Дверь — только рабочая (CrmDoor.js, crm-contact).
   // При сохранении его ID ложится в X, и onEditTrigger обновляет этот контакт, а не ищет его заново.
   function preSig() {
     const name = String(S.dirty.get("new:" + C.name) || "").split("\n")[0].trim(), ph = phones(S.dirty.get("new:" + C.phone));
@@ -6070,7 +6114,7 @@
     const p = S.pre, x = preSig();
     if (!p || !x || p.sig !== x.sig) return "";
     return p.state === "wait" ? "📇 Заводим контакт в Google…" : p.state === "ok"
-      ? (p.existed ? "📇 Контакт с этим номером уже есть в Google" : "📇 Контакт заведён в Google — успеет попасть в телефон до отправки")
+      ? (p.existed ? "📇 Контакт с этим номером уже есть в Google" : "📇 Контакт сохранён в Google. Телефон обновляет контакты отдельно")
       : `📇 Контакт заранее не завёлся (${esc(p.err)}) — заведётся при сохранении`;
   }
   function preNote() { const el = document.getElementById("pre-contact"); if (el) el.innerHTML = preNoteText(); }
