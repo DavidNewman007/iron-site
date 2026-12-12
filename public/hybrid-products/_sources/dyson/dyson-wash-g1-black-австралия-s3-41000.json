@@ -1,0 +1,69 @@
+{
+  "product_id": "dyson-wash-g1-black-австралия-s3-41000",
+  "category": "dyson",
+  "file_slug": "dyson-wash-g1-black-s3-41000",
+  "name": "Dyson Wash G1 Black",
+  "country": "🇦🇺 Австралия",
+  "warehouse": "(S3)",
+  "price": 41000,
+  "catalog_url": "https://sochi.dr-store.ru/dyson/dyson-pylesosy/dyson-wash-g1",
+  "catalog_title": "Пылесос беспроводной Dyson Wash G1, Blue/Black",
+  "specs": [
+    {
+      "key": "Тип уборки",
+      "value": "Влажная"
+    },
+    {
+      "key": "Модель",
+      "value": "WashG1"
+    },
+    {
+      "key": "Цвет",
+      "value": "Синий/чёрный (Blue/Black)"
+    },
+    {
+      "key": "Тип питания",
+      "value": "От аккумулятора"
+    },
+    {
+      "key": "Время работы",
+      "value": "До 35 мин"
+    },
+    {
+      "key": "Ширина",
+      "value": "300 мм"
+    },
+    {
+      "key": "Высота",
+      "value": "1 140 мм"
+    },
+    {
+      "key": "Толщина",
+      "value": "225 мм"
+    },
+    {
+      "key": "Вес",
+      "value": "4,9 кг"
+    },
+    {
+      "key": "Особенности",
+      "value": "Бак для чистой воды — 1 л, для грязной — 0,8 л, отдельный лоток для твёрдого мусора"
+    }
+  ],
+  "images_remote": [
+    "https://sochi.dr-store.ru/image/cache/catalog/demo-prostore/products/dyson/wash-g1/wash-g1-dr-store-8-1200x1200.jpg",
+    "https://sochi.dr-store.ru/image/cache/catalog/demo-prostore/products/dyson/wash-g1/wash-g1-dr-store-5-1200x1200.jpg",
+    "https://sochi.dr-store.ru/image/cache/catalog/demo-prostore/products/dyson/wash-g1/wash-g1-dr-store-7-1200x1200.jpg",
+    "https://sochi.dr-store.ru/image/cache/catalog/demo-prostore/products/dyson/wash-g1/wash-g1-dr-store-6-1200x1200.jpg"
+  ],
+  "images_local": [
+    "assets/product-images/521514c19e98620a015133d2.jpg",
+    "assets/product-images/0baf1d69c8df231333186327.jpg",
+    "assets/product-images/3ac111c3ac378f6eea72b210.jpg",
+    "assets/product-images/d447d98e3a83d25c475e383e.jpg"
+  ],
+  "manual": true,
+  "manual_key": "dyson wash g1 black~s3",
+  "photo_source": "https://sochi.dr-store.ru/dyson/dyson-pylesosy/dyson-wash-g1",
+  "updated_at": "2026-12-12T00:19:54.881288Z"
+}

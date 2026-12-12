@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-10T23:53:11.178Z",
-  "count": 1357,
+  "generated_at": "2026-12-12T00:20:43.675Z",
+  "count": 1384,
   "byId": {
     "-hs08-jasper-plum-s2-45900": {
       "url": "hybrid-products/dyson/hs08-jasper-plum-s2-45900.html",
@@ -10857,6 +10857,222 @@
       "name": "Dyson Spot+Scrub AI Black/Blue",
       "warehouse": "(S3)",
       "price": 96900
+    },
+    "-hs08-red-velvet-gold-s2-45200": {
+      "url": "hybrid-products/dyson/hs08-red-velvet-gold-s2-45200.html",
+      "url_en": "en/hybrid-products/dyson/hs08-red-velvet-gold-s2-45200.html",
+      "cover": "assets/product-images/3d055f96e29fd2c24f4fda49.jpg",
+      "name": "👱‍♀HS08 Red Velvet/Gold",
+      "warehouse": "(S2)",
+      "price": 45200
+    },
+    "-hs08-ceramic-pink-rose-gold-s2-41000": {
+      "url": "hybrid-products/dyson/hs08-ceramic-pink-rose-gold-s2-41000.html",
+      "url_en": "en/hybrid-products/dyson/hs08-ceramic-pink-rose-gold-s2-41000.html",
+      "cover": "assets/product-images/cc30c5da38c09de41d16dd32.jpg",
+      "name": "👱‍♀️HS08 Ceramic Pink/Rose Gold",
+      "warehouse": "(S2)",
+      "price": 41000
+    },
+    "-hs08-apricot-topaz-s2-42600": {
+      "url": "hybrid-products/dyson/hs08-apricot-topaz-s2-42600.html",
+      "url_en": "en/hybrid-products/dyson/hs08-apricot-topaz-s2-42600.html",
+      "cover": "assets/product-images/414299834c0fdce97ae8e390.jpg",
+      "name": "👱‍♀️HS08 Apricot/Topaz",
+      "warehouse": "(S2)",
+      "price": 42600
+    },
+    "-hs09-co-anda-2х-red-velvet-gold-s2-59700": {
+      "url": "hybrid-products/dyson/hs09-co-anda-2х-red-velvet-gold-s2-59700.html",
+      "url_en": "en/hybrid-products/dyson/hs09-co-anda-2х-red-velvet-gold-s2-59700.html",
+      "cover": "assets/product-images/1338d3c531149141d3d15462.jpg",
+      "name": "👱‍♀HS09 Co-Anda 2Х, Red Velvet/Gold",
+      "warehouse": "(S2)",
+      "price": 59700
+    },
+    "-hs09-co-anda-2x-plum-copper-s2-49400": {
+      "url": "hybrid-products/dyson/hs09-co-anda-2x-plum-copper-s2-49400.html",
+      "url_en": "en/hybrid-products/dyson/hs09-co-anda-2x-plum-copper-s2-49400.html",
+      "cover": "assets/product-images/436d73c15f3360ad305a0147.jpg",
+      "name": "👱‍♀️HS09 Co-Anda 2X Plum/Copper",
+      "warehouse": "(S2)",
+      "price": 49400
+    },
+    "-ht01-apricot-topaz-s2-41000": {
+      "url": "hybrid-products/dyson/ht01-apricot-topaz-s2-41000.html",
+      "url_en": "en/hybrid-products/dyson/ht01-apricot-topaz-s2-41000.html",
+      "cover": "assets/product-images/5889de94e02e4dc95d31b629.jpg",
+      "name": "👩HT01 Apricot/Topaz",
+      "warehouse": "(S2)",
+      "price": 41000
+    },
+    "-ht01-nickel-cooper-s2-36900": {
+      "url": "hybrid-products/dyson/ht01-nickel-cooper-s2-36900.html",
+      "url_en": "en/hybrid-products/dyson/ht01-nickel-cooper-s2-36900.html",
+      "cover": "assets/product-images/b028af352d0c4e82aa81fbc7.jpg",
+      "name": "👩HT01 Nickel Cooper",
+      "warehouse": "(S2)",
+      "price": 36900
+    },
+    "dyson-hs08-ceramic-pink-европа-s3-43400": {
+      "url": "hybrid-products/dyson/dyson-hs08-ceramic-pink-s3-43400.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hs08-ceramic-pink-s3-43400.html",
+      "cover": "assets/product-images/cc30c5da38c09de41d16dd32.jpg",
+      "name": "Dyson HS08 Ceramic Pink",
+      "warehouse": "(S3)",
+      "price": 43400
+    },
+    "dyson-hs08-jasper-plum-гонконг-s3-47100": {
+      "url": "hybrid-products/dyson/dyson-hs08-jasper-plum-s3-47100.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hs08-jasper-plum-s3-47100.html",
+      "cover": "assets/product-images/cb2b76fbce4463f5d7d430fc.jpg",
+      "name": "Dyson HS08 Jasper Plum",
+      "warehouse": "(S3)",
+      "price": 47100
+    },
+    "dyson-hs08-plum-copper-европа-s3-45300": {
+      "url": "hybrid-products/dyson/dyson-hs08-plum-copper-s3-45300.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hs08-plum-copper-s3-45300.html",
+      "cover": "assets/product-images/283cfdeab919bb945b98659f.jpg",
+      "name": "Dyson HS08 Plum Copper",
+      "warehouse": "(S3)",
+      "price": 45300
+    },
+    "dyson-hs08-plum-copper-великобритания-s3-43600": {
+      "url": "hybrid-products/dyson/dyson-hs08-plum-copper-s3-43600.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hs08-plum-copper-s3-43600.html",
+      "cover": "assets/product-images/283cfdeab919bb945b98659f.jpg",
+      "name": "Dyson HS08 Plum Copper",
+      "warehouse": "(S3)",
+      "price": 43600
+    },
+    "dyson-hs08-prussian-blue-великобритания-s3-40200": {
+      "url": "hybrid-products/dyson/dyson-hs08-prussian-blue-s3-40200.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hs08-prussian-blue-s3-40200.html",
+      "cover": "assets/product-images/0be37ad63e9c742ac751d335.jpg",
+      "name": "Dyson HS08 Prussian Blue",
+      "warehouse": "(S3)",
+      "price": 40200
+    },
+    "dyson-hs09-coanda-2x-apricot-topaz-великобритания-s3-46600": {
+      "url": "hybrid-products/dyson/dyson-hs09-coanda-2x-apricot-topaz-s3-46600.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hs09-coanda-2x-apricot-topaz-s3-46600.html",
+      "cover": "assets/product-images/1f01eeb70cce6f791cd24e57.jpg",
+      "name": "Dyson HS09 Coanda 2x Apricot Topaz",
+      "warehouse": "(S3)",
+      "price": 46600
+    },
+    "dyson-hs09-coanda-2x-red-velvet-великобритания-s3-58200": {
+      "url": "hybrid-products/dyson/dyson-hs09-coanda-2x-red-velvet-s3-58200.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hs09-coanda-2x-red-velvet-s3-58200.html",
+      "cover": "assets/product-images/1338d3c531149141d3d15462.jpg",
+      "name": "Dyson HS09 Coanda 2x Red Velvet",
+      "warehouse": "(S3)",
+      "price": 58200
+    },
+    "dyson-hs07-copper-nickel-южная-корея-s3-37800": {
+      "url": "hybrid-products/dyson/dyson-hs07-copper-nickel-s3-37800.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hs07-copper-nickel-s3-37800.html",
+      "cover": "assets/product-images/4e1cb60b9f7541f7c4a05475.jpg",
+      "name": "Dyson HS07 Copper/Nickel",
+      "warehouse": "(S3)",
+      "price": 37800
+    },
+    "dyson-ht01-nickel-copper-индия-s3-36400": {
+      "url": "hybrid-products/dyson/dyson-ht01-nickel-copper-s3-36400.html",
+      "url_en": "en/hybrid-products/dyson/dyson-ht01-nickel-copper-s3-36400.html",
+      "cover": "assets/product-images/b028af352d0c4e82aa81fbc7.jpg",
+      "name": "Dyson HT01 Nickel/Copper",
+      "warehouse": "(S3)",
+      "price": 36400
+    },
+    "dyson-hd16-ceramic-pink-rose-gold-европа-s3-33500": {
+      "url": "hybrid-products/dyson/dyson-hd16-ceramic-pink-rose-gold-s3-33500.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hd16-ceramic-pink-rose-gold-s3-33500.html",
+      "cover": "assets/product-images/642c6166727ce1cde83f1885.jpg",
+      "name": "Dyson HD16 Ceramic Pink/Rose Gold",
+      "warehouse": "(S3)",
+      "price": 33500
+    },
+    "dyson-hd16-prussian-blue-оаэ-s3-38600": {
+      "url": "hybrid-products/dyson/dyson-hd16-prussian-blue-s3-38600.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hd16-prussian-blue-s3-38600.html",
+      "cover": "assets/product-images/db42adecb55826d26a702201.jpg",
+      "name": "Dyson HD16 Prussian Blue",
+      "warehouse": "(S3)",
+      "price": 38600
+    },
+    "dyson-hd17-apricot-topaz-великобритания-s3-40200": {
+      "url": "hybrid-products/dyson/dyson-hd17-apricot-topaz-s3-40200.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hd17-apricot-topaz-s3-40200.html",
+      "cover": "assets/product-images/49c5844fc9874055352cd773.jpg",
+      "name": "Dyson HD17 Apricot Topaz",
+      "warehouse": "(S3)",
+      "price": 40200
+    },
+    "dyson-hd17-jasper-plum-европа-s3-38000": {
+      "url": "hybrid-products/dyson/dyson-hd17-jasper-plum-s3-38000.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hd17-jasper-plum-s3-38000.html",
+      "cover": "assets/product-images/12ea27b40a41ed563989f201.jpg",
+      "name": "Dyson HD17 Jasper Plum",
+      "warehouse": "(S3)",
+      "price": 38000
+    },
+    "dyson-hd17-jasper-plum-гонконг-s3-36800": {
+      "url": "hybrid-products/dyson/dyson-hd17-jasper-plum-s3-36800.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hd17-jasper-plum-s3-36800.html",
+      "cover": "assets/product-images/12ea27b40a41ed563989f201.jpg",
+      "name": "Dyson HD17 Jasper Plum",
+      "warehouse": "(S3)",
+      "price": 36800
+    },
+    "dyson-hd19-ceramic-pink-австралия-s3-27700": {
+      "url": "hybrid-products/dyson/dyson-hd19-ceramic-pink-s3-27700.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hd19-ceramic-pink-s3-27700.html",
+      "cover": "assets/product-images/57f5764224f8503f6b8d153e.jpg",
+      "name": "Dyson HD19 Ceramic Pink",
+      "warehouse": "(S3)",
+      "price": 27700
+    },
+    "dyson-gen5-purple-европа-s3-74600": {
+      "url": "hybrid-products/dyson/dyson-gen5-purple-s3-74600.html",
+      "url_en": "en/hybrid-products/dyson/dyson-gen5-purple-s3-74600.html",
+      "cover": "assets/product-images/8c325f9a31ee5f8d54991b19.jpeg",
+      "name": "Dyson Gen5 Purple",
+      "warehouse": "(S3)",
+      "price": 74600
+    },
+    "dyson-v15s-detect-submarine-sv47-yellow-nickel-великобритания-s3-66600": {
+      "url": "hybrid-products/dyson/dyson-v15s-detect-submarine-sv47-yellow-nickel-s3-66600.html",
+      "url_en": "en/hybrid-products/dyson/dyson-v15s-detect-submarine-sv47-yellow-nickel-s3-66600.html",
+      "cover": "assets/product-images/3e262a9d4712fcea13fd0644.jpg",
+      "name": "Dyson V15S Detect Submarine SV47 Yellow/Nickel",
+      "warehouse": "(S3)",
+      "price": 66600
+    },
+    "dyson-pencil-wash-wr-04-европа-s3-43600": {
+      "url": "hybrid-products/dyson/dyson-pencil-wash-wr-04-s3-43600.html",
+      "url_en": "en/hybrid-products/dyson/dyson-pencil-wash-wr-04-s3-43600.html",
+      "cover": "assets/product-images/c944e2666b1858bc1f122547.jpg",
+      "name": "Dyson Pencil Wash WR 04",
+      "warehouse": "(S3)",
+      "price": 43600
+    },
+    "dyson-spot-scrub-ai-black-blue-европа-s3-97200": {
+      "url": "hybrid-products/dyson/dyson-spot-scrub-ai-black-blue-s3-97200.html",
+      "url_en": "en/hybrid-products/dyson/dyson-spot-scrub-ai-black-blue-s3-97200.html",
+      "cover": "assets/product-images/fe86ff3412160bf316c05dd5.jpg",
+      "name": "Dyson Spot+Scrub AI Black/Blue",
+      "warehouse": "(S3)",
+      "price": 97200
+    },
+    "dyson-wash-g1-black-австралия-s3-41000": {
+      "url": "hybrid-products/dyson/dyson-wash-g1-black-s3-41000.html",
+      "url_en": "en/hybrid-products/dyson/dyson-wash-g1-black-s3-41000.html",
+      "cover": "assets/product-images/521514c19e98620a015133d2.jpg",
+      "name": "Dyson Wash G1 Black",
+      "warehouse": "(S3)",
+      "price": 41000
     }
   }
 }

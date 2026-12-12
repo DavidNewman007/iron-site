@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-10T23:53:11.235Z",
-  "count": 563,
+  "generated_at": "2026-12-12T00:20:43.736Z",
+  "count": 571,
   "byId": {
     "watch-8-40mm-graphite-оаэ-s2-18800": {
       "url": "hybrid-products/galaxy_watch/watch-8-40mm-graphite-s2-18800.html",
@@ -4505,6 +4505,70 @@
       "name": "Galaxy Watch Ultra 2 47 LTE Silver",
       "warehouse": "(S3)",
       "price": 40100
+    },
+    "watch-8-classic-46mm-white-оаэ-s2-23800": {
+      "url": "hybrid-products/galaxy_watch/watch-8-classic-46mm-white-s2-23800.html",
+      "url_en": "en/hybrid-products/galaxy_watch/watch-8-classic-46mm-white-s2-23800.html",
+      "cover": "assets/product-images/6bb59bb70eaa4aa34db94571.jpeg",
+      "name": "Watch 8 Classic 46mm White",
+      "warehouse": "(S2)",
+      "price": 23800
+    },
+    "watch-9-44mm-graphite-оаэ-s2-25900": {
+      "url": "hybrid-products/galaxy_watch/watch-9-44mm-graphite-s2-25900.html",
+      "url_en": "en/hybrid-products/galaxy_watch/watch-9-44mm-graphite-s2-25900.html",
+      "cover": "assets/product-images/0cad74e212681711cdcb4a06.jpg",
+      "name": "Watch 9 44mm Graphite",
+      "warehouse": "(S2)",
+      "price": 25900
+    },
+    "watch-9-44mm-silver-оаэ-s2-25900": {
+      "url": "hybrid-products/galaxy_watch/watch-9-44mm-silver-s2-25900.html",
+      "url_en": "en/hybrid-products/galaxy_watch/watch-9-44mm-silver-s2-25900.html",
+      "cover": "assets/product-images/e40eeb7dc0db00447e564286.jpg",
+      "name": "Watch 9 44mm Silver",
+      "warehouse": "(S2)",
+      "price": 25900
+    },
+    "watch-ultra-2-lte-47mm-silver-оаэ-s2-40500": {
+      "url": "hybrid-products/galaxy_watch/watch-ultra-2-lte-47mm-silver-s2-40500.html",
+      "url_en": "en/hybrid-products/galaxy_watch/watch-ultra-2-lte-47mm-silver-s2-40500.html",
+      "cover": "assets/product-images/af5277afe95d91582830a075.jpg",
+      "name": "Watch Ultra 2 LTE 47mm Silver",
+      "warehouse": "(S2)",
+      "price": 40500
+    },
+    "watch-ultra-2-lte-47mm-gray-оаэ-s2-40500": {
+      "url": "hybrid-products/galaxy_watch/watch-ultra-2-lte-47mm-gray-s2-40500.html",
+      "url_en": "en/hybrid-products/galaxy_watch/watch-ultra-2-lte-47mm-gray-s2-40500.html",
+      "cover": "assets/product-images/297bbfe1b281c6b4ad991fb5.jpg",
+      "name": "Watch Ultra 2 LTE 47mm Gray",
+      "warehouse": "(S2)",
+      "price": 40500
+    },
+    "galaxy-watch-ultra-2025-47-lte-silver-оаэ-s3-31000": {
+      "url": "hybrid-products/galaxy_watch/galaxy-watch-ultra-2025-47-lte-silver-s3-31000.html",
+      "url_en": "en/hybrid-products/galaxy_watch/galaxy-watch-ultra-2025-47-lte-silver-s3-31000.html",
+      "cover": "assets/product-images/ccf983295c45295f48b9ba9f.jpg",
+      "name": "Galaxy Watch Ultra 2025 47 LTE Silver",
+      "warehouse": "(S3)",
+      "price": 31000
+    },
+    "galaxy-watch-ultra-2-47-lte-black-оаэ-s3-40400": {
+      "url": "hybrid-products/galaxy_watch/galaxy-watch-ultra-2-47-lte-black-s3-40400.html",
+      "url_en": "en/hybrid-products/galaxy_watch/galaxy-watch-ultra-2-47-lte-black-s3-40400.html",
+      "cover": "assets/product-images/297bbfe1b281c6b4ad991fb5.jpg",
+      "name": "Galaxy Watch Ultra 2 47 LTE Black",
+      "warehouse": "(S3)",
+      "price": 40400
+    },
+    "galaxy-watch-ultra-2-47-lte-gray-оаэ-s3-39900": {
+      "url": "hybrid-products/galaxy_watch/galaxy-watch-ultra-2-47-lte-gray-s3-39900.html",
+      "url_en": "en/hybrid-products/galaxy_watch/galaxy-watch-ultra-2-47-lte-gray-s3-39900.html",
+      "cover": "assets/product-images/297bbfe1b281c6b4ad991fb5.jpg",
+      "name": "Galaxy Watch Ultra 2 47 LTE Gray",
+      "warehouse": "(S3)",
+      "price": 39900
     }
   }
 }
