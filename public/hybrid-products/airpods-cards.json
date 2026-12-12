@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-12T00:20:43.283Z",
-  "count": 792,
+  "generated_at": "2026-12-12T23:05:38.370Z",
+  "count": 793,
   "byId": {
     "-airpods-4-mxp63-s1-10800": {
       "url": "hybrid-products/airpods/airpods-4-mxp63-s1-10800.html",
@@ -6337,6 +6337,14 @@
       "name": "AirPods Max 2024 Purple",
       "warehouse": "(S3)",
       "price": 42600
+    },
+    "airpods-max-2024-midnight-европа-s3-42400": {
+      "url": "hybrid-products/airpods/airpods-max-2024-midnight-s3-42400.html",
+      "url_en": "en/hybrid-products/airpods/airpods-max-2024-midnight-s3-42400.html",
+      "cover": "assets/product-images/1611732bf1dd6c4e9030627a.jpg",
+      "name": "AirPods Max 2024 Midnight",
+      "warehouse": "(S3)",
+      "price": 42400
     }
   }
 }

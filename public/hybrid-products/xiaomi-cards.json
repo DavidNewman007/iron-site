@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-12T00:20:44.032Z",
-  "count": 2953,
+  "generated_at": "2026-12-12T23:05:39.083Z",
+  "count": 2969,
   "byId": {
     "xiaomi-15-5g-12-256-green-европа-s3-53000": {
       "url": "hybrid-products/xiaomi/xiaomi-15-5g-12-256-green-s3-53000.html",
@@ -23625,6 +23625,134 @@
       "name": "Poco F8 Ultra 12/256 Blue",
       "warehouse": "(S3)",
       "price": 57900
+    },
+    "xiaomi-17t-12-256-black-европа-s3-49200": {
+      "url": "hybrid-products/xiaomi/xiaomi-17t-12-256-black-s3-49200.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17t-12-256-black-s3-49200.html",
+      "cover": "assets/product-images/dcab77fb6a83dab04f524380.jpg",
+      "name": "Xiaomi 17T 12/256 Black",
+      "warehouse": "(S3)",
+      "price": 49200
+    },
+    "xiaomi-17t-12-256-white-европа-s3-49200": {
+      "url": "hybrid-products/xiaomi/xiaomi-17t-12-256-white-s3-49200.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17t-12-256-white-s3-49200.html",
+      "cover": "assets/product-images/3fc46d99db20240b67e76048.jpg",
+      "name": "Xiaomi 17T 12/256 White",
+      "warehouse": "(S3)",
+      "price": 49200
+    },
+    "xiaomi-17t-12-512-white-европа-s3-52200": {
+      "url": "hybrid-products/xiaomi/xiaomi-17t-12-512-white-s3-52200.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17t-12-512-white-s3-52200.html",
+      "cover": "assets/product-images/3fc46d99db20240b67e76048.jpg",
+      "name": "Xiaomi 17T 12/512 White",
+      "warehouse": "(S3)",
+      "price": 52200
+    },
+    "xiaomi-17t-pro-12-512-black-европа-s3-64800": {
+      "url": "hybrid-products/xiaomi/xiaomi-17t-pro-12-512-black-s3-64800.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17t-pro-12-512-black-s3-64800.html",
+      "cover": "assets/product-images/dcab77fb6a83dab04f524380.jpg",
+      "name": "Xiaomi 17T Pro 12/512 Black",
+      "warehouse": "(S3)",
+      "price": 64800
+    },
+    "xiaomi-17t-pro-12-512-blue-европа-s3-64800": {
+      "url": "hybrid-products/xiaomi/xiaomi-17t-pro-12-512-blue-s3-64800.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17t-pro-12-512-blue-s3-64800.html",
+      "cover": "assets/product-images/239e65f1d4bee6c1da29f8d2.jpg",
+      "name": "Xiaomi 17T Pro 12/512 Blue",
+      "warehouse": "(S3)",
+      "price": 64800
+    },
+    "xiaomi-17t-pro-12-512-deep-violet-европа-s3-64800": {
+      "url": "hybrid-products/xiaomi/xiaomi-17t-pro-12-512-deep-violet-s3-64800.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17t-pro-12-512-deep-violet-s3-64800.html",
+      "cover": "assets/product-images/3e10e6fbfeeb4f0f36061f53.jpg",
+      "name": "Xiaomi 17T Pro 12/512 Deep Violet",
+      "warehouse": "(S3)",
+      "price": 64800
+    },
+    "xiaomi-17t-pro-12-1tb-black-европа-s3-72500": {
+      "url": "hybrid-products/xiaomi/xiaomi-17t-pro-12-1tb-black-s3-72500.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17t-pro-12-1tb-black-s3-72500.html",
+      "cover": "assets/product-images/dcab77fb6a83dab04f524380.jpg",
+      "name": "Xiaomi 17T Pro 12/1TB Black",
+      "warehouse": "(S3)",
+      "price": 72500
+    },
+    "xiaomi-17t-pro-12-1tb-blue-европа-s3-72500": {
+      "url": "hybrid-products/xiaomi/xiaomi-17t-pro-12-1tb-blue-s3-72500.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17t-pro-12-1tb-blue-s3-72500.html",
+      "cover": "assets/product-images/239e65f1d4bee6c1da29f8d2.jpg",
+      "name": "Xiaomi 17T Pro 12/1TB Blue",
+      "warehouse": "(S3)",
+      "price": 72500
+    },
+    "redmi-note-17-8-256-black-5g-nfc-европа-s3-27000": {
+      "url": "hybrid-products/xiaomi/redmi-note-17-8-256-black-5g-nfc-s3-27000.html",
+      "url_en": "en/hybrid-products/xiaomi/redmi-note-17-8-256-black-5g-nfc-s3-27000.html",
+      "cover": "assets/product-images/bc7ab43bb08f05a73393318c.jpg",
+      "name": "Redmi Note 17 8/256 Black (5G, NFC)",
+      "warehouse": "(S3)",
+      "price": 27000
+    },
+    "redmi-note-17-pro-8-512-black-nfc-европа-s3-37200": {
+      "url": "hybrid-products/xiaomi/redmi-note-17-pro-8-512-black-nfc-s3-37200.html",
+      "url_en": "en/hybrid-products/xiaomi/redmi-note-17-pro-8-512-black-nfc-s3-37200.html",
+      "cover": "assets/product-images/22173115962fa1942a03f52a.jpg",
+      "name": "Redmi Note 17 Pro 8/512 Black (NFC)",
+      "warehouse": "(S3)",
+      "price": 37200
+    },
+    "poco-x8-pro-max-12-256-black-европа-s3-46700": {
+      "url": "hybrid-products/xiaomi/poco-x8-pro-max-12-256-black-s3-46700.html",
+      "url_en": "en/hybrid-products/xiaomi/poco-x8-pro-max-12-256-black-s3-46700.html",
+      "cover": "assets/product-images/0f1ddf0824581024c8868b36.jpg",
+      "name": "Poco X8 Pro Max 12/256 Black",
+      "warehouse": "(S3)",
+      "price": 46700
+    },
+    "poco-x8-pro-max-12-256-blue-европа-s3-46700": {
+      "url": "hybrid-products/xiaomi/poco-x8-pro-max-12-256-blue-s3-46700.html",
+      "url_en": "en/hybrid-products/xiaomi/poco-x8-pro-max-12-256-blue-s3-46700.html",
+      "cover": "assets/product-images/82ede873a3cb6ff4cd6106ca.jpg",
+      "name": "Poco X8 Pro Max 12/256 Blue",
+      "warehouse": "(S3)",
+      "price": 46700
+    },
+    "poco-f8-pro-12-256-blue-европа-s3-45100": {
+      "url": "hybrid-products/xiaomi/poco-f8-pro-12-256-blue-s3-45100.html",
+      "url_en": "en/hybrid-products/xiaomi/poco-f8-pro-12-256-blue-s3-45100.html",
+      "cover": "assets/product-images/0820bea2753d0e9ce26f10c8.jpg",
+      "name": "Poco F8 Pro 12/256 Blue",
+      "warehouse": "(S3)",
+      "price": 45100
+    },
+    "poco-f8-pro-12-512-black-европа-s3-48000": {
+      "url": "hybrid-products/xiaomi/poco-f8-pro-12-512-black-s3-48000.html",
+      "url_en": "en/hybrid-products/xiaomi/poco-f8-pro-12-512-black-s3-48000.html",
+      "cover": "assets/product-images/317a02df2e1b9f90d1ea170d.jpg",
+      "name": "Poco F8 Pro 12/512 Black",
+      "warehouse": "(S3)",
+      "price": 48000
+    },
+    "poco-f8-pro-12-512-blue-европа-s3-48000": {
+      "url": "hybrid-products/xiaomi/poco-f8-pro-12-512-blue-s3-48000.html",
+      "url_en": "en/hybrid-products/xiaomi/poco-f8-pro-12-512-blue-s3-48000.html",
+      "cover": "assets/product-images/05e41c507037f8bc92f1511e.jpg",
+      "name": "Poco F8 Pro 12/512 Blue",
+      "warehouse": "(S3)",
+      "price": 48000
+    },
+    "poco-f9-ultra-16-512-black-европа-s3-77400": {
+      "url": "hybrid-products/xiaomi/poco-f9-ultra-16-512-black-s3-77400.html",
+      "url_en": "en/hybrid-products/xiaomi/poco-f9-ultra-16-512-black-s3-77400.html",
+      "cover": "assets/product-images/4825622810443c627efb2222.jpg",
+      "name": "Poco F9 Ultra 16/512 Black",
+      "warehouse": "(S3)",
+      "price": 77400
     }
   }
 }

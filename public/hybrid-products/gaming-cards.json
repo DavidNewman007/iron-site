@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-12T00:20:43.597Z",
-  "count": 335,
+  "generated_at": "2026-12-12T23:05:38.672Z",
+  "count": 336,
   "byId": {
     "-ps5-slim-digital-825gb-s2-61700": {
       "url": "hybrid-products/gaming/ps5-slim-digital-825gb-s2-61700.html",
@@ -2681,6 +2681,14 @@
       "name": "🎮GamePad PS5 Camouflage",
       "warehouse": "(S2)",
       "price": 8100
+    },
+    "-ps5-slim-1tb-s2-93000": {
+      "url": "hybrid-products/gaming/ps5-slim-1tb-s2-93000.html",
+      "url_en": "en/hybrid-products/gaming/ps5-slim-1tb-s2-93000.html",
+      "cover": "assets/product-images/710d027896068006fabffb9c.jpg",
+      "name": "🎮PS5 Slim 1TB",
+      "warehouse": "(S2)",
+      "price": 93000
     }
   }
 }
