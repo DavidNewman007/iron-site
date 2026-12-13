@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-12T23:05:38.803Z",
-  "count": 574,
+  "generated_at": "2026-12-13T22:26:07.412Z",
+  "count": 579,
   "byId": {
     "watch-8-40mm-graphite-оаэ-s2-18800": {
       "url": "hybrid-products/galaxy_watch/watch-8-40mm-graphite-s2-18800.html",
@@ -4593,6 +4593,46 @@
       "name": "Galaxy Watch Ultra 2 47 LTE Black",
       "warehouse": "(S3)",
       "price": 40100
+    },
+    "watch-9-44mm-silver-оаэ-s2-26500": {
+      "url": "hybrid-products/galaxy_watch/watch-9-44mm-silver-s2-26500.html",
+      "url_en": "en/hybrid-products/galaxy_watch/watch-9-44mm-silver-s2-26500.html",
+      "cover": "assets/product-images/e40eeb7dc0db00447e564286.jpg",
+      "name": "Watch 9 44mm Silver",
+      "warehouse": "(S2)",
+      "price": 26500
+    },
+    "watch-ultra-2025-47mm-gray-оаэ-s2-31700": {
+      "url": "hybrid-products/galaxy_watch/watch-ultra-2025-47mm-gray-s2-31700.html",
+      "url_en": "en/hybrid-products/galaxy_watch/watch-ultra-2025-47mm-gray-s2-31700.html",
+      "cover": "assets/product-images/7b3842ea3d40c51d27404190.jpeg",
+      "name": "Watch Ultra (2025) 47mm Gray",
+      "warehouse": "(S2)",
+      "price": 31700
+    },
+    "watch-ultra-2025-47mm-silver-оаэ-s2-31700": {
+      "url": "hybrid-products/galaxy_watch/watch-ultra-2025-47mm-silver-s2-31700.html",
+      "url_en": "en/hybrid-products/galaxy_watch/watch-ultra-2025-47mm-silver-s2-31700.html",
+      "cover": "assets/product-images/ccf983295c45295f48b9ba9f.jpg",
+      "name": "Watch Ultra (2025) 47mm Silver",
+      "warehouse": "(S2)",
+      "price": 31700
+    },
+    "galaxy-watch-8-classic-46-black-оаэ-s3-26300": {
+      "url": "hybrid-products/galaxy_watch/galaxy-watch-8-classic-46-black-s3-26300.html",
+      "url_en": "en/hybrid-products/galaxy_watch/galaxy-watch-8-classic-46-black-s3-26300.html",
+      "cover": "assets/product-images/e5cfeb77481bc264dfdc24a4.jpeg",
+      "name": "Galaxy Watch 8 Classic 46 Black",
+      "warehouse": "(S3)",
+      "price": 26300
+    },
+    "galaxy-watch-9-44-silver-оаэ-s3-26200": {
+      "url": "hybrid-products/galaxy_watch/galaxy-watch-9-44-silver-s3-26200.html",
+      "url_en": "en/hybrid-products/galaxy_watch/galaxy-watch-9-44-silver-s3-26200.html",
+      "cover": "assets/product-images/e40eeb7dc0db00447e564286.jpg",
+      "name": "Galaxy Watch 9 44 Silver",
+      "warehouse": "(S3)",
+      "price": 26200
     }
   }
 }

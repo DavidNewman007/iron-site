@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-12T23:05:39.083Z",
-  "count": 2969,
+  "generated_at": "2026-12-13T22:26:07.619Z",
+  "count": 2975,
   "byId": {
     "xiaomi-15-5g-12-256-green-европа-s3-53000": {
       "url": "hybrid-products/xiaomi/xiaomi-15-5g-12-256-green-s3-53000.html",
@@ -23753,6 +23753,54 @@
       "name": "Poco F9 Ultra 16/512 Black",
       "warehouse": "(S3)",
       "price": 77400
+    },
+    "xiaomi-17-ultra-16-1tb-black-европа-s3-112800": {
+      "url": "hybrid-products/xiaomi/xiaomi-17-ultra-16-1tb-black-s3-112800.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17-ultra-16-1tb-black-s3-112800.html",
+      "cover": "assets/product-images/ea2dc194429ef6ddaeb2689a.jpg",
+      "name": "Xiaomi 17 Ultra 16/1TB Black",
+      "warehouse": "(S3)",
+      "price": 112800
+    },
+    "xiaomi-17-ultra-16-1tb-starlit-green-европа-s3-112800": {
+      "url": "hybrid-products/xiaomi/xiaomi-17-ultra-16-1tb-starlit-green-s3-112800.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17-ultra-16-1tb-starlit-green-s3-112800.html",
+      "cover": "assets/product-images/7bf5a19e12915af09f569e62.jpg",
+      "name": "Xiaomi 17 Ultra 16/1TB Starlit Green",
+      "warehouse": "(S3)",
+      "price": 112800
+    },
+    "xiaomi-17-ultra-16-1tb-white-европа-s3-112800": {
+      "url": "hybrid-products/xiaomi/xiaomi-17-ultra-16-1tb-white-s3-112800.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17-ultra-16-1tb-white-s3-112800.html",
+      "cover": "assets/product-images/ccd14a78d2298d2d72668a68.jpg",
+      "name": "Xiaomi 17 Ultra 16/1TB White",
+      "warehouse": "(S3)",
+      "price": 112800
+    },
+    "xiaomi-17t-12-512-black-европа-s3-52200": {
+      "url": "hybrid-products/xiaomi/xiaomi-17t-12-512-black-s3-52200.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17t-12-512-black-s3-52200.html",
+      "cover": "assets/product-images/dcab77fb6a83dab04f524380.jpg",
+      "name": "Xiaomi 17T 12/512 Black",
+      "warehouse": "(S3)",
+      "price": 52200
+    },
+    "redmi-note-17-pro-8-256-black-nfc-европа-s3-33300": {
+      "url": "hybrid-products/xiaomi/redmi-note-17-pro-8-256-black-nfc-s3-33300.html",
+      "url_en": "en/hybrid-products/xiaomi/redmi-note-17-pro-8-256-black-nfc-s3-33300.html",
+      "cover": "assets/product-images/22173115962fa1942a03f52a.jpg",
+      "name": "Redmi Note 17 Pro 8/256 Black (NFC)",
+      "warehouse": "(S3)",
+      "price": 33300
+    },
+    "poco-f9-ultra-16-512-black-европа-s3-77600": {
+      "url": "hybrid-products/xiaomi/poco-f9-ultra-16-512-black-s3-77600.html",
+      "url_en": "en/hybrid-products/xiaomi/poco-f9-ultra-16-512-black-s3-77600.html",
+      "cover": "assets/product-images/4825622810443c627efb2222.jpg",
+      "name": "Poco F9 Ultra 16/512 Black",
+      "warehouse": "(S3)",
+      "price": 77600
     }
   }
 }
