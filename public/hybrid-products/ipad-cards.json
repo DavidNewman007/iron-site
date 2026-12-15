@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-13T22:26:06.688Z",
-  "count": 1997,
+  "generated_at": "2026-12-15T02:56:58.572Z",
+  "count": 2002,
   "byId": {
     "ipad-11-a16-wi-fi-128gb-blue-j-a-япония-s1-31600": {
       "url": "hybrid-products/ipad/ipad-11-a16-wi-fi-128gb-blue-j-a-s1-31600.html",
@@ -15977,6 +15977,46 @@
       "name": "iPad Air 11 M4 256 Starlight Wi-Fi",
       "warehouse": "(S3)",
       "price": 81300
+    },
+    "ipad-11-128-blue-wi-fi-сша-s3-46300": {
+      "url": "hybrid-products/ipad/ipad-11-128-blue-wi-fi-s3-46300.html",
+      "url_en": "en/hybrid-products/ipad/ipad-11-128-blue-wi-fi-s3-46300.html",
+      "cover": "assets/product-images/78c2bd95ca973a781df329e3.jpg",
+      "name": "iPad 11 128 Blue Wi-Fi",
+      "warehouse": "(S3)",
+      "price": 46300
+    },
+    "ipad-11-128-pink-wi-fi-сша-s3-46300": {
+      "url": "hybrid-products/ipad/ipad-11-128-pink-wi-fi-s3-46300.html",
+      "url_en": "en/hybrid-products/ipad/ipad-11-128-pink-wi-fi-s3-46300.html",
+      "cover": "assets/product-images/106bcc4b2cba9216a4ff8d4b.jpg",
+      "name": "iPad 11 128 Pink Wi-Fi",
+      "warehouse": "(S3)",
+      "price": 46300
+    },
+    "ipad-11-128-silver-wi-fi-сша-s3-46500": {
+      "url": "hybrid-products/ipad/ipad-11-128-silver-wi-fi-s3-46500.html",
+      "url_en": "en/hybrid-products/ipad/ipad-11-128-silver-wi-fi-s3-46500.html",
+      "cover": "assets/product-images/583a2d3c9183b1410db105a8.jpg",
+      "name": "iPad 11 128 Silver Wi-Fi",
+      "warehouse": "(S3)",
+      "price": 46500
+    },
+    "ipad-11-256-blue-wi-fi-сша-s3-54600": {
+      "url": "hybrid-products/ipad/ipad-11-256-blue-wi-fi-s3-54600.html",
+      "url_en": "en/hybrid-products/ipad/ipad-11-256-blue-wi-fi-s3-54600.html",
+      "cover": "assets/product-images/78c2bd95ca973a781df329e3.jpg",
+      "name": "iPad 11 256 Blue Wi-Fi",
+      "warehouse": "(S3)",
+      "price": 54600
+    },
+    "ipad-air-11-m4-128-blue-wi-fi-сша-s3-68600": {
+      "url": "hybrid-products/ipad/ipad-air-11-m4-128-blue-wi-fi-s3-68600.html",
+      "url_en": "en/hybrid-products/ipad/ipad-air-11-m4-128-blue-wi-fi-s3-68600.html",
+      "cover": "assets/product-images/df510e99e4da1424247ed7b3.jpg",
+      "name": "iPad Air 11 M4 128 Blue Wi-Fi",
+      "warehouse": "(S3)",
+      "price": 68600
     }
   }
 }

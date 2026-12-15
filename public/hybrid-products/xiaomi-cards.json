@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-13T22:26:07.619Z",
-  "count": 2975,
+  "generated_at": "2026-12-15T02:56:59.853Z",
+  "count": 2977,
   "byId": {
     "xiaomi-15-5g-12-256-green-европа-s3-53000": {
       "url": "hybrid-products/xiaomi/xiaomi-15-5g-12-256-green-s3-53000.html",
@@ -23801,6 +23801,22 @@
       "name": "Poco F9 Ultra 16/512 Black",
       "warehouse": "(S3)",
       "price": 77600
+    },
+    "xiaomi-17t-12-256-blue-европа-s3-49300": {
+      "url": "hybrid-products/xiaomi/xiaomi-17t-12-256-blue-s3-49300.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17t-12-256-blue-s3-49300.html",
+      "cover": "assets/product-images/0471c09b2b77ee18b08e62bf.jpg",
+      "name": "Xiaomi 17T 12/256 Blue",
+      "warehouse": "(S3)",
+      "price": 49300
+    },
+    "redmi-note-17-8-256-black-nfc-европа-s3-25700": {
+      "url": "hybrid-products/xiaomi/redmi-note-17-8-256-black-nfc-s3-25700.html",
+      "url_en": "en/hybrid-products/xiaomi/redmi-note-17-8-256-black-nfc-s3-25700.html",
+      "cover": "assets/product-images/bc7ab43bb08f05a73393318c.jpg",
+      "name": "Redmi Note 17 8/256 Black (NFC)",
+      "warehouse": "(S3)",
+      "price": 25700
     }
   }
 }

@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-13T22:26:07.094Z",
-  "count": 796,
+  "generated_at": "2026-12-15T02:56:59.127Z",
+  "count": 797,
   "byId": {
     "-airpods-4-mxp63-s1-10800": {
       "url": "hybrid-products/airpods/airpods-4-mxp63-s1-10800.html",
@@ -6369,6 +6369,14 @@
       "name": "AirPods Max 2024 Orange",
       "warehouse": "(S3)",
       "price": 42400
+    },
+    "airpods-4-европа-s3-12800": {
+      "url": "hybrid-products/airpods/airpods-4-s3-12800.html",
+      "url_en": "en/hybrid-products/airpods/airpods-4-s3-12800.html",
+      "cover": "assets/product-images/3555e4ead0e3b73f337a6856.jpg",
+      "name": "AirPods 4",
+      "warehouse": "(S3)",
+      "price": 12800
     }
   }
 }
