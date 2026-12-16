@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-16T03:01:33.055Z",
-  "count": 801,
+  "generated_at": "2026-12-16T17:58:40.000Z",
+  "count": 804,
   "byId": {
     "-airpods-4-mxp63-s1-10800": {
       "url": "hybrid-products/airpods/airpods-4-mxp63-s1-10800.html",
@@ -6409,6 +6409,30 @@
       "name": "AirPods Max 2024 Starlight",
       "warehouse": "(S3)",
       "price": 46300
+    },
+    "-airpods-5-wireless-s2-17300": {
+      "url": "hybrid-products/airpods/airpods-5-wireless-s2-17300.html",
+      "url_en": "en/hybrid-products/airpods/airpods-5-wireless-s2-17300.html",
+      "cover": "assets/product-images/b971cee99de17a92f4f0ca43.jpg",
+      "name": "🔈AirPods 5 Wireless",
+      "warehouse": "(S2)",
+      "price": 17300
+    },
+    "-airpods-max-2024-purple-s2-46800": {
+      "url": "hybrid-products/airpods/airpods-max-2024-purple-s2-46800.html",
+      "url_en": "en/hybrid-products/airpods/airpods-max-2024-purple-s2-46800.html",
+      "cover": "assets/product-images/ed05f9e1384c6ce6df3cef52.jpg",
+      "name": "🔈AirPods Max 2024 Purple",
+      "warehouse": "(S2)",
+      "price": 46800
+    },
+    "-airpods-max-2026-purple-s2-55100": {
+      "url": "hybrid-products/airpods/airpods-max-2026-purple-s2-55100.html",
+      "url_en": "en/hybrid-products/airpods/airpods-max-2026-purple-s2-55100.html",
+      "cover": "assets/product-images/ed05f9e1384c6ce6df3cef52.jpg",
+      "name": "🔈AirPods Max 2026 Purple",
+      "warehouse": "(S2)",
+      "price": 55100
     }
   }
 }
