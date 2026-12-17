@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-16T17:58:40.391Z",
-  "count": 1393,
+  "generated_at": "2026-12-17T14:01:16.524Z",
+  "count": 1396,
   "byId": {
     "-hs08-jasper-plum-s2-45900": {
       "url": "hybrid-products/dyson/hs08-jasper-plum-s2-45900.html",
@@ -11145,6 +11145,30 @@
       "name": "Dyson HD17 Jasper Plum",
       "warehouse": "(S3)",
       "price": 38200
+    },
+    "dyson-airsmooth-ceramic-pink-rose-gold-s2-34300": {
+      "url": "hybrid-products/dyson/dyson-airsmooth-ceramic-pink-rose-gold-s2-34300.html",
+      "url_en": "en/hybrid-products/dyson/dyson-airsmooth-ceramic-pink-rose-gold-s2-34300.html",
+      "cover": "assets/product-images/f26c02510375ed2a81de7ce8.jpg",
+      "name": "Dyson Airsmooth, Ceramic Pink/Rose Gold",
+      "warehouse": "(S2)",
+      "price": 34300
+    },
+    "dyson-ht03-a-ceramic-pink-европа-s3-35100": {
+      "url": "hybrid-products/dyson/dyson-ht03-a-ceramic-pink-s3-35100.html",
+      "url_en": "en/hybrid-products/dyson/dyson-ht03-a-ceramic-pink-s3-35100.html",
+      "cover": "assets/product-images/87069f60aa00f0ed8001e9c1.jpg",
+      "name": "Dyson HT03-A Ceramic Pink",
+      "warehouse": "(S3)",
+      "price": 35100
+    },
+    "dyson-ht03-a-ceramic-pink-великобритания-s3-34000": {
+      "url": "hybrid-products/dyson/dyson-ht03-a-ceramic-pink-s3-34000.html",
+      "url_en": "en/hybrid-products/dyson/dyson-ht03-a-ceramic-pink-s3-34000.html",
+      "cover": "assets/product-images/87069f60aa00f0ed8001e9c1.jpg",
+      "name": "Dyson HT03-A Ceramic Pink",
+      "warehouse": "(S3)",
+      "price": 34000
     }
   }
 }

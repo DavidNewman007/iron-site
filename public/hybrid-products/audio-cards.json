@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-16T17:58:40.287Z",
-  "count": 396,
+  "generated_at": "2026-12-17T14:01:16.458Z",
+  "count": 397,
   "byId": {
     "samsung-galaxy-buds-3-silver-оаэ-s2-9400": {
       "url": "hybrid-products/audio/samsung-galaxy-buds-3-silver-s2-9400.html",
@@ -3169,6 +3169,14 @@
       "name": "🔈Яндекс Станция Миди Оранжевый",
       "warehouse": "(S2)",
       "price": 17700
+    },
+    "buds-4-white-оаэ-s2-13500": {
+      "url": "hybrid-products/audio/buds-4-white-s2-13500.html",
+      "url_en": "en/hybrid-products/audio/buds-4-white-s2-13500.html",
+      "cover": "assets/product-images/ba363b8c7973322570287f8a.jpg",
+      "name": "Buds 4 White",
+      "warehouse": "(S2)",
+      "price": 13500
     }
   }
 }
