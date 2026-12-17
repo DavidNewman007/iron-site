@@ -483,7 +483,7 @@
         ? "Google не дал записать: у вашего аккаунта доступ к таблице только на просмотр." + who
         : "У этого Google-аккаунта нет доступа к базе." + who + " Если доступ открыт на другой адрес — войдите им; иначе попросите владельца открыть доступ к таблице."), { code: 403 });
     }
-    if (!r.ok) throw Object.assign(new Error("Google ответил " + r.status),{code:r.status});
+    if (!r.ok) throw Object.assign(new Error("Google ответил " + r.status),{code:r.status,retryAfter:r.headers?.get?.('retry-after')});
     return r.json();
   }
   const A1 = (col, row, col2, row2) => encodeURIComponent(`'${CFG.sheet}'!${LETTER(col)}${row}` + (col2 != null ? `:${LETTER(col2)}${row2}` : ""));
@@ -4352,8 +4352,36 @@
   }
   function approvalOrder(r){return {number:String(cell(r,C.num)),row:r.row,name:cell(r,C.name),device:cell(r,C.device),master:cell(r,C.master),status:cell(r,C.status),total:cell(r,C.total),type:cell(r,C.type),work:cell(r,C.work),issue:cell(r,C.issue),parts:cell(r,C.parts),serviceMeta:cell(r,C.serviceMeta),phones:[...new Set([...phones(cell(r,C.phone)),...phones(cell(r,C.contactPhone))].map(x=>x.d))]};}
   const approvalRange=r=>encodeURIComponent("'"+approvalRules().sheet+"'!"+r);
-  async function approvalRows(){const j=await api('/values/'+approvalRange('A2:F'));return (j.values||[]).map((v,i)=>{let command={},agent={};try{command=JSON.parse(v[3]||'{}');agent=JSON.parse(v[4]||'{}');}catch{}return {sheetRow:i+2,id:v[0],number:String(v[1]),created:v[2],command,agent};});}
-  async function approvalCommand(A,command){if(DEMO){A.record.command=command;return;}await api('/values/'+approvalRange('D'+A.record.sheetRow)+'?valueInputOption=RAW',{method:'PUT',body:JSON.stringify({values:[[JSON.stringify(command)]]})});A.record.command=command;}
+  async function approvalApi(path,opts){
+    const write=!!opts?.method,key=write?'crm.approvals.writeAfter':'crm.approvals.readAfter';
+    const paused=until=>Object.assign(Error('Google временно ограничил '+(write?'запись':'чтение')+
+      ' таблицы. '+(write?'Повторите действие после ':'Проверим снова после ')+new Date(until).toLocaleTimeString('ru-RU')+'.'),{code:429,until});
+    const until=Number(store.get(key));
+    if(until>Date.now())throw paused(until);
+    try{return await api(path,opts);}
+    catch(e){
+      if(e.code!==429)throw e;
+      const delay=/^\d+$/.test(e.retryAfter||'')?Number(e.retryAfter)*1000:Date.parse(e.retryAfter)-Date.now();
+      const retry=Date.now()+Math.max(60000,delay||0);
+      store.set(key,retry);throw paused(retry);
+    }
+  }
+  async function approvalRows(){const j=await approvalApi('/values/'+approvalRange('A2:F'));return (j.values||[]).map((v,i)=>{let command={},agent={};try{command=JSON.parse(v[3]||'{}');agent=JSON.parse(v[4]||'{}');}catch{}return {sheetRow:i+2,id:v[0],number:String(v[1]),created:v[2],command,agent};});}
+  async function approvalCommand(A,command){
+    if(DEMO){A.record.command=command;return;}
+    const record=A.record;
+    if(A.kind==='repair'){
+      const list=await approvalRows();
+      const latest=list.filter(x=>x.number===A.number&&(x.command?.kind||'repair')==='repair').at(-1);
+      if(S.approval!==A||latest?.id!==record.id||latest.sheetRow!==record.sheetRow||
+          JSON.stringify(latest.command)!==JSON.stringify(record.command)||
+          command.action==='send'&&!['ready','drafting'].includes(latest.agent?.state||'drafting')){
+        throw Object.assign(Error('Запрос уже изменился. Сверяем состояние перед отправкой.'),{changed:true});
+      }
+    }
+    await approvalApi('/values/'+approvalRange('D'+record.sheetRow)+'?valueInputOption=RAW',{method:'PUT',body:JSON.stringify({values:[[JSON.stringify(command)]]})});
+    record.command=command;
+  }
   // «Сообщить мастеру, что согласовано» (09.12.2026, план93 §11.111). Владелец просит кнопку после
   // согласования с клиентом: когда согласие получено не ответом в переписке (позвонили, написали
   // в другой чат), мастер сидит без разрешения. Сообщение мастеру — ОТДЕЛЬНАЯ строка того же
@@ -4362,16 +4390,16 @@
   const approvalNoticeOf=(list,record)=>list.filter(x=>x.command?.kind==='master'&&x.command.for===record?.id).at(-1)||null;
   const noticeText=n=>{const a=n?.agent||{};return {drafting:'Отправляем мастеру…',sending:'Отправляем мастеру…',sent:a.notice?.internal?'Мастер — вы, отдельное сообщение не отправляли':'Мастеру сообщено о согласовании',failed:'Мастеру не ушло: '+(a.error||'проверьте переписку мастера'),uncertain:'Отправку мастеру нужно проверить в переписке — агент её не повторяет',cancelled:'Отменено'}[a.state]||'';};
   async function notifyMaster(A=S.approval){
-    if(!A||A.busy||!A.record)return;
+    if(!A||A.busy||A.replaced||!A.record)return;
     if(!A.order.master)return toast('Сначала назначьте мастера в заказе',null,true);
     A.busy=true;A.error='';renderApproval();
     try{
       const id=crypto.randomUUID(),created=new Date().toISOString(),command={v:1,kind:'master',action:'notify',revision:1,for:A.record.id,actor:S.email};
       const record={id,number:A.number,created,command,agent:{}};
       if(DEMO)record.agent={state:'sent',notice:{revision:1,at:created},updatedAt:created};
-      else{const j=await api('/values/'+approvalRange('A:D')+':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS',{method:'POST',body:JSON.stringify({values:[[id,A.number,created,JSON.stringify(command)]]})});record.sheetRow=+j.updates?.updatedRange?.match(/!A(\d+)/)?.[1];if(!record.sheetRow)throw Error('Не удалось определить строку сообщения мастеру');}
+      else{const j=await approvalApi('/values/'+approvalRange('A:D')+':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS',{method:'POST',body:JSON.stringify({values:[[id,A.number,created,JSON.stringify(command)]]})});record.sheetRow=+j.updates?.updatedRange?.match(/!A(\d+)/)?.[1];if(!record.sheetRow)throw Error('Не удалось определить строку сообщения мастеру');}
       A.notice=record;
-      if(!DEMO)A.poll=setTimeout(()=>pollApproval(A),1500);
+      if(!DEMO){clearTimeout(A.poll);A.poll=setTimeout(()=>pollApproval(A),1500);}
     }catch(e){A.error=e.message;}
     finally{A.busy=false;if(S.approval===A)renderApproval();}
   }
@@ -4410,7 +4438,7 @@
             if (payload[key] != null) A.form[key] = key === 'total' ? String(payload[key]) : payload[key];
           }
         }
-        await pollApproval(A);
+        A.poll=setTimeout(()=>pollApproval(A),3000);
       }
     } catch (e) {
       A.error = e.message;
@@ -4420,85 +4448,163 @@
     }
   }
   async function newApproval(A=S.approval){
-    if(!A)return;A.busy=true;A.error='';renderApproval();
+    if(!A)return;clearTimeout(A.poll);A.busy=true;A.error='';renderApproval();
     try{
-      if(!DEMO){const j=await api('/values/'+encodeURIComponent(`'${CFG.sheet}'!A${A.r.row}:${CFG.lastCol}${A.r.row}`)+'?valueRenderOption=FORMATTED_VALUE');if(String(j.values?.[0]?.[0])!==A.number)throw Error('Строка заказа изменилась. Обновите базу.');A.r.cells=j.values[0];index(A.r);A.order=approvalOrder(A.r);if(!A.order.phones.includes(A.form.phone))A.form.phone=A.order.phones[0]||'';if(!approvalRules().active(A.order))throw Error('Заказ уже завершён или не является ремонтом.');}
+      if(!DEMO){const j=await approvalApi('/values/'+encodeURIComponent(`'${CFG.sheet}'!A${A.r.row}:${CFG.lastCol}${A.r.row}`)+'?valueRenderOption=FORMATTED_VALUE');if(String(j.values?.[0]?.[0])!==A.number)throw Error('Строка заказа изменилась. Обновите базу.');A.r.cells=j.values[0];index(A.r);A.order=approvalOrder(A.r);if(!A.order.phones.includes(A.form.phone))A.form.phone=A.order.phones[0]||'';if(!approvalRules().active(A.order))throw Error('Заказ уже завершён или не является ремонтом.');}
       if(A.record&&!['accepted','accepted_manual','cancelled','declined','stale','expired'].includes(A.record.agent?.state))await approvalCommand(A,{...A.record.command,action:'cancel',revision:(A.record.command.revision||0)+1});
       const id=crypto.randomUUID(),created=new Date().toISOString(),command={v:1,kind:A.kind,action:'draft',revision:1,expected:approvalRules().snapshot(A.order),phone:A.form.phone,stage:A.form.stage,actor:S.email};
       const record={id,number:A.number,created,command,agent:{state:'drafting'}};
       if(DEMO)record.agent={state:'ready',revision:1,expected:command.expected,proposal:{plan:A.kind==='password'?'':cell(A.r,C.work)||'Диагностика и ремонт устройства по согласованному плану',total:A.kind==='password'?null:toNum(cell(A.r,C.total)),source:['Демонстрационные данные. Реальным клиентам сообщения не отправляются.'],targets:[{address:'tg:demo',label:'Telegram'},{address:'wa:demo',label:'WhatsApp'}]}};
-      else{const j=await api('/values/'+approvalRange('A:D')+':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS',{method:'POST',body:JSON.stringify({values:[[id,A.number,created,JSON.stringify(command)]]})});record.sheetRow=+j.updates?.updatedRange?.match(/!A(\d+)/)?.[1];if(!record.sheetRow)throw Error('Не удалось определить строку согласования');}
-      A.record=record;A.notice=null;applyApprovalProposal(A);if(!DEMO)A.poll=setTimeout(()=>pollApproval(A),3000);
+      else{const j=await approvalApi('/values/'+approvalRange('A:D')+':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS',{method:'POST',body:JSON.stringify({values:[[id,A.number,created,JSON.stringify(command)]]})});record.sheetRow=+j.updates?.updatedRange?.match(/!A(\d+)/)?.[1];if(!record.sheetRow)throw Error('Не удалось определить строку согласования');}
+      A.record=record;A.notice=null;A.verifying=false;A.replaced=false;A.delayed=false;applyApprovalProposal(A);if(!DEMO)A.poll=setTimeout(()=>pollApproval(A),3000);
     }catch(e){A.error=e.message;}finally{A.busy=false;if(S.approval===A)renderApproval();}
   }
   function approvalTargets(A){
-    const proposal=A.record?.agent?.proposal;
-    if(!proposal)return [];
-    if(A.kind!=='password'){
-      const targets=proposal.targets||[],rules=approvalRules();
-      return rules.deliveryAddresses(targets,rules.bothChannels).length
-        ? [...targets,{address:rules.bothChannels,label:'Telegram и WhatsApp'}]
-        : targets;
-    }
-    const phone=A.form.phone;
-    if(!A.order.phones.includes(phone))return [];
-    return proposal.targetsByPhone?.[phone]
-      ?? (phone===A.record.command.phone?proposal.targets:undefined)
-      ?? approvalRules().phoneTargets(phone);
+    const phone=A.form.phone,proposal=A.record?.agent?.proposal,rules=approvalRules();
+    if(!A.record||!A.order.phones.includes(phone))return [];
+    const known=proposal?.targetsByPhone?.[phone]??(phone===A.record.command.phone?proposal?.targets:undefined);
+    if(A.kind==='password')return proposal?known??rules.phoneTargets(phone):[];
+    const direct=rules.phoneTargets(phone);
+    const targets=known?.length?[...known]:[...direct];
+    // Позднее предложение не переключает выбранный владельцем способ доставки.
+    const picked=direct.find(x=>x.address===A.form.address);
+    if(picked&&(A.touched.address||A.record.command.payload)&&!targets.some(x=>x.address===picked.address))targets.push(picked);
+    if(rules.deliveryAddresses(targets,rules.bothChannels).length)targets.push({address:rules.bothChannels,label:'Telegram и WhatsApp'});
+    return targets;
   }
   function applyApprovalProposal(A){
     const p=A.record?.agent?.proposal;
-    if(!p)return;
-    for(const key of ['plan','total'])if(!A.touched[key]&&p[key]!=null)A.form[key]=String(p[key]);
+    if(A.record?.command?.action==='draft'){
+      for(const key of ['plan','total'])if(!A.touched[key]&&p?.[key]!=null)A.form[key]=String(p[key]);
+    }
     const targets=approvalTargets(A);
     if(!targets.some(x=>x.address===A.form.address))A.form.address=targets[0]?.address||'';
   }
+  function approvalCanSubmit(A){
+    const command=A.record?.command,agent=A.record?.agent||{};
+    if(A.verifying||A.replaced||command?.action!=='draft')return false;
+    if(agent.state==='ready')return agent.revision===command.revision;
+    return A.kind==='repair'&&command.kind==='repair'&&command.v===1&&command.revision===1&&
+      (!agent.state||agent.state==='drafting')&&(agent.revision==null||agent.revision===1)&&
+      !!command.expected&&!agent.sendIntentAt&&!agent.offer&&!agent.sentText&&!agent.receipt&&!agent.deliveries?.length;
+  }
+  function approvalDelayed(A){
+    const c=A.record?.command;
+    return c?.action==='send'&&Date.now()-Date.parse(c.queuedAt||A.record.created)>60000;
+  }
   async function pollApproval(A,once=false){
-    clearTimeout(A.poll);if(S.approval!==A)return;
+    clearTimeout(A.poll);
+    if(S.approval!==A||A.polling||A.busy)return;
+    if(!A.record||A.replaced)return openApproval(A.kind);
     if(document.visibilityState==='hidden'){A.poll=setTimeout(()=>pollApproval(A),30000);return;}
-    try{const list=await approvalRows();if(S.approval!==A)return;const record=list.find(x=>x.id===A.record.id);const notice=approvalNoticeOf(list,A.record);if(notice&&JSON.stringify(notice)!==JSON.stringify(A.notice||{}))A.notice=notice;if(record&&(record.command?.revision||0)>=(A.record.command.revision||0)&&JSON.stringify(record)!==JSON.stringify(A.record)){A.record=record;applyApprovalProposal(A);A.error='';
-      const state=record.agent?.state,sync=['accepted','accepted_manual','password_received'].includes(state)&&A.syncedAt!==record.agent.updatedAt&&!([...S.dirty.keys()].some(k=>k.startsWith(A.r.row+':')));
-      if(sync){const j=await api('/values/'+encodeURIComponent(`'${CFG.sheet}'!A${A.r.row}:${CFG.lastCol}${A.r.row}`)+'?valueRenderOption=FORMATTED_VALUE');if(String(j.values?.[0]?.[0])===A.number&&S.approval===A){A.r.cells=j.values[0];index(A.r);A.order=approvalOrder(A.r);A.syncedAt=record.agent.updatedAt;renderCard(A.number);}}
-      renderApproval();}}
-    catch(e){A.error=e.message;renderApproval();}
-    const noticePending=!!A.notice&&!['sent','failed','uncertain','cancelled'].includes(A.notice.agent?.state||'');
-    const sending=A.record.command.action==='send'&&['ready','sending'].includes(A.record.agent?.state)||noticePending;
-    if(!once&&S.approval===A)A.poll=setTimeout(()=>pollApproval(A),sending?3000:10000);
+    A.polling=true;
+    const recordAtStart=A.record,revision=recordAtStart.command.revision;
+    let delay=0;
+    try{
+      const list=await approvalRows();
+      if(S.approval!==A||A.busy||A.record!==recordAtStart||A.record.command.revision!==revision)return;
+      const record=list.find(x=>x.id===recordAtStart.id&&x.number===A.number);
+      const latest=list.filter(x=>x.number===A.number&&(x.command?.kind||'repair')===A.kind).at(-1);
+      if(!record||latest?.id!==recordAtStart.id){
+        A.replaced=true;A.error='В другой вкладке изменили запрос. Нажмите «Обновить состояние», чтобы открыть актуальный.';renderApproval();return;
+      }
+      if(record.command.revision<revision)return;
+      const notice=approvalNoticeOf(list,record),wasVerifying=A.verifying;
+      const changed=JSON.stringify(record)!==JSON.stringify(recordAtStart);
+      const refresh=changed||wasVerifying||A.pollError||JSON.stringify(notice)!==JSON.stringify(A.notice||null)||A.delayed!==approvalDelayed(A);
+      A.notice=notice;A.verifying=false;A.delayed=approvalDelayed(A);
+      if(A.pollError||wasVerifying||changed)A.error='';
+      A.pollError=false;
+      if(changed){
+        A.record=record;
+        if(record.command.action==='send'&&record.command.payload){
+          Object.assign(A.form,record.command.payload,{total:String(record.command.payload.total??'')});
+        }
+        applyApprovalProposal(A);
+      }
+      if(wasVerifying&&record.command.action==='draft')A.error='Команда отправки не записана. Проверьте текст и нажмите «Отправить» ещё раз.';
+      const state=record.agent?.state;
+      if(['accepted','accepted_manual','password_received'].includes(state)&&A.syncedAt!==record.agent.updatedAt&&
+          ![...S.dirty.keys()].some(k=>k.startsWith(A.r.row+':'))){
+        const j=await approvalApi('/values/'+encodeURIComponent("'"+CFG.sheet+"'!A"+A.r.row+':'+CFG.lastCol+A.r.row)+'?valueRenderOption=FORMATTED_VALUE');
+        if(String(j.values?.[0]?.[0])===A.number&&S.approval===A){
+          A.r.cells=j.values[0];index(A.r);A.order=approvalOrder(A.r);A.syncedAt=record.agent.updatedAt;renderCard(A.number);
+        }
+      }
+      if(refresh&&S.approval===A)renderApproval();
+    }catch(e){
+      if(S.approval!==A||A.record!==recordAtStart||A.busy)return;
+      A.pollError=true;A.error=e.message;delay=(e.until||0)-Date.now();renderApproval();
+    }finally{
+      A.polling=false;
+      if(!once&&S.approval===A&&!A.replaced&&!A.busy){
+        const noticePending=!!A.notice&&!['sent','failed','uncertain','cancelled'].includes(A.notice.agent?.state||'');
+        const pending=A.record.command.action==='send'&&['drafting','ready','sending'].includes(A.record.agent?.state||'drafting');
+        clearTimeout(A.poll);
+        A.poll=setTimeout(()=>pollApproval(A),Math.max(delay,noticePending||pending||A.verifying?3000:10000));
+      }
+    }
   }
   async function sendApproval(){
-    const A=S.approval;if(!A||A.busy)return;const f=A.form,total=approvalRules().amount(f.total),password=A.kind==='password';
-    if(A.record?.agent?.state!=='ready'||A.record.command.action!=='draft')return;
+    const A=S.approval;if(!A||A.busy||!approvalCanSubmit(A))return;
+    const f=A.form,total=approvalRules().amount(f.total),password=A.kind==='password';
     if(!A.order.master||!A.order.phones.includes(f.phone)||!approvalTargets(A).some(x=>x.address===f.address))return toast('Проверьте мастера, номер и канал отправки');
     if(!password&&(!f.plan.trim()||total==null))return toast('Проверьте работы и стоимость для клиента');
     clearTimeout(A.poll);A.busy=true;A.sending=true;A.error='';renderApproval();
-    try{const command={...A.record.command,action:'send',basedOn:A.record.agent.revision,revision:(A.record.command.revision||0)+1,payload:{...f,total},actor:S.email};await approvalCommand(A,command);if(DEMO)A.record.agent={...A.record.agent,state:'awaiting',offer:{...f,total,addresses:[f.address]},sentAt:new Date().toISOString(),sentText:password?passwordPreview(A):approvalRules().message({id:A.record.id,number:A.number,device:A.order.device,...f,total})};else A.poll=setTimeout(()=>pollApproval(A),1500);}
-    catch(e){A.error='Не удалось подтвердить запись команды. Проверим состояние перед повторной отправкой.';if(!DEMO)A.poll=setTimeout(()=>pollApproval(A),1500);}
-    finally{A.busy=false;A.sending=false;if(S.approval===A)renderApproval();}
+    try{
+      const draft=A.record.command;
+      const command={...draft,action:'send',basedOn:draft.revision,revision:draft.revision+1,payload:{...f,total},actor:S.email,queuedAt:new Date().toISOString()};
+      if(!password){command.phone=f.phone;if(A.record.agent?.state!=='ready')command.manual=true;}
+      await approvalCommand(A,command);
+      if(DEMO)A.record.agent={...A.record.agent,state:'awaiting',offer:{...f,total,addresses:[f.address]},sentAt:new Date().toISOString(),sentText:password?passwordPreview(A):approvalRules().message({id:A.record.id,number:A.number,device:A.order.device,...f,total})};
+    }catch(e){
+      A.verifying=e.code!==429;
+      A.error=A.verifying?(e.changed?e.message:'Не удалось подтвердить запись команды. Сверяем состояние.'):e.message+' Команда не записана.';
+    }finally{
+      A.busy=false;A.sending=false;
+      if(S.approval===A){renderApproval();if(!DEMO)A.poll=setTimeout(()=>pollApproval(A),1500);}
+    }
   }
   function passwordPreview(A){const proxy=phones(cell(A.r,C.contactPhone)).some(x=>x.d===A.form.phone)&&!phones(cell(A.r,C.phone)).some(x=>x.d===A.form.phone);return approvalRules().passwordMessage({number:A.number,device:A.order.device,firstName:Customer.personName(cell(A.r,proxy?C.contactName:C.name)),note:A.form.note});}
   function renderApproval(){
     const A=S.approval;if(!A)return;
     const old=$app.querySelector('.approval-overlay'),focus=document.activeElement,field=focus?.dataset?.approvalField,pos=focus?.selectionStart,scroll=old?.querySelector('.approval-panel')?.scrollTop||0;
     old?.remove();
-    const password=A.kind==='password',f=A.form,agent=A.record?.agent||{},phase=agent.state||'drafting',pendingSend=A.sending||A.record?.command.action==='send'&&phase==='ready',ready=phase==='ready'&&A.record?.command.action==='draft';
+    const password=A.kind==='password',f=A.form,agent=A.record?.agent||{},action=A.record?.command?.action;
+    const phase=agent.state||'drafting',queued=action==='send'&&['drafting','ready'].includes(phase);
+    const pendingSend=A.sending||queued||A.verifying,ready=approvalCanSubmit(A);
     const terminal=['accepted','accepted_manual','declined','cancelled','stale','expired','error','send_uncertain','master_uncertain','password_received','password_personal','password_uncertain'].includes(phase);
     const names={drafting:'Агент готовит предложение по заказу и переписке мастера…',ready:'Предложение готово — проверьте и отредактируйте',sending:'Отправляем клиенту…',awaiting:'Сообщение отправлено. Ждём решения клиента',accepting:'Фиксируем согласие и передаём мастеру…',accepted:'Клиент согласовал. Заказ в работе, мастер уведомлён',accepted_manual:'Клиент согласовал. Дальнейший запуск оставлен вам',declined:'Клиент отказался от предложенных работ',cancelled:'Запрос отменён',stale:'Данные изменились — нужен новый запрос',expired:'Срок запроса истёк',send_uncertain:'Доставку клиенту нужно проверить в переписке',master_uncertain:'Согласие получено — проверьте передачу мастеру',error:'Не удалось завершить действие',password_processing:'Записываем код в заказ и передаём мастеру…',password_received:'Код записан в заказ и передан мастеру',password_personal:'Клиент не передаёт код — предложен личный ввод',password_uncertain:'Запись кода или передачу мастеру нужно проверить'};
     if(password){names.drafting='Готовим запрос кода устройства…';names.ready='Запрос готов — проверьте получателя и текст';names.sending='Отправляем запрос…';names.awaiting='Запрос отправлен';if(agent.passwordReceipt?.internal)names.password_received='Код записан в заказ';}
+    let stateText=names[phase]||phase;
+    if(!A.record)stateText=A.busy?'Открываем запрос…':'Не удалось открыть запрос. Нажмите «Обновить состояние».';
+    else if(A.replaced)stateText='Открыт прежний запрос';
+    else if(A.verifying)stateText='Проверяем, записалась ли команда отправки…';
+    else if(action==='cancel'&&!terminal)stateText='Отменяем запрос…';
+    else if(A.sending)stateText=password?names.sending:'Сохраняем запрос на отправку…';
+    else if(queued)stateText=approvalDelayed(A)?'Отправка задерживается. Запрос уже в очереди, повторно отправлять не нужно.':
+      password?names.sending:'Запрос в очереди. Перед отправкой агент проверит заказ и получателя.';
+    else if(!password&&phase==='drafting'&&ready){
+      stateText=f.plan.trim()&&approvalRules().amount(f.total)!=null
+        ?'Проверьте получателя, работы и сумму. Ждать подсказки агента не нужно.'
+        :'Укажите работы и цену. Отправить можно сразу, пока агент готовит подсказку.';
+    }
+    else if(!password&&phase==='drafting')stateText='Не удалось подтвердить черновик. Обновите состояние запроса.';
     const total=approvalRules().amount(f.total),preview=password?passwordPreview(A):total!=null&&f.plan.trim()?approvalRules().message({id:A.record?.id||'preview',number:A.number,device:A.order.device,...f,total}):'Заполните план работ и клиентскую стоимость.';
     const recipients=A.order.phones.map(p=>({v:p,t:Customer.format(p)+(phones(cell(A.r,C.contactPhone)).some(x=>x.d===p)?' · контакт для связи':' · клиент')}));
     const targets=approvalTargets(A);
-    const controls=terminal||['sending','awaiting','accepting','password_processing'].includes(phase)||pendingSend||A.busy;
+    const controls=!A.record||A.replaced||action==='cancel'||terminal||['sending','awaiting','accepting','password_processing'].includes(phase)||pendingSend||A.busy;
     const priceChoices=agent.proposal?.prices||[],invalidTotal=!password&&f.total.trim()!==''&&total==null;
     // Почему «Отправить» серая — вслух, а не догадками (владелец 09.12: «форма не работает»).
     const blocking=[];
-    if(!ready){ if(phase==='drafting')blocking.push('агент ещё не подготовил предложение по заказу — план и сумму можно вписать самому, отправка включится, когда предложение придёт'); else if(['sending','awaiting','accepting','password_processing'].includes(phase))blocking.push('этот запрос уже отправлен клиенту'); else if(pendingSend)blocking.push('запрос уже уходит клиенту'); else if(A.record?.command?.action==='cancel')blocking.push('этот запрос отменён'); else blocking.push('этот запрос уже закрыт — нажмите «Новый запрос»'); }
+    if(!ready&&!controls)blocking.push(password?'запрос кода ещё готовится':'обновите состояние черновика');
     if(!A.order.master)blocking.push('в заказе не назначен мастер');
     if(!A.order.phones.includes(f.phone))blocking.push('получатель не относится к этому заказу');
     if(!targets.some(x=>x.address===f.address))blocking.push('не выбран канал отправки');
     if(!password&&(!f.plan.trim()||total==null))blocking.push('нужны перечисленные работы и стоимость для клиента');
-    const blockedLine=blocking.length&&!terminal?`<p class="approval-error">Отправка недоступна: ${esc(blocking.join('; '))}.</p>`:'';
+    const blockedLine=blocking.length&&!controls?`<p class="approval-error">Отправка недоступна: ${esc(blocking.join('; '))}.</p>`:'';
     // Кнопка «Сообщить мастеру, что согласовано»: доступна, когда клиенту уже уходило предложение.
-    const canNotifyMaster=!password&&!!agent.offer&&['awaiting','accepted','accepted_manual','master_uncertain'].includes(phase)&&A.record?.command?.action==='send';
+    const canNotifyMaster=!password&&!A.replaced&&!!agent.offer&&['awaiting','accepted','accepted_manual','master_uncertain'].includes(phase)&&A.record?.command?.action==='send';
     const noticeState=A.notice?.agent?.state||'';
     const noticeLine=canNotifyMaster&&noticeState?`<p class="note">${esc(noticeText(A.notice))}${noticeState==='sent'&&A.notice.agent.notice?.confirmedByClient===false?' — подтверждение владельца, не ответ клиента':''}</p>`:'';
     const masterButton=canNotifyMaster?`<button class="btn btn--ghost" data-act="approvalmaster" ${['drafting','sending'].includes(noticeState)?'disabled':''}>${noticeState==='sent'?'Сообщить мастеру ещё раз':'Сообщить мастеру, что согласовано'}</button>`:'';
@@ -4508,8 +4614,8 @@
     }).join(' · ')}</p>`:'';
     const planFields=password?'':`<label class="field"><span>Что предложить клиенту</span><textarea data-approval-field="plan" ${controls?'disabled':''} maxlength="2000" placeholder="Перечислите предстоящие работы и запчасти">${esc(f.plan)}</textarea></label>${priceChoices.length?`<label class="field"><span>Варианты из прайса</span>${selHtml('data-approval-field="pricePreset"','',[{v:'',t:'Выбрать вариант и стоимость'},...priceChoices.map((p,i)=>({v:String(i),t:p.label+' · '+money(p.value)}))],'Выбрать вариант и стоимость',controls)}</label>`:''}<div class="grid2"><label class="field"><span>Стоимость для клиента, ₽</span><input inputmode="decimal" data-approval-field="total" value="${esc(f.total)}" ${controls?'disabled':''} ${invalidTotal?'aria-invalid="true" aria-describedby="approval-total-help"':''} placeholder="Например, 12 000 ₽">${invalidTotal?'<small id="approval-total-help" class="approval-error">Введите одну сумму в рублях, например 12 000 ₽.</small>':''}</label><label class="field"><span>Этап</span>${selHtml('data-approval-field="stage"',f.stage,[{v:'diagnosis',t:'После диагностики'},{v:'preliminary',t:'Предварительный план'}],'Этап',controls)}</label></div><label class="approval-check"><input type="checkbox" data-approval-field="autoStart" ${f.autoStart?'checked':''} ${controls?'disabled':''}> После согласия — поставить «В работе» и сообщить мастеру</label>`;
     const source=password?'':`<details><summary>На чём основано предложение</summary>${agent.proposal?.diagnosis?`<p>${esc(agent.proposal.diagnosis)}</p>`:''}<div class="approval-source">${(agent.proposal?.source||[]).map(x=>`<p>${esc(x)}</p>`).join('')||'<p class="note">Ожидаем информацию по заказу.</p>'}</div></details>`;
-    $app.insertAdjacentHTML('beforeend',`<div class="approval-overlay" role="dialog" aria-modal="true" aria-label="${password?'Запрос пароля':'Согласование с клиентом'}"><section class="approval-panel"><div class="row"><h2>${password?'Запросить пароль':'Согласовать ремонт'} №${esc(A.number)}</h2><button class="btn btn--ghost btn--sm" data-act="approvalclose">Закрыть</button></div><p><b>${esc(A.order.device)}</b> · мастер ${esc(A.order.master||'не назначен')}</p><p class="approval-state">${esc(pendingSend?names.sending:names[phase]||phase)}${agent.passwordReceipt?.count?' · вариантов: '+agent.passwordReceipt.count:''}</p>${A.error||agent.error?`<p class="approval-error">${esc(A.error||agent.error)}</p>`:''}${A.closedNote?`<p class="note">${esc(A.closedNote)}</p>`:''}${agent.proposal?.warning?`<p class="note">${esc(agent.proposal.warning)}</p>`:''}${delivery}
-      <div class="grid2"><label class="field"><span>Получатель</span>${selHtml('data-approval-field="phone"',f.phone,recipients,'Выберите номер',controls)}</label><label class="field"><span>Куда отправить</span>${selHtml('data-approval-field="address"',f.address,targets.map(x=>({v:x.address,t:x.label})),'Переписка пока не найдена',controls)}</label></div>${planFields}<details ${f.note?'open':''}><summary>Дополнение клиенту</summary><label class="field"><textarea data-approval-field="note" maxlength="700" ${controls?'disabled':''}>${esc(f.note)}</textarea></label></details>${source}<h3>Сообщение клиенту</h3><pre class="approval-preview">${esc(agent.sentText||preview)}</pre>${blockedLine}${noticeLine}<div class="row"><button class="btn btn--red" title="${esc(blocking.length? 'Отправка недоступна: ' + blocking.join('; ') : 'Отправить это сообщение клиенту')}" data-act="approvalsend" ${ready&&!A.busy&&targets.some(x=>x.address===f.address)&&(password||f.plan.trim()&&total!=null)&&A.order.master&&A.order.phones.includes(f.phone)?'':'disabled'}>${password?'Отправить запрос':'Отправить клиенту'}</button>${masterButton}${!['accepted','accepted_manual','declined','cancelled'].includes(phase)?'<button class="btn btn--ghost" data-act="approvalcancel">Отменить запрос</button>':''}${terminal?'<button class="btn" data-act="approvalnew">Новый запрос</button>':''}<button class="btn btn--ghost btn--sm" data-act="approvalrefresh">Обновить состояние</button></div></section></div>`);
+    $app.insertAdjacentHTML('beforeend',`<div class="approval-overlay" role="dialog" aria-modal="true" aria-label="${password?'Запрос пароля':'Согласование с клиентом'}"><section class="approval-panel"><div class="row"><h2>${password?'Запросить пароль':'Согласовать ремонт'} №${esc(A.number)}</h2><button class="btn btn--ghost btn--sm" data-act="approvalclose">Закрыть</button></div><p><b>${esc(A.order.device)}</b> · мастер ${esc(A.order.master||'не назначен')}</p><p class="approval-state">${esc(stateText)}${agent.passwordReceipt?.count?' · вариантов: '+agent.passwordReceipt.count:''}</p>${A.error||agent.error?`<p class="approval-error">${esc(A.error||agent.error)}</p>`:''}${A.closedNote?`<p class="note">${esc(A.closedNote)}</p>`:''}${agent.proposal?.warning?`<p class="note">${esc(agent.proposal.warning)}</p>`:''}${delivery}
+      <div class="grid2"><label class="field"><span>Получатель</span>${selHtml('data-approval-field="phone"',f.phone,recipients,'Выберите номер',controls)}</label><label class="field"><span>Куда отправить</span>${selHtml('data-approval-field="address"',f.address,targets.map(x=>({v:x.address,t:x.label})),targets.length?'Выберите канал':'Получаем каналы…',controls||!targets.length)}</label></div>${planFields}<details ${f.note?'open':''}><summary>Дополнение клиенту</summary><label class="field"><textarea data-approval-field="note" maxlength="700" ${controls?'disabled':''}>${esc(f.note)}</textarea></label></details>${source}<h3>Сообщение клиенту</h3><pre class="approval-preview">${esc(agent.sentText||preview)}</pre>${blockedLine}${noticeLine}<div class="row"><button class="btn btn--red" title="${esc(blocking.length? 'Отправка недоступна: ' + blocking.join('; ') : 'Отправить это сообщение клиенту')}" data-act="approvalsend" ${ready&&!controls&&!blocking.length?'':'disabled'}>${password?'Отправить запрос':'Отправить клиенту'}</button>${masterButton}${A.record&&!A.busy&&!A.replaced&&!A.verifying&&action!=='cancel'&&!['accepted','accepted_manual','declined','cancelled'].includes(phase)?'<button class="btn btn--ghost" data-act="approvalcancel">Отменить запрос</button>':''}${terminal?'<button class="btn" data-act="approvalnew">Новый запрос</button>':''}<button class="btn btn--ghost btn--sm" data-act="approvalrefresh">Обновить состояние</button></div></section></div>`);
     const panel=$app.querySelector('.approval-panel');if(panel)panel.scrollTop=scroll;
     if(field){const input=$app.querySelector('[data-approval-field="'+field+'"]');if(input){input.focus();try{input.setSelectionRange(pos,pos);}catch{}}}
   }
@@ -5679,10 +5785,10 @@
     if(act==='passwordopen'){await openApproval('password');return;}
     if(act==='approvalclose'){if(S.approval)clearTimeout(S.approval.poll);S.approval=null;$app.querySelector('.approval-overlay')?.remove();return;}
     if(act==='approvalsend'){await sendApproval();return;}
-    if(act==='approvalnew'){await newApproval();return;}
+    if(act==='approvalnew'){if(S.approval&&!S.approval.busy&&!S.approval.replaced)await newApproval();return;}
     if(act==='approvalrefresh'){if(S.approval&&!DEMO)await pollApproval(S.approval);else renderApproval();return;}
     if(act==='approvalmaster'){await notifyMaster();return;}
-    if(act==='approvalcancel'){const A=S.approval;if(!A||A.busy||!A.record)return;A.busy=true;try{await approvalCommand(A,{...A.record.command,action:'cancel',revision:(A.record.command.revision||0)+1});if(DEMO)A.record.agent.state='cancelled';else A.poll=setTimeout(()=>pollApproval(A),1000);}catch(e){A.error=e.message;}finally{A.busy=false;renderApproval();}return;}
+    if(act==='approvalcancel'){const A=S.approval;if(!A||A.busy||A.replaced||A.verifying||!A.record)return;clearTimeout(A.poll);A.busy=true;try{await approvalCommand(A,{...A.record.command,action:'cancel',revision:(A.record.command.revision||0)+1});if(DEMO)A.record.agent.state='cancelled';}catch(e){A.error=e.message;}finally{A.busy=false;if(!DEMO)A.poll=setTimeout(()=>pollApproval(A),1000);renderApproval();}return;}
     if(act==='listfilterclear'){S.listFilters={master:'',device:''};S.limit=60;renderList();return;}
     if(act==='internalgoods'){S.internalGoodsOpen=!S.internalGoodsOpen;if(S.internalGoodsOpen)loadGoods();render();return;}
     if(act==='internalpick'){internalPick(+t.dataset.i);return;}
@@ -5919,9 +6025,9 @@
     }
   });
   function onEdit(e) {
-    if(e.target.dataset.approvalField){const A=S.approval;if(!A)return;const key=e.target.dataset.approvalField,previous=A.form[key];if(key==='pricePreset'){const p=A.record?.agent?.proposal?.prices?.[+e.target.value];if(e.target.value!==''&&p){A.form.total=String(p.value);A.touched.total=true;if(p.variant&&!A.form.plan.includes(p.variant)){A.form.plan+='\nВариант детали: '+p.variant;A.touched.plan=true;}}renderApproval();return;}A.form[key]=e.target.type==='checkbox'?e.target.checked:e.target.value;A.touched[key]=true;if(key==='phone'){
+    if(e.target.dataset.approvalField){const A=S.approval;if(!A||A.busy||A.verifying||A.replaced||A.record?.command?.action!=='draft')return;const key=e.target.dataset.approvalField,previous=A.form[key];if(key==='pricePreset'){const p=A.record?.agent?.proposal?.prices?.[+e.target.value];if(e.target.value!==''&&p){A.form.total=String(p.value);A.touched.total=true;if(p.variant&&!A.form.plan.includes(p.variant)){A.form.plan+='\nВариант детали: '+p.variant;A.touched.plan=true;}}renderApproval();return;}A.form[key]=e.target.type==='checkbox'?e.target.checked:e.target.value;A.touched[key]=true;if(key==='phone'){
       if(previous===A.form.phone)return;
-      if(A.kind!=='password'){newApproval(A);return;}
+      delete A.touched.address;
       A.form.address='';
       applyApprovalProposal(A);
     }renderApproval();return;}
