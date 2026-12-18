@@ -1,0 +1,74 @@
+{
+  "product_id": "dyson-hd07-prussian-blue-европа-s3-33100",
+  "category": "dyson",
+  "file_slug": "dyson-hd07-prussian-blue-s3-33100",
+  "name": "Dyson HD07 Prussian Blue",
+  "country": "🇪🇺 Европа",
+  "warehouse": "(S3)",
+  "price": 33100,
+  "catalog_url": "https://sochi.dr-store.ru/dyson/dyson-vypryamiteli/dyson-corrale-hs07-prussian-blue-rich-copper",
+  "catalog_title": "выпрямитель для волос Dyson Corrale HS07, Prussian Blue/Rich Copper",
+  "specs": [
+    {
+      "key": "Модель",
+      "value": "Corrale HS07"
+    },
+    {
+      "key": "Количество температурных режимов",
+      "value": "3 (165, 185 и 210 °C)"
+    },
+    {
+      "key": "Цвет",
+      "value": "Тёмно-синий/медный (Prussian Blue/Rich Copper)"
+    },
+    {
+      "key": "Тип дисплея",
+      "value": "OLED"
+    },
+    {
+      "key": "Тип питания",
+      "value": "От аккумулятора и сети"
+    },
+    {
+      "key": "Длина сетевого шнура",
+      "value": "3,2 м"
+    },
+    {
+      "key": "Мощность",
+      "value": "200 Вт"
+    },
+    {
+      "key": "Время работы",
+      "value": "До 30 мин"
+    },
+    {
+      "key": "Длина",
+      "value": "292 мм"
+    },
+    {
+      "key": "Ширина",
+      "value": "41 мм"
+    },
+    {
+      "key": "Высота",
+      "value": "45 мм"
+    },
+    {
+      "key": "Вес",
+      "value": "560 г"
+    }
+  ],
+  "images_remote": [
+    "https://sochi.dr-store.ru/image/cache/catalog/demo-prostore/products/dyson/corrale-2026/dyson-corrale-hs07-prussian-blue-rich-copper-1200x1200.jpg",
+    "https://sochi.dr-store.ru/image/cache/catalog/demo-prostore/products/dyson/corrale-2026/dyson-corrale-professional-hs07-black-purple-1200x1200.jpg",
+    "https://sochi.dr-store.ru/image/cache/catalog/demo-prostore/products/dyson/corrale-2026/dyson-corrale-hs07-vinca-blue-rose-1200x1200.jpg",
+    "https://sochi.dr-store.ru/image/cache/catalog/demo-prostore/products/dyson/corrale-2026/dyson-corrale-hs07-fuchsia-bright-nickel-1200x1200.jpg"
+  ],
+  "images_local": [
+    "assets/product-images/cc291886bcde6e9b7c12b574.jpg",
+    "assets/product-images/29015e25298c53cd1a41636d.jpg",
+    "assets/product-images/f36d0e134c345434f3f2b666.jpg",
+    "assets/product-images/41f6f7a5adc00fd0d02a7543.jpg"
+  ],
+  "updated_at": "2026-12-18T13:40:39.644504Z"
+}

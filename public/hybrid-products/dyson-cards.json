@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-17T14:01:16.524Z",
-  "count": 1396,
+  "generated_at": "2026-12-18T13:41:28.648Z",
+  "count": 1398,
   "byId": {
     "-hs08-jasper-plum-s2-45900": {
       "url": "hybrid-products/dyson/hs08-jasper-plum-s2-45900.html",
@@ -11169,6 +11169,22 @@
       "name": "Dyson HT03-A Ceramic Pink",
       "warehouse": "(S3)",
       "price": 34000
+    },
+    "dyson-hs08-ceramic-khaki-европа-s3-48100": {
+      "url": "hybrid-products/dyson/dyson-hs08-ceramic-khaki-s3-48100.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hs08-ceramic-khaki-s3-48100.html",
+      "cover": "assets/product-images/14f6f756b3cb33fe3c765585.jpg",
+      "name": "Dyson HS08 Ceramic Khaki",
+      "warehouse": "(S3)",
+      "price": 48100
+    },
+    "dyson-hd07-prussian-blue-европа-s3-33100": {
+      "url": "hybrid-products/dyson/dyson-hd07-prussian-blue-s3-33100.html",
+      "url_en": "en/hybrid-products/dyson/dyson-hd07-prussian-blue-s3-33100.html",
+      "cover": "assets/product-images/cc291886bcde6e9b7c12b574.jpg",
+      "name": "Dyson HD07 Prussian Blue",
+      "warehouse": "(S3)",
+      "price": 33100
     }
   }
 }

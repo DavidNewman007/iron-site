@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-17T14:01:16.773Z",
-  "count": 3006,
+  "generated_at": "2026-12-18T13:41:29.011Z",
+  "count": 3007,
   "byId": {
     "xiaomi-15-5g-12-256-green-европа-s3-53000": {
       "url": "hybrid-products/xiaomi/xiaomi-15-5g-12-256-green-s3-53000.html",
@@ -24049,6 +24049,14 @@
       "name": "Poco X8 Pro Max 12/512 Blue",
       "warehouse": "(S3)",
       "price": 51200
+    },
+    "redmi-note-17-6-128-black-nfc-европа-s3-23000": {
+      "url": "hybrid-products/xiaomi/redmi-note-17-6-128-black-nfc-s3-23000.html",
+      "url_en": "en/hybrid-products/xiaomi/redmi-note-17-6-128-black-nfc-s3-23000.html",
+      "cover": "assets/product-images/bc7ab43bb08f05a73393318c.jpg",
+      "name": "Redmi Note 17 6/128 Black (NFC)",
+      "warehouse": "(S3)",
+      "price": 23000
     }
   }
 }

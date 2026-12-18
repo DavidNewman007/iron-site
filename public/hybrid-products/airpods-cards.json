@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-17T14:01:16.254Z",
-  "count": 805,
+  "generated_at": "2026-12-18T13:41:28.249Z",
+  "count": 806,
   "byId": {
     "-airpods-4-mxp63-s1-10800": {
       "url": "hybrid-products/airpods/airpods-4-mxp63-s1-10800.html",
@@ -6441,6 +6441,14 @@
       "name": "AirPods Max 2024 Midnight",
       "warehouse": "(S3)",
       "price": 45000
+    },
+    "-airpods-5-mkfw4-s1-14700": {
+      "url": "hybrid-products/airpods/airpods-5-mkfw4-s1-14700.html",
+      "url_en": "en/hybrid-products/airpods/airpods-5-mkfw4-s1-14700.html",
+      "cover": "assets/product-images/03a5b60909df17ffaa449e5f.jpg",
+      "name": "🎧 AirPods 5 MKFW4",
+      "warehouse": "(S1)",
+      "price": 14700
     }
   }
 }

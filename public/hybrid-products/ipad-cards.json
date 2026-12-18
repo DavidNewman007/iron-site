@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-17T14:01:15.845Z",
-  "count": 2043,
+  "generated_at": "2026-12-18T13:41:27.654Z",
+  "count": 2053,
   "byId": {
     "ipad-11-a16-wi-fi-128gb-blue-j-a-япония-s1-31600": {
       "url": "hybrid-products/ipad/ipad-11-a16-wi-fi-128gb-blue-j-a-s1-31600.html",
@@ -16345,6 +16345,86 @@
       "name": "iPad Air 11 M4 256 Gray Wi-Fi",
       "warehouse": "(S3)",
       "price": 81700
+    },
+    "ipad-11-128-blue-wi-fi-сша-s3-44900": {
+      "url": "hybrid-products/ipad/ipad-11-128-blue-wi-fi-s3-44900.html",
+      "url_en": "en/hybrid-products/ipad/ipad-11-128-blue-wi-fi-s3-44900.html",
+      "cover": "assets/product-images/78c2bd95ca973a781df329e3.jpg",
+      "name": "iPad 11 128 Blue Wi-Fi",
+      "warehouse": "(S3)",
+      "price": 44900
+    },
+    "ipad-11-128-pink-wi-fi-сша-s3-46400": {
+      "url": "hybrid-products/ipad/ipad-11-128-pink-wi-fi-s3-46400.html",
+      "url_en": "en/hybrid-products/ipad/ipad-11-128-pink-wi-fi-s3-46400.html",
+      "cover": "assets/product-images/106bcc4b2cba9216a4ff8d4b.jpg",
+      "name": "iPad 11 128 Pink Wi-Fi",
+      "warehouse": "(S3)",
+      "price": 46400
+    },
+    "ipad-11-128-yellow-wi-fi-сша-s3-48300": {
+      "url": "hybrid-products/ipad/ipad-11-128-yellow-wi-fi-s3-48300.html",
+      "url_en": "en/hybrid-products/ipad/ipad-11-128-yellow-wi-fi-s3-48300.html",
+      "cover": "assets/product-images/12ab0e68554cce9cf2f0341c.jpg",
+      "name": "iPad 11 128 Yellow Wi-Fi",
+      "warehouse": "(S3)",
+      "price": 48300
+    },
+    "ipad-11-256-pink-wi-fi-сша-s3-63800": {
+      "url": "hybrid-products/ipad/ipad-11-256-pink-wi-fi-s3-63800.html",
+      "url_en": "en/hybrid-products/ipad/ipad-11-256-pink-wi-fi-s3-63800.html",
+      "cover": "assets/product-images/106bcc4b2cba9216a4ff8d4b.jpg",
+      "name": "iPad 11 256 Pink Wi-Fi",
+      "warehouse": "(S3)",
+      "price": 63800
+    },
+    "ipad-air-11-m4-128-purple-wi-fi-сша-s3-69400": {
+      "url": "hybrid-products/ipad/ipad-air-11-m4-128-purple-wi-fi-s3-69400.html",
+      "url_en": "en/hybrid-products/ipad/ipad-air-11-m4-128-purple-wi-fi-s3-69400.html",
+      "cover": "assets/product-images/7d16c56cca0192a21b02abfb.jpg",
+      "name": "iPad Air 11 M4 128 Purple Wi-Fi",
+      "warehouse": "(S3)",
+      "price": 69400
+    },
+    "ipad-air-11-m4-128-gray-wi-fi-сша-s3-69400": {
+      "url": "hybrid-products/ipad/ipad-air-11-m4-128-gray-wi-fi-s3-69400.html",
+      "url_en": "en/hybrid-products/ipad/ipad-air-11-m4-128-gray-wi-fi-s3-69400.html",
+      "cover": "assets/product-images/1015822120f43a1d16bf70b2.jpg",
+      "name": "iPad Air 11 M4 128 Gray Wi-Fi",
+      "warehouse": "(S3)",
+      "price": 69400
+    },
+    "ipad-air-11-m4-256-blue-wi-fi-сша-s3-80500": {
+      "url": "hybrid-products/ipad/ipad-air-11-m4-256-blue-wi-fi-s3-80500.html",
+      "url_en": "en/hybrid-products/ipad/ipad-air-11-m4-256-blue-wi-fi-s3-80500.html",
+      "cover": "assets/product-images/df510e99e4da1424247ed7b3.jpg",
+      "name": "iPad Air 11 M4 256 Blue Wi-Fi",
+      "warehouse": "(S3)",
+      "price": 80500
+    },
+    "ipad-air-11-m4-256-purple-wi-fi-сша-s3-83900": {
+      "url": "hybrid-products/ipad/ipad-air-11-m4-256-purple-wi-fi-s3-83900.html",
+      "url_en": "en/hybrid-products/ipad/ipad-air-11-m4-256-purple-wi-fi-s3-83900.html",
+      "cover": "assets/product-images/7d16c56cca0192a21b02abfb.jpg",
+      "name": "iPad Air 11 M4 256 Purple Wi-Fi",
+      "warehouse": "(S3)",
+      "price": 83900
+    },
+    "ipad-air-11-m4-256-gray-wi-fi-сша-s3-81800": {
+      "url": "hybrid-products/ipad/ipad-air-11-m4-256-gray-wi-fi-s3-81800.html",
+      "url_en": "en/hybrid-products/ipad/ipad-air-11-m4-256-gray-wi-fi-s3-81800.html",
+      "cover": "assets/product-images/1015822120f43a1d16bf70b2.jpg",
+      "name": "iPad Air 11 M4 256 Gray Wi-Fi",
+      "warehouse": "(S3)",
+      "price": 81800
+    },
+    "ipad-air-11-256gb-wi-fi-gray-s5-83200": {
+      "url": "hybrid-products/ipad/ipad-air-11-256gb-wi-fi-gray-s5-83200.html",
+      "url_en": "en/hybrid-products/ipad/ipad-air-11-256gb-wi-fi-gray-s5-83200.html",
+      "cover": "assets/product-images/a09349f30c0b837086196cfc.jpg",
+      "name": "iPad Air 11 256Gb Wi-Fi Gray",
+      "warehouse": "(S5)",
+      "price": 83200
     }
   }
 }
