@@ -4093,7 +4093,7 @@
           { name: "iPhone 17 256Gb Lavender", country: "🇪🇺 Европа", price: 80300, purchase: 76300, warranty: "", source: "S3", category: "iPhone", order: true, eta: "1–2 дня", key: "Price-Dr.Store-MSK::7" },
           { name: "AirPods Pro 3", country: "🇺🇸 США", price: 24990, purchase: 21000, warranty: "1 год", source: "S1", category: "AirPods", order: false, key: "Price-DA-All::40" }],
         used: [
-          { id: "demo1", name: "iPhone 13 Pro 256Gb Graphite", price: 52000, warranty: "30 дней", condition: "отличное, АКБ 89%", kit: "коробка, кабель", specs: [{ k: "IMEI", v: "356000000000001" }], sold: false, photo: "" },
+          { id: "demo1", name: "iPhone 13 Pro 256Gb Graphite", price: 52000, warranty: "30 дней", condition: "отличное, АКБ 89%", kit: "коробка, кабель", description: "iPhone 13 Pro в отличном состоянии, АКБ 89%. Не роняли, в чехле и со стеклом с первого дня. Полный комплект: коробка, кабель. Не вскрывался, Face ID работает.", specs: [{ k: "IMEI", v: "356000000000001" }], sold: false, photo: "" },
           { id: "demo2", name: "iPad 9 64Gb", price: 18000, warranty: "", condition: "", kit: "", specs: [], sold: true, deal: "7790", photo: "" }] };
       else {
         const r = await fetch(CFG.botGoods, { headers: { Authorization: "Bearer " + S.token } });
@@ -4110,13 +4110,17 @@
     const G = S.goods, used = dk === "sale_used", words = norm(G["q_" + (used ? "used" : "new")] || "").split(/\s+/).filter(Boolean);
     const hit = t => words.every(w => norm(t).includes(w));
     if (used) {
-      const list = (G.used || []).filter(x => hit(`${x.name} ${x.condition} ${(x.specs || []).map(s => s.v).join(" ")}`))
+      // 19.12.2026: в поиск и в карточку выбора добавлено полное описание товара из бота
+      // (владелец: «почему не подтягивается всё описание?»). В списке — первые 140 символов,
+      // целиком — в подсказке (title); в сделку (addGood) уходит весь текст.
+      const list = (G.used || []).filter(x => hit(`${x.name} ${x.condition} ${x.description || ""} ${(x.specs || []).map(s => s.v).join(" ")}`))
         .sort((a, b) => (a.sold - b.sold) || String(b.created || "").localeCompare(String(a.created || "")));
       if (!list.length) return `<div class="note">${G.used?.length ? "Ничего не нашлось" : "В разделе «♻️ Б/у» бота пока пусто"}</div>`;
       return `<div class="imp-list">${list.map(x => { const i = G.used.indexOf(x), taken = (S.gpicks || []).some(p => p.id === x.id);
-        return `<button type="button" class="imp-item g-item${x.sold ? " is-sold" : ""}" data-gpick="${i}" data-kind="used"${x.sold || taken ? " disabled" : ""}>
+        const d = String(x.description || "").trim(), dShort = d.length > 140 ? d.slice(0, 140).replace(/\s+\S*$/, "") + "…" : d;
+        return `<button type="button" class="imp-item g-item${x.sold ? " is-sold" : ""}" data-gpick="${i}" data-kind="used"${x.sold || taken ? " disabled" : ""}${d ? ` title="${esc(d)}"` : ""}>
           ${x.photo ? `<img src="${esc(x.photo)}" alt="" loading="lazy">` : ""}<b>${esc(x.name)}${x.price ? " — " + money(x.price) : " — цена не задана"}</b>
-          <span>${esc([x.condition, x.kit && "комплект: " + x.kit, x.warranty && "гарантия " + x.warranty, imeiOf(x) && "IMEI " + imeiOf(x)].filter(Boolean).join(" · ") || "—")}</span>
+          <span>${esc([x.condition, x.kit && "комплект: " + x.kit, x.warranty && "гарантия " + x.warranty, imeiOf(x) && "IMEI " + imeiOf(x), dShort].filter(Boolean).join(" · ") || "—")}</span>
           <em>${x.sold ? `продано${x.deal ? " · сделка №" + esc(x.deal) : ""}` : taken ? "уже в этой сделке" : "в продаже · " + esc(x.id)}</em></button>`; }).join("")}</div>`;
     }
     if (!words.length) return `<div class="note">Начните вводить: модель, память, цвет — например «17 pro 256 синий». В каталоге ${(G.items || []).length} позиций.</div>`;
@@ -4188,7 +4192,10 @@
     const x = kind === "used" ? S.goods?.used?.[i] : S.goods?.items?.[i]; if (!x) return;
     const f = kind === "used"
       ? { [C.device]: x.name, [C.total]: x.price ?? "", [C.warranty]: x.warranty || "", [C.imei]: imeiOf(x),
-          [C.issue]: [x.condition && "состояние: " + x.condition, x.kit && "комплект: " + x.kit].filter(Boolean).join("; ") }
+          // 19.12.2026: полное описание товара из бота теперь тоже подтягивается (владелец: «почему не
+          // подтягивается всё описание?»). Раньше в «Примечание» попадали только состояние и комплект.
+          // Описание — последнее, через «; », чтобы не смешивать с короткими полями.
+          [C.issue]: [x.condition && "состояние: " + x.condition, x.kit && "комплект: " + x.kit, x.description].filter(Boolean).join("; ") }
       : { [C.device]: x.name + (x.country ? " " + x.country : ""), [C.total]: x.price ?? "", [C.partCost]: x.purchase ?? "", [C.warranty]: warrantyShort(x.warranty) };
     const note = kind === "used" ? `♻️ б/у из бота ${x.id}` : `каталог ${x.source}${x.order ? ", под заказ" + (x.eta ? " " + x.eta : "") : ""}`;
     const mainEmpty = !String(S.dirty.get("new:" + C.device) || "").trim();
