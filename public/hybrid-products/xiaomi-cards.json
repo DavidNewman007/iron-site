@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-18T13:41:29.011Z",
-  "count": 3007,
+  "generated_at": "2026-12-19T13:04:36.009Z",
+  "count": 3018,
   "byId": {
     "xiaomi-15-5g-12-256-green-европа-s3-53000": {
       "url": "hybrid-products/xiaomi/xiaomi-15-5g-12-256-green-s3-53000.html",
@@ -24057,6 +24057,94 @@
       "name": "Redmi Note 17 6/128 Black (NFC)",
       "warehouse": "(S3)",
       "price": 23000
+    },
+    "xiaomi-17t-12-256-black-европа-s3-49900": {
+      "url": "hybrid-products/xiaomi/xiaomi-17t-12-256-black-s3-49900.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17t-12-256-black-s3-49900.html",
+      "cover": "assets/product-images/dcab77fb6a83dab04f524380.jpg",
+      "name": "Xiaomi 17T 12/256 Black",
+      "warehouse": "(S3)",
+      "price": 49900
+    },
+    "xiaomi-17t-12-512-black-европа-s3-53100": {
+      "url": "hybrid-products/xiaomi/xiaomi-17t-12-512-black-s3-53100.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17t-12-512-black-s3-53100.html",
+      "cover": "assets/product-images/dcab77fb6a83dab04f524380.jpg",
+      "name": "Xiaomi 17T 12/512 Black",
+      "warehouse": "(S3)",
+      "price": 53100
+    },
+    "xiaomi-17t-12-512-violet-европа-s3-52900": {
+      "url": "hybrid-products/xiaomi/xiaomi-17t-12-512-violet-s3-52900.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17t-12-512-violet-s3-52900.html",
+      "cover": "assets/product-images/b5a6582f48d7dddd17ef67f9.jpg",
+      "name": "Xiaomi 17T 12/512 Violet",
+      "warehouse": "(S3)",
+      "price": 52900
+    },
+    "xiaomi-17t-12-512-white-европа-s3-53300": {
+      "url": "hybrid-products/xiaomi/xiaomi-17t-12-512-white-s3-53300.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17t-12-512-white-s3-53300.html",
+      "cover": "assets/product-images/3fc46d99db20240b67e76048.jpg",
+      "name": "Xiaomi 17T 12/512 White",
+      "warehouse": "(S3)",
+      "price": 53300
+    },
+    "xiaomi-17t-pro-12-256-black-европа-s3-61800": {
+      "url": "hybrid-products/xiaomi/xiaomi-17t-pro-12-256-black-s3-61800.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17t-pro-12-256-black-s3-61800.html",
+      "cover": "assets/product-images/dcab77fb6a83dab04f524380.jpg",
+      "name": "Xiaomi 17T Pro 12/256 Black",
+      "warehouse": "(S3)",
+      "price": 61800
+    },
+    "xiaomi-17t-pro-12-1tb-blue-европа-s3-72800": {
+      "url": "hybrid-products/xiaomi/xiaomi-17t-pro-12-1tb-blue-s3-72800.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17t-pro-12-1tb-blue-s3-72800.html",
+      "cover": "assets/product-images/239e65f1d4bee6c1da29f8d2.jpg",
+      "name": "Xiaomi 17T Pro 12/1TB Blue",
+      "warehouse": "(S3)",
+      "price": 72800
+    },
+    "redmi-note-17-8-256-purple-nfc-европа-s3-25400": {
+      "url": "hybrid-products/xiaomi/redmi-note-17-8-256-purple-nfc-s3-25400.html",
+      "url_en": "en/hybrid-products/xiaomi/redmi-note-17-8-256-purple-nfc-s3-25400.html",
+      "cover": "assets/product-images/ac307f838a17a9986af3c24e.jpg",
+      "name": "Redmi Note 17 8/256 Purple (NFC)",
+      "warehouse": "(S3)",
+      "price": 25400
+    },
+    "redmi-note-17-8-256-sky-teal-nfc-европа-s3-25400": {
+      "url": "hybrid-products/xiaomi/redmi-note-17-8-256-sky-teal-nfc-s3-25400.html",
+      "url_en": "en/hybrid-products/xiaomi/redmi-note-17-8-256-sky-teal-nfc-s3-25400.html",
+      "cover": "assets/product-images/b3137227663a166713e51819.jpg",
+      "name": "Redmi Note 17 8/256 Sky Teal (NFC)",
+      "warehouse": "(S3)",
+      "price": 25400
+    },
+    "redmi-note-17-pro-8-256-blue-nfc-европа-s3-34100": {
+      "url": "hybrid-products/xiaomi/redmi-note-17-pro-8-256-blue-nfc-s3-34100.html",
+      "url_en": "en/hybrid-products/xiaomi/redmi-note-17-pro-8-256-blue-nfc-s3-34100.html",
+      "cover": "assets/product-images/cf93278785239b111eab2ddf.jpg",
+      "name": "Redmi Note 17 Pro 8/256 Blue (NFC)",
+      "warehouse": "(S3)",
+      "price": 34100
+    },
+    "redmi-note-17-pro-8-256-purple-nfc-европа-s3-34100": {
+      "url": "hybrid-products/xiaomi/redmi-note-17-pro-8-256-purple-nfc-s3-34100.html",
+      "url_en": "en/hybrid-products/xiaomi/redmi-note-17-pro-8-256-purple-nfc-s3-34100.html",
+      "cover": "assets/product-images/fd08ced0420a38cf1e55bf59.jpg",
+      "name": "Redmi Note 17 Pro 8/256 Purple (NFC)",
+      "warehouse": "(S3)",
+      "price": 34100
+    },
+    "redmi-note-17-pro-8-256-satin-orange-nfc-европа-s3-34100": {
+      "url": "hybrid-products/xiaomi/redmi-note-17-pro-8-256-satin-orange-nfc-s3-34100.html",
+      "url_en": "en/hybrid-products/xiaomi/redmi-note-17-pro-8-256-satin-orange-nfc-s3-34100.html",
+      "cover": "assets/product-images/bd6576a435b3319137096ea3.jpg",
+      "name": "Redmi Note 17 Pro 8/256 Satin Orange (NFC)",
+      "warehouse": "(S3)",
+      "price": 34100
     }
   }
 }
