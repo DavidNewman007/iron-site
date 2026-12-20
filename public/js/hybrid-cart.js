@@ -1,4 +1,16 @@
 (function () {
+  // Keep the product card in the same compact MAX shop before the shared
+  // mini-app script loads. Only the view mode crosses pages, never initData.
+  try {
+    if (!location.hash.includes("tgWebApp") && (location.hash === "#mxshop" ||
+        (document.referrer.startsWith(location.origin + "/") &&
+        Date.now() - Number(sessionStorage.getItem("iron_mx_shop")) < 3600000))) {
+      window.IRON_MAX_SHOP = true;
+      document.documentElement.classList.add("max-miniapp", "tg-miniapp");
+      const logo = document.querySelector(".site-header .logo-link");
+      if (logo) logo.href = "/magazin.html#mxshop";
+    }
+  } catch (e) {}
 
   // Подписи корзины на детальной карточке. Английские страницы лежат в
   // /en/hybrid-products/ и подключают тот же скрипт — язык определяется по
@@ -111,7 +123,7 @@
     if (window.IRON_TG_MINIAPP_LOADED) return;
     window.IRON_TG_MINIAPP_LOADED = true;
     const s = document.createElement("script");
-    s.src = getScriptBase() + "telegram-miniapp.js";
+    s.src = getScriptBase() + "telegram-miniapp.js?v=20261220b";
     document.head.appendChild(s);
   })();
 

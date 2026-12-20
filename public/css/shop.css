@@ -26,12 +26,18 @@
 .tg-miniapp .shop-board,
 .tg-miniapp .shop-hero,
 .tg-miniapp #promo-cards-section,
+.max-miniapp #dostavka,
+.max-miniapp .shop-intro,
 .tg-miniapp:not(.max-miniapp) #cart-max,
 .tg-miniapp:not(.max-miniapp) #hybrid-cart-max,
 .max-miniapp #cart-telegram,
 .max-miniapp #hybrid-cart-telegram,
 .tg-miniapp #cart-pay,
 .tg-miniapp #hybrid-cart-pay {
+  display: none !important;
+}
+
+.max-miniapp .price-card .desc:has(a[href^="tel:"]) {
   display: none !important;
 }
 

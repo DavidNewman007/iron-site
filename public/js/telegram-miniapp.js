@@ -133,8 +133,10 @@
     }
   }
 
+  var initialized = false;
   function markMiniApp(twa) {
-    if (!document.documentElement.classList.contains("tg-miniapp")) {
+    if (!initialized) {
+      initialized = true;
       document.documentElement.classList.add("tg-miniapp");
       relabelOrderButton();
       setupDetailCartButtonNav();
@@ -161,6 +163,14 @@
   var hash = window.location.hash || "";
   if (inMax) {
     document.documentElement.classList.add("max-miniapp");
+    // Let catalog links survive restricted sessionStorage inside a WebView.
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest && event.target.closest("a[href]");
+      if (!link || link.origin !== location.origin || link.hash) return;
+      if (link.pathname.indexOf("/hybrid-products/") === 0 || link.pathname === "/magazin.html") {
+        link.hash = "mxshop";
+      }
+    }, true);
     markMiniApp(null);
     return;
   }
