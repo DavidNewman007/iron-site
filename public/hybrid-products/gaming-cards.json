@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-19T13:04:35.749Z",
-  "count": 337,
+  "generated_at": "2026-12-20T13:07:58.139Z",
+  "count": 339,
   "byId": {
     "-ps5-slim-digital-825gb-s2-61700": {
       "url": "hybrid-products/gaming/ps5-slim-digital-825gb-s2-61700.html",
@@ -2697,6 +2697,22 @@
       "name": "🎮GamePad PS5 Blue",
       "warehouse": "(S2)",
       "price": 8100
+    },
+    "-ps5-pro-2tb-s2-154300": {
+      "url": "hybrid-products/gaming/ps5-pro-2tb-s2-154300.html",
+      "url_en": "en/hybrid-products/gaming/ps5-pro-2tb-s2-154300.html",
+      "cover": "assets/product-images/418f7f44ca3e747bedbd233e.jpg",
+      "name": "🎮PS5 Pro 2TB",
+      "warehouse": "(S2)",
+      "price": 154300
+    },
+    "-gamepad-ps5-red-s2-8300": {
+      "url": "hybrid-products/gaming/gamepad-ps5-red-s2-8300.html",
+      "url_en": "en/hybrid-products/gaming/gamepad-ps5-red-s2-8300.html",
+      "cover": "assets/product-images/626ba4adcc8a7cc476ee6c68.jpg",
+      "name": "🎮GamePad PS5 Red",
+      "warehouse": "(S2)",
+      "price": 8300
     }
   }
 }

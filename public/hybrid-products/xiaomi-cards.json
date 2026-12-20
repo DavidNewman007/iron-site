@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-19T13:04:36.009Z",
-  "count": 3018,
+  "generated_at": "2026-12-20T13:07:58.438Z",
+  "count": 3020,
   "byId": {
     "xiaomi-15-5g-12-256-green-европа-s3-53000": {
       "url": "hybrid-products/xiaomi/xiaomi-15-5g-12-256-green-s3-53000.html",
@@ -24145,6 +24145,22 @@
       "name": "Redmi Note 17 Pro 8/256 Satin Orange (NFC)",
       "warehouse": "(S3)",
       "price": 34100
+    },
+    "poco-x8-pro-max-12-512-black-европа-s3-51300": {
+      "url": "hybrid-products/xiaomi/poco-x8-pro-max-12-512-black-s3-51300.html",
+      "url_en": "en/hybrid-products/xiaomi/poco-x8-pro-max-12-512-black-s3-51300.html",
+      "cover": "assets/product-images/0f1ddf0824581024c8868b36.jpg",
+      "name": "Poco X8 Pro Max 12/512 Black",
+      "warehouse": "(S3)",
+      "price": 51300
+    },
+    "poco-f8-ultra-16-512-black-европа-s3-67500": {
+      "url": "hybrid-products/xiaomi/poco-f8-ultra-16-512-black-s3-67500.html",
+      "url_en": "en/hybrid-products/xiaomi/poco-f8-ultra-16-512-black-s3-67500.html",
+      "cover": "assets/product-images/fdc788f9e51763ab5c679de5.jpg",
+      "name": "Poco F8 Ultra 16/512 Black",
+      "warehouse": "(S3)",
+      "price": 67500
     }
   }
 }

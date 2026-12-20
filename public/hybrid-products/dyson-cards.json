@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-19T13:04:35.798Z",
-  "count": 1398,
+  "generated_at": "2026-12-20T13:07:58.191Z",
+  "count": 1400,
   "byId": {
     "-hs08-jasper-plum-s2-45900": {
       "url": "hybrid-products/dyson/hs08-jasper-plum-s2-45900.html",
@@ -11185,6 +11185,22 @@
       "name": "Dyson HD07 Prussian Blue",
       "warehouse": "(S3)",
       "price": 33100
+    },
+    "-hd17-r-pro-apricot-topaz-s2-41000": {
+      "url": "hybrid-products/dyson/hd17-r-pro-apricot-topaz-s2-41000.html",
+      "url_en": "en/hybrid-products/dyson/hd17-r-pro-apricot-topaz-s2-41000.html",
+      "cover": "assets/product-images/7e305891efce2de4b713692c.jpg",
+      "name": "👱‍♀️HD17 R Pro Apricot/Topaz",
+      "warehouse": "(S2)",
+      "price": 41000
+    },
+    "-hd17-r-pro-jasper-plum-s2-37400": {
+      "url": "hybrid-products/dyson/hd17-r-pro-jasper-plum-s2-37400.html",
+      "url_en": "en/hybrid-products/dyson/hd17-r-pro-jasper-plum-s2-37400.html",
+      "cover": "assets/product-images/7d7504f04a0a2a0cd939d5a7.jpg",
+      "name": "👱‍♀️HD17 R Pro Jasper Plum",
+      "warehouse": "(S2)",
+      "price": 37400
     }
   }
 }

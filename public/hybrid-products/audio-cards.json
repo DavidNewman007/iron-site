@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-19T13:04:35.736Z",
-  "count": 397,
+  "generated_at": "2026-12-20T13:07:58.125Z",
+  "count": 399,
   "byId": {
     "samsung-galaxy-buds-3-silver-оаэ-s2-9400": {
       "url": "hybrid-products/audio/samsung-galaxy-buds-3-silver-s2-9400.html",
@@ -3177,6 +3177,22 @@
       "name": "Buds 4 White",
       "warehouse": "(S2)",
       "price": 13500
+    },
+    "яндекс-станция-лайт-2-зеленый-без-часов-s2-6800": {
+      "url": "hybrid-products/audio/яндекс-станция-лайт-2-зеленый-без-часов-s2-6800.html",
+      "url_en": "en/hybrid-products/audio/яндекс-станция-лайт-2-зеленый-без-часов-s2-6800.html",
+      "cover": "assets/product-images/45b46141672346f50b991ed8.jpg",
+      "name": "Яндекс Станция Лайт 2 Зеленый (Без часов)",
+      "warehouse": "(S2)",
+      "price": 6800
+    },
+    "яндекс-станция-стрит-черный-s2-11200": {
+      "url": "hybrid-products/audio/яндекс-станция-стрит-черный-s2-11200.html",
+      "url_en": "en/hybrid-products/audio/яндекс-станция-стрит-черный-s2-11200.html",
+      "cover": "assets/product-images/0115a93bee7eb333ed6ea597.jpg",
+      "name": "Яндекс Станция Стрит Черный",
+      "warehouse": "(S2)",
+      "price": 11200
     }
   }
 }
