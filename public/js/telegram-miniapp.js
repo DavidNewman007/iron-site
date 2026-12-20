@@ -15,6 +15,14 @@
  * когда открытие внутри Telegram подтверждено.
  */
 (function () {
+  var inMax = window.IRON_MAX_SHOP || location.hash === "#mxshop";
+  try {
+    if (inMax) sessionStorage.setItem("iron_mx_shop", String(Date.now()));
+    else if (!location.hash.includes("tgWebApp") && document.referrer.startsWith(location.origin + "/") &&
+        Date.now() - Number(sessionStorage.getItem("iron_mx_shop")) < 3600000) inMax = true;
+    else sessionStorage.removeItem("iron_mx_shop");
+  } catch (e) {}
+  var orderButtons = inMax ? "#cart-max,#hybrid-cart-max" : "#cart-telegram,#hybrid-cart-telegram";
   function isDetailPage() {
     return !!document.getElementById("pickBtn");
   }
@@ -25,7 +33,7 @@
   // не мгновенный чекаут текущего товара — поэтому текст и клик там другие.
   function relabelOrderButton() {
     var run = function () {
-      var tgBtn = document.getElementById("cart-telegram") || document.getElementById("hybrid-cart-telegram");
+      var tgBtn = document.querySelector(orderButtons);
       if (!tgBtn) return;
       tgBtn.textContent = isDetailPage() ? "🛒 Корзина" : "✅ Оформить заказ";
     };
@@ -45,7 +53,7 @@
     document.addEventListener(
       "click",
       function (e) {
-        var btn = e.target.closest && e.target.closest("#hybrid-cart-telegram, #cart-telegram");
+        var btn = e.target.closest && e.target.closest(orderButtons);
         if (!btn) return;
         e.preventDefault();
         e.stopPropagation();
@@ -85,8 +93,7 @@
           if (e.target.closest("button")) return;
           var primary =
             bar.querySelector("#cart-toggle") ||
-            bar.querySelector("#hybrid-cart-telegram") ||
-            bar.querySelector("#cart-telegram");
+            bar.querySelector(orderButtons);
           if (primary) primary.click();
         });
       });
@@ -152,6 +159,11 @@
   // мигало (класс/текст кнопки можно проставить сразу; BackButton — только
   // когда появится реальный twa ниже).
   var hash = window.location.hash || "";
+  if (inMax) {
+    document.documentElement.classList.add("max-miniapp");
+    markMiniApp(null);
+    return;
+  }
   if (/tgWebAppData|tgWebAppPlatform/.test(hash)) {
     markMiniApp(null);
   }

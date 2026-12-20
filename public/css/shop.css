@@ -26,8 +26,10 @@
 .tg-miniapp .shop-board,
 .tg-miniapp .shop-hero,
 .tg-miniapp #promo-cards-section,
-.tg-miniapp #cart-max,
-.tg-miniapp #hybrid-cart-max,
+.tg-miniapp:not(.max-miniapp) #cart-max,
+.tg-miniapp:not(.max-miniapp) #hybrid-cart-max,
+.max-miniapp #cart-telegram,
+.max-miniapp #hybrid-cart-telegram,
 .tg-miniapp #cart-pay,
 .tg-miniapp #hybrid-cart-pay {
   display: none !important;
