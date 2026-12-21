@@ -127,7 +127,16 @@
     { id: "small", ru: "iPad и часы", en: "iPad & Watch", hintRu: "iPad, Watch, AirPods", hintEn: "iPad, Watch, AirPods", icon: "watch", fams: ["ipad", "watch", "airpods"] },
     { id: "other", ru: "Другая техника", en: "Other devices", hintRu: "Android, ноутбуки Windows", hintEn: "Android, Windows laptops", icon: "android", fams: ["android", "laptop"] }
   ];
+  // Тарифы есть в исходном HTML и доступны до загрузки прайса ремонта.
+  var connectSection = root.querySelector("#iron-connect");
+  var connectCount = connectSection ? connectSection.querySelectorAll(".rs-card").length : 0;
+  if (connectSection) {
+    groupsNav.classList.add("rs-groups--connect");
+    groupsNav.setAttribute("aria-label", "Услуги");
+    GROUPS.push({ id: "iron-connect", ru: "IRON CONNECT", hintRu: "VPN · 1 или 3 месяца", icon: "shield", fams: [] });
+  }
   var ICONS = {
+    shield: '<path d="M12 2.5 20 6v5c0 5-3.1 8.6-8 10.5C7.1 19.6 4 16 4 11V6Z"/><path d="m8.7 11.8 2.2 2.3 4.6-4.8"/>',
     all: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
     phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.4"/><path d="M10.5 5.3h3"/><circle cx="12" cy="18.2" r=".6"/>',
     laptop: '<rect x="4.5" y="4.5" width="15" height="10.5" rx="1.4"/><path d="M2.5 18.5h19l-1.5-3.5h-16z"/>',
@@ -703,14 +712,22 @@
     var total = cardCount(poolG, function () { return "all"; }).all || 0;
     groupsNav.innerHTML = GROUPS.map(function (g) {
       var n = g.fams ? g.fams.reduce(function (sum, f) { return sum + (famCards[f] || 0); }, 0) : total;
+      if (g.id === "iron-connect") n = connectCount;
       if (!n && g.id !== activeGroup && g.id !== "all") return "";
       var on = g.id === activeGroup;
-      return '<button type="button" class="shop-group' + (on ? " is-active" : "") + '" data-group="' + g.id + '" aria-pressed="' + on + '">' +
+      return '<button type="button" class="shop-group' + (on ? " is-active" : "") + '" data-group="' + g.id + '" aria-pressed="' + on + '"' +
+        (g.id === "iron-connect" ? ' aria-controls="iron-connect"' : "") + '>' +
         icon(g.icon) + '<span class="shop-group__text"><span class="shop-group__name">' + escape(EN ? g.en : g.ru) +
         ' <span class="shop-group__n">' + n + '</span></span><span class="shop-group__hint">' + escape(EN ? g.hintEn : g.hintRu) +
         "</span></span></button>";
     }).join("");
 
+    if (activeGroup === "iron-connect") {
+      // На телефоне лента горизонтальная. Показываем выбранную плитку без прокрутки самой страницы.
+      groupsNav.scrollLeft = groupsNav.scrollWidth;
+      subRow.hidden = opsBox.hidden = status.hidden = true;
+      return;
+    }
     // Второй уровень.
     var g = groupById(activeGroup), subs = [];
     if (g.fams) {
@@ -823,9 +840,10 @@
     var q = input.value.trim();
     if (q) p.set("q", q.slice(0, 60));
     var qs = p.toString();
-    if (qs === lastQs) return;
+    var hash = location.hash === "#iron-connect" && connectSection ? "" : location.hash;
+    if (qs === lastQs && hash === location.hash) return;
     lastQs = qs;
-    try { history.replaceState(history.state, "", location.pathname + (qs ? "?" + qs : "") + location.hash); } catch (e) { /* file:// и старые браузеры */ }
+    try { history.replaceState(history.state, "", location.pathname + (qs ? "?" + qs : "") + hash); } catch (e) { /* file:// и старые браузеры */ }
   }
   function readUrl() {
     var p;
@@ -845,12 +863,36 @@
     if (sort === "asc" || sort === "desc") sortMode = sort;
   }
 
+  function switchConnect(on) {
+    if (!connectSection) return;
+    connectSection.hidden = !on;
+    root.classList.toggle("rs--connect", on);
+    if (cartBar) cartBar.hidden = on || !cart.length;
+    if (on) {
+      cartBox.classList.remove("is-open");
+      lastQs = null;
+      if (location.hash !== "#iron-connect" || location.search) {
+        try { history.replaceState(history.state, "", location.pathname + "#iron-connect"); } catch (e) {}
+      }
+    }
+  }
+
+  function chooseConnect() {
+    activeGroup = "iron-connect";
+    activeSub = activeOperation = activeDevice = "";
+    sortMode = "default";
+    input.value = "";
+  }
+
   /** keepPage — «Показать ещё» листает дальше, любое другое действие возвращает к первым 40. */
   function apply(keepPage) {
     if (!keepPage) shown = PAGE;
     var q = input.value.trim();
-    var textOk = services.map(function (s) { return matches(s, q); });
+    var isConnect = activeGroup === "iron-connect";
+    switchConnect(isConnect);
+    var textOk = services.map(function (s) { return isConnect || matches(s, q); });
     renderNav(textOk);
+    if (isConnect) return;
     var found = render(services.filter(function (s, i) { return textOk[i] && passes(s); }));
     renderApplied(found);
     writeUrl();
@@ -859,7 +901,16 @@
   groupsNav.addEventListener("click", function (e) {
     var btn = e.target.closest("[data-group]");
     if (!btn) return;
-    activeGroup = btn.getAttribute("data-group");
+    clearTimeout(timer);
+    var next = btn.getAttribute("data-group");
+    if (next === "iron-connect") {
+      chooseConnect();
+      apply();
+      groupsNav.querySelector('[data-group="iron-connect"]').focus({ preventScroll: true });
+      return;
+    }
+    if (activeGroup === "iron-connect") input.value = "";
+    activeGroup = next;
     activeSub = "";
     if (activeDevice && !services.some(function (s) { return s.device === activeDevice && inGroup(s, activeGroup); })) activeDevice = "";
     apply();
@@ -954,8 +1005,31 @@
   var timer = null;
   input.addEventListener("input", function () {
     clearTimeout(timer);
-    timer = setTimeout(apply, 150);
+    timer = setTimeout(function () {
+      if (connectSection) {
+        if (/^(?:vpn|впн|iron\s?connect|connect|айрон\s?коннект)$/i.test(input.value.trim())) {
+          activeGroup = "iron-connect";
+          activeSub = activeOperation = activeDevice = "";
+        } else if (activeGroup === "iron-connect") activeGroup = "all";
+      }
+      apply();
+    }, 150);
   });
+
+  if (connectSection) {
+    if (location.hash === "#iron-connect") chooseConnect();
+    switchConnect(activeGroup === "iron-connect");
+    renderNav([]);
+    window.addEventListener("hashchange", function () {
+      if (location.hash === "#iron-connect") {
+        chooseConnect();
+        apply();
+      } else if (activeGroup === "iron-connect") {
+        activeGroup = "all";
+        apply();
+      }
+    });
+  }
 
   // Путь к данным — от корня сайта, а НЕ относительный. Английская страница
   // лежит в /en/, и "data/services.json" превратился бы там в
@@ -999,10 +1073,15 @@
       // Ссылка из ролика (28.09.2026): uslugi.html?q=батарея#repair-search — поиск заполнен сразу. Владелец: «QR и ссылки
       // должны вести максимально на то, о чём ролик» (ролик про вздутую батарею ведёт на цены замены батареи).
       // С 26.10.2026 из адреса читаются и группа, поколение, работа, модель и сортировка (readUrl).
-      readUrl();
+      if (connectSection && location.hash === "#iron-connect") {
+        activeGroup = "iron-connect";
+      } else {
+        readUrl();
+      }
       apply();
     })
     .catch(function () {
+      if (connectSection && activeGroup === "iron-connect") return;
       status.textContent = t("load_failed", "Не удалось загрузить прайс. Позвоните нам — подскажем цену.");
     });
 })();

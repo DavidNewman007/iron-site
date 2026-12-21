@@ -1,109 +1,52 @@
-/* Compact price list on the services page, independent of the repair catalogue. */
-#iron-connect {
-  padding: 1.4rem 0 0;
-  scroll-margin-top: calc(var(--header-h) + 1rem);
+/* Same category, card and price styling as the repair catalogue. */
+.rs-groups--connect.shop-groups {
+  grid-template-columns: 1.03fr .86fr .9fr 1.05fr .98fr 1.12fr 1.06fr;
 }
-.ic-prices ~ #ceny { padding-top: 2rem; }
-.ic-prices__panel {
-  background: #242323;
-  border: 1px solid var(--surface-border);
-  border-radius: 14px;
-  color: var(--text);
-  --ic-inset: clamp(1rem, 3vw, 2rem);
+@media (min-width: 1101px) {
+  .rs-groups--connect .shop-group { padding-inline: .5rem; gap: .42rem; }
+  .rs-groups--connect .shop-group__name { font-size: .88rem; letter-spacing: .035em; }
+  .rs-groups--connect .shop-group__icon { flex-basis: 22px; width: 22px; height: 22px; }
 }
-.ic-prices__panel summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: .35rem 1rem;
-  padding: 1rem var(--ic-inset);
-  cursor: pointer;
-  list-style: none;
-  border-radius: 14px;
+@media (min-width: 901px) and (max-width: 1100px) {
+  .rs-groups--connect.shop-groups { grid-template-columns: repeat(4, minmax(0,1fr)); }
 }
-.ic-prices__panel summary::-webkit-details-marker { display:none; }
-.ic-prices__panel summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-.ic-prices__name {
-  display: flex;
-  align-items: center;
-  gap: .7rem;
-  color: var(--cream);
-  font: 600 1.15rem/1.3 var(--font-display);
-  letter-spacing: .045em;
+.ic-prices[hidden], .rs--connect .rs-layout, .rs--connect .rs-applied,
+.rs--connect .rs-quality, .rs--connect .rs-subs, .rs--connect .rs-ops,
+.rs--connect .rs-status, .rs--connect .rs-toolbar select { display: none; }
+.ic-prices {
+  padding: .2rem 0 0;
+  scroll-margin-top: calc(var(--header-h) + 10rem);
 }
-.ic-prices__name span {
-  padding-left: .7rem;
-  border-left: 1px solid #736555;
-  color: var(--cream-dim);
-  font-size: .92em;
-}
-.ic-prices__label {
-  display: inline-flex;
-  align-items: center;
-  gap: .9rem;
-  color: #ffda87;
-  font-weight: 700;
-}
-.ic-prices__label::after {
-  content: "";
-  width: .5rem;
-  height: .5rem;
-  border: solid currentColor;
-  border-width: 0 2px 2px 0;
-  transform: translateY(-2px) rotate(45deg);
-}
-.ic-prices__panel[open] .ic-prices__label::after { transform: translateY(2px) rotate(225deg); }
-.ic-prices__panel[open] summary { border-bottom: 1px solid var(--surface-border); border-radius: 14px 14px 0 0; }
-.ic-prices__content {
+.ic-prices__cards, .ic-prices__terms {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(1.5rem, 5vw, 4rem);
-  padding: var(--ic-inset);
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 1rem;
+  margin-block: 1rem;
 }
-.ic-prices h2, .ic-prices h3 { margin: 0; color: var(--cream); font-family: var(--font-display); line-height: 1.25; }
-.ic-prices h2 { font-size: clamp(1.4rem, 2.4vw, 1.85rem); }
-.ic-prices h3 { font-size: 1.13rem; }
-.ic-prices p { margin: .4rem 0 0; line-height: 1.45; color: #e9e3da; }
-.ic-prices p + h3 { margin-top: 1.05rem; }
-.ic-prices table { width: 100%; margin-top: 1.1rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.ic-prices caption { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
-.ic-prices th, .ic-prices td { text-align: right; white-space: nowrap; padding: .6rem .45rem; border-bottom: 1px solid var(--surface-border); }
-.ic-prices th:first-child { text-align: left; padding-left: 0; }
-.ic-prices tr > :last-child { padding-right: 0; }
-.ic-prices thead th { color: #e1cfae; font-weight: 400; }
-.ic-prices tbody th { font-weight: 400; }
-.ic-prices td { font: 600 1.24rem/1.35 var(--font-display); color: var(--cream); }
-.ic-prices .ic-prices__status { margin-top: 1.15rem; color: #ffda87; font-weight: 700; }
+.ic-prices > p, .ic-prices__terms p {
+  margin: .4rem 0 0;
+  line-height: 1.45;
+  color: #e9e3da;
+}
+.ic-prices__cards .rs-variant-name { color: var(--cream-dim); text-align: right; }
+.ic-prices__terms h3 { margin: 0; font: 600 1.12rem/1.3 var(--font-display); color: var(--cream); }
+.ic-prices .ic-prices__status { color: var(--cream); }
 .ic-prices__seller {
   border-top: 1px solid var(--surface-border);
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: .5rem 1.5rem;
-  color: #d3c8b7;
-  padding: 1rem var(--ic-inset);
+  gap: .45rem 1rem;
+  color: var(--cream-dim);
+  padding-top: 1rem;
   font-size: 1rem;
 }
 .ic-prices a { color: var(--cream); text-underline-offset: .2em; text-decoration: underline; }
 .ic-prices a:hover { color: #ffda87; }
 .ic-prices a[href^="tel"] { white-space: nowrap; }
-@media (max-width: 800px) {
-  .ic-prices__content { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
-  .ic-prices__terms { border-top: 1px solid var(--surface-border); padding-top: 1.25rem; }
-}
-@media (max-width: 600px) {
-  #iron-connect { scroll-margin-top: 6.5rem; }
-  .ic-prices__panel { font-size: 1rem; }
-  .ic-prices__panel summary { padding-block: .85rem; gap: .35rem .65rem; }
-  .ic-prices__label { font-size: .95rem; gap: .65rem; }
-  .ic-prices__name { font-size: 1rem; gap: .4rem; }
-  .ic-prices__name span { padding-left: .4rem; }
-  .ic-prices th, .ic-prices td { padding-inline: .2rem; }
-  .ic-prices td { font-size: 1.12rem; }
-}
-@media (max-width: 370px) {
-  .ic-prices__label { width: 100%; justify-content: space-between; }
-  .ic-prices__panel { --ic-inset: .8rem; }
-  .ic-prices th { font-size: .95rem; }
+@media (max-width: 780px) {
+  .ic-prices { scroll-margin-top: calc(var(--header-h) + 12rem); font-size: 1rem; }
+  .ic-prices__cards, .ic-prices__terms { grid-template-columns: 1fr; gap: .85rem; }
+  .ic-prices__cards .rs-card { padding: .9rem 1rem; }
+  #ceny .ic-prices__cards .rs-variants li { display: flex; padding: .25rem 0; }
 }

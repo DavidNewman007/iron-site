@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="css/shop.css?v=2026-09-18-5">
   <link rel="stylesheet" href="css/repair-extra.css?v=2026-12-21-1">
   <link rel="stylesheet" href="css/home.css?v=2026-10-29-1">
-  <link rel="stylesheet" href="css/connect-prices.css?v=2026-12-21-1">
+  <link rel="stylesheet" href="css/connect-prices.css?v=2026-12-21-2">
   <link rel="preload" as="image" href="assets/home/how-remont.webp?v=2026-11-13-1" fetchpriority="high">
 </head>
 <body>
@@ -62,58 +62,6 @@
         <figure class="page-cover__photo"><img src="assets/home/how-remont.webp?v=2026-11-13-1" alt="Мастер IRON SERVICE за ремонтом iPhone" width="900" height="600" fetchpriority="high" decoding="async"></figure>
       </div>
     </section>
-
-    <section id="iron-connect" class="ic-prices" aria-labelledby="ic-heading">
-      <div class="container">
-        <details class="ic-prices__panel" open>
-          <summary>
-            <span class="ic-prices__name" id="ic-heading">IRON CONNECT <span>VPN</span></span>
-            <span class="ic-prices__label">Тарифы и условия</span>
-          </summary>
-          <div class="ic-prices__content">
-            <div class="ic-prices__rates">
-              <h2>Защищённое подключение к интернету</h2>
-              <p>Подписка на VPN по приглашению. Цена указана за все устройства на выбранный срок.</p>
-              <table>
-                <caption>Стоимость подписки IRON CONNECT в рублях</caption>
-                <thead>
-                  <tr><th scope="col">Устройства</th><th scope="col">1 месяц</th><th scope="col">3 месяца</th></tr>
-                </thead>
-                <tbody>
-                  <tr><th scope="row">1 устройство</th><td>100 ₽</td><td>280 ₽</td></tr>
-                  <tr><th scope="row">2 устройства</th><td>150 ₽</td><td>400 ₽</td></tr>
-                  <tr><th scope="row">3 устройства</th><td>200 ₽</td><td>550 ₽</td></tr>
-                </tbody>
-              </table>
-              <p class="ic-prices__status">Приём оплаты пока не открыт.</p>
-            </div>
-            <div class="ic-prices__terms">
-              <h3>Оплата и чек</h3>
-              <p>После запуска выберите срок и число устройств в личном кабинете. Оплатить подписку можно будет картой или через СБП на странице банка. Платёж разовый, без автосписаний. Электронный чек придёт на указанную почту.</p>
-              <h3>Получение доступа</h3>
-              <p>Подписка начнёт действовать, как только банк подтвердит оплату. В личном кабинете можно будет создать отдельную ссылку для каждого устройства.</p>
-              <h3>Поддержка и возврат</h3>
-              <p>Напишите на <a href="mailto:ironsapple@gmail.com">ironsapple@gmail.com</a>. Для проверки платежа укажите номер и дату заказа. Не присылайте данные карты, коды из СМС или ссылку на подписку.</p>
-            </div>
-          </div>
-          <div class="ic-prices__seller">
-            <div>ИП Овсепян Давид Валентинович · Россия, Сочи, ул. Московская, 5 · <a href="tel:+79288509404">+7 928 850-94-04</a></div>
-            <div><a href="kontakty.html">Реквизиты</a> · <a href="terms.html">Условия сайта</a> · <a href="privacy.html">Конфиденциальность</a></div>
-          </div>
-        </details>
-      </div>
-    </section>
-    <script>
-      // The bank and customers can link to the expanded price list. Without JS it stays open.
-      (function () {
-        const panel = document.querySelector('#iron-connect details');
-        const linked = () => location.hash === '#iron-connect';
-        panel.open = linked();
-        window.addEventListener('hashchange', () => {
-          if (linked()) panel.open = true;
-        });
-      })();
-    </script>
 
     <section id="ceny">
       <div class="container">
@@ -197,6 +145,53 @@
               <p class="rs-cart-note"></p>
             </aside>
           </div>
+          <!-- Справочный прайс. В заказ на ремонт эти позиции не попадают. -->
+          <section id="iron-connect" class="ic-prices" aria-labelledby="ic-heading">
+            <h2 class="rs-ops__label" id="ic-heading">Тарифы IRON CONNECT</h2>
+            <p>Защищённое подключение к интернету через VPN по приглашению. Цена за все устройства на выбранный срок.</p>
+            <div class="ic-prices__cards">
+              <article class="rs-card">
+                <h3>1 устройство</h3>
+                <p class="rs-device-name">IRON CONNECT · VPN</p>
+                <ul class="rs-variants">
+                  <li><b>100 ₽</b><span class="rs-variant-name">1 месяц</span></li>
+                  <li><b>280 ₽</b><span class="rs-variant-name">3 месяца</span></li>
+                </ul>
+              </article>
+              <article class="rs-card">
+                <h3>2 устройства</h3>
+                <p class="rs-device-name">IRON CONNECT · VPN</p>
+                <ul class="rs-variants">
+                  <li><b>150 ₽</b><span class="rs-variant-name">1 месяц</span></li>
+                  <li><b>400 ₽</b><span class="rs-variant-name">3 месяца</span></li>
+                </ul>
+              </article>
+              <article class="rs-card">
+                <h3>3 устройства</h3>
+                <p class="rs-device-name">IRON CONNECT · VPN</p>
+                <ul class="rs-variants">
+                  <li><b>200 ₽</b><span class="rs-variant-name">1 месяц</span></li>
+                  <li><b>550 ₽</b><span class="rs-variant-name">3 месяца</span></li>
+                </ul>
+              </article>
+            </div>
+            <p class="ic-prices__status">Приём оплаты пока не открыт.</p>
+            <div class="ic-prices__terms">
+              <div><h3>Оплата и чек</h3>
+                <p>После запуска выберите срок и число устройств в личном кабинете. Оплатить подписку можно будет картой или через СБП на странице банка. Платёж разовый, без автосписаний. Электронный чек придёт на указанную почту.</p>
+              </div>
+              <div><h3>Получение доступа</h3>
+                <p>Подписка начнёт действовать, как только банк подтвердит оплату. В личном кабинете можно будет создать отдельную ссылку для каждого устройства.</p>
+              </div>
+              <div><h3>Поддержка и возврат</h3>
+                <p>Напишите на <a href="mailto:ironsapple@gmail.com">ironsapple@gmail.com</a>. Для проверки платежа укажите номер и дату заказа. Не присылайте данные карты, коды из СМС или ссылку на подписку.</p>
+              </div>
+            </div>
+            <div class="ic-prices__seller">
+              <div>ИП Овсепян Давид Валентинович · Россия, Сочи, ул. Московская, 5 · <a href="tel:+79288509404">+7 928 850-94-04</a></div>
+              <div><a href="kontakty.html">Реквизиты</a> · <a href="terms.html">Условия сайта</a> · <a href="privacy.html">Конфиденциальность</a></div>
+            </div>
+          </section>
           <div id="rs-quality" class="rs-quality"></div>
         </div>
       </div>
@@ -316,7 +311,7 @@
   <script defer src="js/config.js"></script>
   <script defer src="js/main.js"></script>
   <script defer src="js/motion.js?v=2026-10-30-1"></script>
-  <script defer src="js/repair-search.js?v=2026-11-09-4"></script>
+  <script defer src="js/repair-search.js?v=2026-12-21-2"></script>
   <script defer src="js/repair-extra.js?v=2026-08-19-3"></script>
   <script src="js/agent-chat.js?v=2026-11-13-voice-1" defer></script>
 </body>
