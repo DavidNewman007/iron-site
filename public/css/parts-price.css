@@ -1,0 +1,226 @@
+.shelf-page {
+  color: #f2efe9;
+  background: #171d25;
+}
+
+.shelf-frame {
+  width: min(100% - 3rem, 1540px);
+  margin-inline: auto;
+}
+
+.shelf-hero {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: clamp(330px, 30vw, 465px);
+  isolation: isolate;
+  background: #161e2a;
+  overflow: hidden;
+  border-bottom: 2px solid #ba915b;
+}
+
+.shelf-hero__image {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(79%, 1420px);
+  height: 100%;
+  object-fit: cover;
+  object-position: 55% 0%;
+  pointer-events: none;
+  z-index: -2;
+}
+
+.shelf-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #161e2a 25%, #161e2af2 34%, #161e2a20 67%, transparent 85%);
+}
+
+.shelf-hero__content {
+  padding-block: 34px 42px;
+}
+
+.shelf-back {
+  width: fit-content;
+  color: #e8bb82;
+}
+
+.shelf-hero h1 {
+  margin: .4em 0 .4em;
+  font: 600 clamp(2.4rem, 5vw, 4.65rem) / 1.06 var(--font-display);
+  letter-spacing: -.025em;
+}
+
+.shelf-hero p {
+  margin: 0 0 1.1em;
+  color: #e7dfd2;
+  line-height: 1.4;
+}
+
+.shelf-catalog {
+  padding-block: 30px 60px;
+}
+
+.shelf-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 16rem);
+  align-items: end;
+  gap: 16px;
+  max-width: 760px;
+}
+
+.shelf-tools label {
+  display: grid;
+  gap: 5px;
+  font-weight: 700;
+}
+
+.shelf-tools input,
+.shelf-tools select {
+  min-width: 0;
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  color: #f2efe9;
+  background: #222c38;
+  border: 1px solid #647080;
+  border-radius: 4px;
+  color-scheme: dark;
+  font: inherit;
+}
+
+.shelf-tools input::placeholder {
+  color: #c5c7cd;
+}
+
+.shelf-tools :focus-visible,
+.shelf-hero a:focus-visible {
+  outline: 2px solid #efbd7c;
+  outline-offset: 3px;
+}
+
+.shelf-status {
+  margin: 15px 0 22px;
+  color: #d3dae2;
+}
+
+.shelf-status[data-stale] {
+  color: #f1c48b;
+}
+
+.shelf-tables {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
+}
+
+.shelf-tables:not([data-all]) {
+  grid-template-columns: minmax(0, 740px);
+}
+
+.shelf-panel {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.shelf-group {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  color: #231f1b;
+  background: #fcfaf7;
+  border: 1px solid #111;
+}
+
+.shelf-group caption {
+  padding: 12px 11px;
+  text-align: left;
+  font: 600 1.15rem / 1.3 var(--font-display);
+  color: #f2e7d8;
+  background: #28374a;
+  border: 1px solid #111;
+  border-bottom: none;
+}
+
+.shelf-group th,
+.shelf-group td {
+  padding: 7px 9px;
+  border: 1px solid #222831;
+  line-height: 1.3;
+}
+
+.shelf-group th {
+  color: #f6f1e8;
+  background: #202b38;
+  text-align: left;
+  font-size: .89rem;
+}
+
+.shelf-group tbody tr:nth-child(even) {
+  background: #e9edf0;
+}
+
+.shelf-group th:nth-child(2) { width: 47px; }
+.shelf-group th:nth-child(3) { width: 93px; }
+
+.shelf-group :is(th, td):is(:nth-child(2), :nth-child(3)) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.shelf-price {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.shelf-detail {
+  display: block;
+  color: #4a5058;
+  font-size: .94rem;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+
+.shelf-future {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #111;
+  color: #384453;
+  background: #e9edf0;
+}
+
+@media (max-width: 1000px) {
+  .shelf-tables {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .shelf-frame {
+    width: calc(100% - 1.5rem);
+  }
+
+  .shelf-hero {
+    align-items: end;
+    min-height: 440px;
+  }
+
+  .shelf-hero__image {
+    width: 100%;
+    height: 65%;
+    object-position: 57% 33%;
+  }
+
+  .shelf-hero::before {
+    background: linear-gradient(0deg, #161e2a 24%, #161e2ae6 39%, #161e2a08 85%);
+  }
+
+  .shelf-hero__content { padding-block: 25px; }
+  .shelf-hero h1 { margin-block: .3em; }
+  .shelf-tools { grid-template-columns: 1fr; gap: 10px; }
+  .shelf-tables { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}

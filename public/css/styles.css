@@ -71,6 +71,19 @@ a:hover {
   margin-inline: auto;
 }
 
+/* Headings and controls should not highlight during a drag or quick tap. */
+:where(.site-header .main-nav, .lang-switch, .nav-toggle, .btn, .section-title, .section-sub,
+  main h1, main h2, main h3, .page-hero p, .hero-lead, .page-home > main,
+  .shelf-hero, .shelf-tools label, .shelf-group caption, .shelf-group thead) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+:where(input, textarea, [contenteditable="true"]) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 /* ——— Header ——— */
 .site-header {
   position: sticky;

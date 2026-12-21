@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; script-src 'self'; style-src 'self' https://fonts.bunny.net; font-src https://fonts.bunny.net; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Прайс запчастей Apple в наличии в Сочи | IRON SERVICE</title>
+  <meta name="description" content="Розничные цены и остатки деталей с полки IRON SERVICE в Сочи. Аккумуляторы iPhone, камеры, шлейфы и корпуса.">
+  <link rel="canonical" href="https://1iron.ru/zapchasti-prays.html">
+  <link rel="icon" href="assets/logo-icon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=oswald:400,600,700|pt-sans-narrow:400,700" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=2026-12-21-1">
+  <link rel="stylesheet" href="css/parts-price.css?v=2026-12-21-1">
+</head>
+<body class="shelf-page">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo-link">
+        <img src="assets/logo-horizontal.png" alt="IRON SERVICE" class="logo-img" width="180" height="48">
+      </a>
+      <a href="tel:+79288509404" class="header-phone">+7 928 850-94-04</a>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-label="Меню">Меню</button>
+      <nav class="main-nav" aria-label="Основное меню">
+        <ul>
+          <li><a href="index.html">Главная</a></li>
+          <li><a href="uslugi.html">Услуги</a></li>
+          <li><a href="garantiya.html">Гарантия</a></li>
+          <li><a href="magazin.html">Магазин</a></li>
+          <li><a href="zapchasti.html" aria-current="true">Запчасти</a></li>
+          <li><a href="articles.html">Статьи</a></li>
+          <li><a href="kontakty.html">Контакты</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="shelf-hero" aria-labelledby="shelf-title">
+      <img class="shelf-hero__image" src="assets/home/ded-moroz-20261205/poster.webp" alt="" width="1344" height="768" fetchpriority="high">
+      <div class="shelf-frame shelf-hero__content">
+        <a class="shelf-back" href="zapchasti.html">← Каталог запчастей</a>
+        <h1 id="shelf-title">Запчасти Apple<br>в наличии</h1>
+        <p>Розничные цены за деталь, без установки.<br>Сочи, ул. Московская, 5</p>
+        <a class="btn btn-primary" href="https://wa.me/79288509404">Отложить деталь в WhatsApp</a>
+      </div>
+    </section>
+
+    <section class="shelf-frame shelf-catalog" aria-label="Розничный прайс" id="shelf-catalog">
+      <div class="shelf-tools">
+        <label class="shelf-search">
+          Поиск по прайсу
+          <input id="shelf-search" type="search" placeholder="Например, iPhone 13 Pro или BOX" autocomplete="off">
+        </label>
+        <label class="shelf-category">
+          Раздел
+          <select id="shelf-category"></select>
+        </label>
+      </div>
+      <p class="shelf-status" id="shelf-status" role="status">Загружаем остатки склада…</p>
+      <div class="shelf-tables" id="shelf-tables"></div>
+      <noscript>Для просмотра текущих остатков включите JavaScript.</noscript>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom">
+      <a href="kontakty.html">IRON SERVICE · Сочи, ул. Московская, 5</a>
+      <p class="footer-legal"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+    </div>
+  </footer>
+
+  <script defer src="js/main.js"></script>
+  <script defer src="js/parts-price.js?v=2026-12-21-1"></script>
+</body>
+</html>
