@@ -13,7 +13,7 @@
   <link href="https://fonts.bunny.net/css?family=oswald:400,600,700|pt-sans-narrow:400,700" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css?v=2026-12-21-1">
   <link rel="stylesheet" href="css/home-ded-moroz.css?v=20261205-mobile">
-  <link rel="stylesheet" href="css/parts-price.css?v=2026-12-21-2">
+  <link rel="stylesheet" href="css/parts-price.css?v=2026-12-21-3">
 </head>
 <body class="shelf-page">
   <header class="site-header">
@@ -64,17 +64,14 @@
           Раздел
           <select id="shelf-category"></select>
         </label>
-        <label class="shelf-category">
-          Наличие
-          <select id="shelf-availability">
-            <option value="">Все позиции</option>
-            <option value="stock">В наличии</option>
-            <option value="order">Под заказ</option>
-          </select>
+        <label class="shelf-order-filter">
+          <input id="shelf-show-order" type="checkbox">
+          Показать позиции под заказ
         </label>
       </div>
       <p class="shelf-status" id="shelf-status" role="status">Загружаем остатки склада…</p>
-      <div class="shelf-tables" id="shelf-tables"></div>
+      <p class="shelf-scroll-hint">Прокрутите таблицу по горизонтали, чтобы увидеть исполнение и цвет.</p>
+      <div class="shelf-tables" id="shelf-tables" role="region" aria-label="Таблица запчастей" tabindex="0"></div>
       <noscript>Для просмотра текущих остатков включите JavaScript.</noscript>
     </section>
   </main>
@@ -87,7 +84,7 @@
   </footer>
 
   <script defer src="js/main.js"></script>
-  <script defer src="js/parts-price.js?v=2026-12-21-2"></script>
+  <script defer src="js/parts-price.js?v=2026-12-21-3"></script>
   <script defer src="js/home-ded-moroz-motion.js?v=20261205-mobile"></script>
   <script defer src="js/home-ded-moroz-snow.js?v=20261205-mobile"></script>
 </body>

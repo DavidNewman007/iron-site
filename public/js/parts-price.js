@@ -7,7 +7,7 @@
   if (!catalog) return;
   const search = catalog.querySelector("#shelf-search");
   const filter = catalog.querySelector("#shelf-category");
-  const availability = catalog.querySelector("#shelf-availability");
+  const showOrder = catalog.querySelector("#shelf-show-order");
   const status = catalog.querySelector("#shelf-status");
   const tables = catalog.querySelector("#shelf-tables");
   const collator = new Intl.Collator("ru", {numeric: true});
@@ -25,13 +25,13 @@
   ];
   let latest = null;
   let orderItems = null;
+  let orderLoading = false;
   let orderUnavailable = false;
   let stale = false;
   let request = null;
   let timer = null;
   let failures = 0;
   let previousIds = "";
-  let columnCapacity = 0;
 
   function node(tag, value = "", className = "") {
     const element = document.createElement(tag);
@@ -98,72 +98,54 @@
     return data;
   }
 
-  function groupTable(group, items) {
+  function priceTable(sections) {
     const table = node("table", "", "shelf-group");
-    table.append(node("caption", group.name));
+    table.append(node("caption", "Запчасти Apple", "visually-hidden"));
     const heading = node("tr");
-    for (const label of ["Деталь", "Наличие", "Цена, ₽"]) {
+    for (const label of ["Модель", "Наличие", "Цена, ₽", "Деталь", "Исполнение", "Цвет"]) {
       const th = node("th", label);
       th.scope = "col";
       heading.append(th);
     }
     table.createTHead().append(heading);
-    const body = table.createTBody();
-    if (!items.length) {
-      const cell = node("td", "Модели и цены добавим после поступления.", "shelf-future");
-      cell.colSpan = 3;
-      body.insertRow().append(cell);
-    }
-    for (const item of items) {
-      const tr = body.insertRow();
-      const description = node("td");
-      description.append(node("strong", item.model));
-      const detail = [
-        item.part === item.variant ? "" : item.part,
-        item.variant,
-        item.color,
-      ].filter(Boolean).join(" · ");
-      if (detail) description.append(node("span", detail, "shelf-detail"));
-      tr.append(description, node("td", item.order ? "Под заказ" : `${item.quantity} шт.`, item.order ? "shelf-order" : "shelf-in-stock"),
-        node("td", item.price === null ? "Уточнить" : rub.format(item.price), "shelf-price"));
+    for (const {group, items} of sections) {
+      const body = table.createTBody();
+      const groupHeader = node("th", group.name, "shelf-section-title");
+      groupHeader.colSpan = 6;
+      groupHeader.scope = "rowgroup";
+      body.insertRow().append(groupHeader);
+      if (!items.length) {
+        const cell = node("td", "Модели и цены добавим после поступления.", "shelf-future");
+        cell.colSpan = 6;
+        body.insertRow().append(cell);
+      }
+      for (const item of items) {
+        const tr = body.insertRow();
+        const model = node("th", item.model, "shelf-model");
+        model.scope = "row";
+        const part = node("td", item.part);
+        const variant = node("td", item.variant && normalize(item.variant) !== normalize(item.part) ? item.variant : "—");
+        const color = node("td", item.color || "—");
+        tr.append(model, node("td", item.order ? "Под заказ" : `${item.quantity} шт.`, item.order ? "shelf-order" : "shelf-in-stock"),
+          node("td", item.price === null ? "Уточнить" : rub.format(item.price), "shelf-price"), part, variant, color);
+      }
     }
     return table;
   }
 
-  function columnsForWidth() {
-    return Math.max(1, Math.floor((tables.clientWidth + 12) / 298));
-  }
-
-  function layoutGroups(sections) {
-    columnCapacity = columnsForWidth();
-    const emptyMacSections = sections.filter(({group, items}) => group.future && !items.length);
-    const withStock = sections.filter(section => !emptyMacSections.includes(section)).map(section => [section]);
-    if (emptyMacSections.length) withStock.push(emptyMacSections);
-    const count = Math.min(columnCapacity, Math.max(withStock.length, 1));
-    const panels = Array.from({length: count}, () => ({node: node("div", "", "shelf-panel"), weight: 0}));
-    withStock.forEach((batch, index) => {
-      const panel = panels[index] ?? panels.reduce((shortest, candidate) =>
-        candidate.weight < shortest.weight ? candidate : shortest);
-      for (const {group, items} of batch) {
-        panel.node.append(groupTable(group, items));
-        panel.weight += items.length + 2;
-      }
-    });
-    tables.style.setProperty("--shelf-columns", String(count));
-    tables.replaceChildren(...panels.filter(panel => panel.weight).map(panel => panel.node));
-  }
-
   function render() {
-    status.toggleAttribute("data-stale", stale || orderUnavailable);
-    if (!latest && !orderItems) {
-      if (stale || orderUnavailable) status.textContent = "Данные пока недоступны. Пробуем загрузить прайс.";
+    const ordersEnabled = showOrder.checked;
+    status.toggleAttribute("data-stale", stale || (ordersEnabled && orderUnavailable));
+    if (!latest && !(ordersEnabled && orderItems)) {
+      status.textContent = stale ? "Остатки пока недоступны. Пробуем загрузить прайс." : "Загружаем остатки склада…";
       return;
     }
     const liveItems = latest?.items ?? [];
-    const stockKeys = new Set(liveItems.map(itemKey));
-    const underOrder = (orderItems ?? []).filter(item => !stockKeys.has(itemKey(item)));
-    const itemsForMode = availability.value === "stock" ? liveItems :
-      availability.value === "order" ? underOrder : [...liveItems, ...underOrder];
+    let itemsForMode = liveItems;
+    if (ordersEnabled && orderItems) {
+      const stockKeys = new Set(liveItems.map(itemKey));
+      itemsForMode = [...liveItems, ...orderItems.filter(item => !stockKeys.has(itemKey(item)))];
+    }
     const cataloguedGroups = new Set(itemsForMode.map(category));
     const selected = filter.value;
     const terms = normalize(search.value).split(/\s+/).filter(Boolean);
@@ -190,11 +172,14 @@
         sections.push({group, items});
       }
     }
-    layoutGroups(sections);
+    const scrollLeft = tables.scrollLeft;
+    tables.replaceChildren(...(sections.length ? [priceTable(sections)] : []));
+    tables.scrollLeft = scrollLeft;
     const checked = latest ? time.format(new Date(latest.checkedAt)) + " МСК" : "";
     const summary = latest ? (stale ? `Остатки не обновились. Последняя проверка в ${checked}.` : `Остатки проверены в ${checked}.`) :
       (stale ? "Остатки склада временно недоступны." : "Проверяем остатки склада.");
-    const orderStatus = orderUnavailable ? " Часть прайса под заказ временно недоступна." : "";
+    const orderStatus = !ordersEnabled ? "" : orderLoading ? " Загружаем позиции под заказ." :
+      orderUnavailable ? " Часть прайса под заказ временно недоступна." : "";
     const empty = terms.length ? "По вашему запросу запчастей нет." :
       filter.value ? "В этом разделе пока нет позиций в наличии." : "На полке пока нет позиций в наличии.";
     const text = (matched.length ? `Позиций: ${matched.length}. ` : empty + " ") + summary + orderStatus;
@@ -202,14 +187,20 @@
   }
 
   async function loadOrderCatalog() {
+    if (orderItems || orderLoading) return;
+    orderLoading = true;
+    orderUnavailable = false;
+    render();
     try {
       const res = await fetch("data/parts.json", {signal: AbortSignal.timeout(12_000)});
       if (!res.ok) throw new Error("Каталог недоступен");
       orderItems = publicOrderCatalog(await res.json());
     } catch {
       orderUnavailable = true;
+    } finally {
+      orderLoading = false;
+      render();
     }
-    render();
   }
 
   async function refresh() {
@@ -239,14 +230,14 @@
 
   search.addEventListener("input", render);
   filter.addEventListener("change", render);
-  availability.addEventListener("change", render);
-  new ResizeObserver(() => {
-    if (columnsForWidth() !== columnCapacity) render();
-  }).observe(tables);
+  showOrder.addEventListener("change", () => {
+    if (showOrder.checked && !orderItems && !orderLoading) void loadOrderCatalog();
+    else render();
+  });
   document.addEventListener("visibilitychange", () => {
     clearTimeout(timer);
     if (!document.hidden) refresh();
   });
-  loadOrderCatalog();
+  if (showOrder.checked) void loadOrderCatalog();
   refresh();
 })();
