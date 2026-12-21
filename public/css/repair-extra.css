@@ -102,3 +102,17 @@
   text-underline-offset: 3px;
 }
 .rs-lead--extra a:hover { color: var(--cream); }
+
+/* На узких экранах длинная гарантия выталкивала кнопку за край страницы.
+   Подписи занимают следующие строки, цена остаётся напротив кнопки. */
+@media (max-width: 375px) {
+  #ceny .rs-variants li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    row-gap: .35rem;
+  }
+  #ceny .rs-variants .rs-add { grid-area: 1 / 2; }
+  #ceny .rs-variants span { grid-column: 1 / -1; justify-self: start; max-width: 100%; }
+  #ceny .rs-variants .rs-variant-name { white-space: normal; }
+}
