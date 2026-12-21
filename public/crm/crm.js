@@ -4377,14 +4377,12 @@
   async function approvalCommand(A,command){
     if(DEMO){A.record.command=command;return;}
     const record=A.record;
-    if(A.kind==='repair'){
-      const list=await approvalRows();
-      const latest=list.filter(x=>x.number===A.number&&(x.command?.kind||'repair')==='repair').at(-1);
-      if(S.approval!==A||latest?.id!==record.id||latest.sheetRow!==record.sheetRow||
-          JSON.stringify(latest.command)!==JSON.stringify(record.command)||
-          command.action==='send'&&!['ready','drafting'].includes(latest.agent?.state||'drafting')){
-        throw Object.assign(Error('Запрос уже изменился. Сверяем состояние перед отправкой.'),{changed:true});
-      }
+    const list=await approvalRows();
+    const latest=list.filter(x=>x.number===A.number&&(x.command?.kind||'repair')===A.kind).at(-1);
+    if(S.approval!==A||latest?.id!==record.id||latest.sheetRow!==record.sheetRow||
+        JSON.stringify(latest.command)!==JSON.stringify(record.command)||
+        command.action==='send'&&!approvalCanSubmit({...A,record:latest})){
+      throw Object.assign(Error('Запрос уже изменился. Сверяем состояние.'),{changed:true});
     }
     await approvalApi('/values/'+approvalRange('D'+record.sheetRow)+'?valueInputOption=RAW',{method:'PUT',body:JSON.stringify({values:[[JSON.stringify(command)]]})});
     record.command=command;
@@ -4432,7 +4430,7 @@
         for (const key of ['plan', 'note', 'autoStart', 'stage']) if (payload[key] != null) A.form[key] = payload[key];
         if (payload.total != null) A.form.total = String(payload.total);
         if (A.order.phones.includes(closed.command?.phone)) A.form.phone = closed.command.phone;
-        A.closedNote = `Прежний запрос${when ? ` от ${when}` : ""}: ${approvalClosedText[closed.agent.state]}. Создан новый черновик — проверьте план и сумму.`;
+        A.closedNote = `Прежний запрос${when ? ` от ${when}` : ""}: ${approvalClosedText[closed.agent.state]}. Создан новый черновик — ${kind==='password'?'проверьте получателя и текст.':'проверьте план и сумму.'}`;
         await newApproval(A);
       } else {
         // A ready draft can arrive before the first poll. Restore its form even
@@ -4470,13 +4468,13 @@
     const phone=A.form.phone,proposal=A.record?.agent?.proposal,rules=approvalRules();
     if(!A.record||!A.order.phones.includes(phone))return [];
     const known=proposal?.targetsByPhone?.[phone]??(phone===A.record.command.phone?proposal?.targets:undefined);
-    if(A.kind==='password')return proposal?known??rules.phoneTargets(phone):[];
     const direct=rules.phoneTargets(phone);
+    if(A.kind==='password'&&!proposal&&!approvalCanSubmit(A)&&!A.record.command.manual)return [];
     const targets=known?.length?[...known]:[...direct];
     // Позднее предложение не переключает выбранный владельцем способ доставки.
     const picked=direct.find(x=>x.address===A.form.address);
     if(picked&&(A.touched.address||A.record.command.payload)&&!targets.some(x=>x.address===picked.address))targets.push(picked);
-    if(rules.deliveryAddresses(targets,rules.bothChannels).length)targets.push({address:rules.bothChannels,label:'Telegram и WhatsApp'});
+    if(A.kind==='repair'&&rules.deliveryAddresses(targets,rules.bothChannels).length)targets.push({address:rules.bothChannels,label:'Telegram и WhatsApp'});
     return targets;
   }
   function applyApprovalProposal(A){
@@ -4491,7 +4489,7 @@
     const command=A.record?.command,agent=A.record?.agent||{};
     if(A.verifying||A.replaced||command?.action!=='draft')return false;
     if(agent.state==='ready')return agent.revision===command.revision;
-    return A.kind==='repair'&&command.kind==='repair'&&command.v===1&&command.revision===1&&
+    return command.kind===A.kind&&command.v===1&&command.revision===1&&
       (!agent.state||agent.state==='drafting')&&(agent.revision==null||agent.revision===1)&&
       !!command.expected&&!agent.sendIntentAt&&!agent.offer&&!agent.sentText&&!agent.receipt&&!agent.deliveries?.length;
   }
@@ -4561,7 +4559,8 @@
     try{
       const draft=A.record.command;
       const command={...draft,action:'send',basedOn:draft.revision,revision:draft.revision+1,payload:{...f,total},actor:S.email,queuedAt:new Date().toISOString()};
-      if(!password){command.phone=f.phone;if(A.record.agent?.state!=='ready')command.manual=true;}
+      command.phone=f.phone;
+      if(A.record.agent?.state!=='ready')command.manual=true;
       await approvalCommand(A,command);
       if(DEMO)A.record.agent={...A.record.agent,state:'awaiting',offer:{...f,total,addresses:[f.address]},sentAt:new Date().toISOString(),sentText:password?passwordPreview(A):approvalRules().message({id:A.record.id,number:A.number,device:A.order.device,...f,total})};
     }catch(e){
@@ -4588,9 +4587,10 @@
     else if(A.replaced)stateText='Открыт прежний запрос';
     else if(A.verifying)stateText='Проверяем, записалась ли команда отправки…';
     else if(action==='cancel'&&!terminal)stateText='Отменяем запрос…';
-    else if(A.sending)stateText=password?names.sending:'Сохраняем запрос на отправку…';
+    else if(A.sending)stateText='Сохраняем запрос на отправку…';
     else if(queued)stateText=approvalDelayed(A)?'Отправка задерживается. Запрос уже в очереди, повторно отправлять не нужно.':
-      password?names.sending:'Запрос в очереди. Перед отправкой агент проверит заказ и получателя.';
+      'Запрос в очереди. Перед отправкой агент проверит заказ и получателя.';
+    else if(password&&phase==='drafting'&&ready)stateText='Проверьте получателя, канал и сообщение.';
     else if(!password&&phase==='drafting'&&ready){
       stateText=f.plan.trim()&&approvalRules().amount(f.total)!=null
         ?'Проверьте получателя, работы и сумму. Ждать подсказки агента не нужно.'
@@ -4604,7 +4604,7 @@
     const priceChoices=agent.proposal?.prices||[],invalidTotal=!password&&f.total.trim()!==''&&total==null;
     // Почему «Отправить» серая — вслух, а не догадками (владелец 09.12: «форма не работает»).
     const blocking=[];
-    if(!ready&&!controls)blocking.push(password?'запрос кода ещё готовится':'обновите состояние черновика');
+    if(!ready&&!controls)blocking.push('обновите состояние черновика');
     if(!A.order.master)blocking.push('в заказе не назначен мастер');
     if(!A.order.phones.includes(f.phone))blocking.push('получатель не относится к этому заказу');
     if(!targets.some(x=>x.address===f.address))blocking.push('не выбран канал отправки');
