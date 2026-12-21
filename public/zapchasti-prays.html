@@ -5,14 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; script-src 'self'; style-src 'self' https://fonts.bunny.net; font-src https://fonts.bunny.net; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>Прайс запчастей Apple в наличии в Сочи | IRON SERVICE</title>
-  <meta name="description" content="Розничные цены и остатки деталей с полки IRON SERVICE в Сочи. Аккумуляторы iPhone, камеры, шлейфы и корпуса.">
+  <title>Полный прайс запчастей Apple в Сочи | IRON SERVICE</title>
+  <meta name="description" content="Таблица запчастей Apple в наличии и под заказ. Розничные цены, остатки в Сочи и поиск по моделям.">
   <link rel="canonical" href="https://1iron.ru/zapchasti-prays.html">
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.bunny.net">
   <link href="https://fonts.bunny.net/css?family=oswald:400,600,700|pt-sans-narrow:400,700" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css?v=2026-12-21-1">
-  <link rel="stylesheet" href="css/parts-price.css?v=2026-12-21-1">
+  <link rel="stylesheet" href="css/home-ded-moroz.css?v=20261205-mobile">
+  <link rel="stylesheet" href="css/parts-price.css?v=2026-12-21-2">
 </head>
 <body class="shelf-page">
   <header class="site-header">
@@ -37,12 +38,18 @@
   </header>
 
   <main>
-    <section class="shelf-hero" aria-labelledby="shelf-title">
-      <img class="shelf-hero__image" src="assets/home/ded-moroz-20261205/poster.webp" alt="" width="1344" height="768" fetchpriority="high">
+    <section class="home-hero shelf-hero" aria-labelledby="shelf-title">
+      <div class="home-hero__media--native shelf-hero__media" data-motion-manifest="assets/home/ded-moroz-20261205/motion.json">
+        <div class="winter-native-visual">
+          <img class="winter-native-still shelf-hero__image" src="assets/home/ded-moroz-20261205/poster.webp" alt="" width="1344" height="768" fetchpriority="high">
+          <canvas id="winter-native-frame" class="winter-native-frame" aria-hidden="true"></canvas>
+        </div>
+      </div>
+      <button class="winter-motion-toggle" type="button" hidden>Включить анимацию</button>
       <div class="shelf-frame shelf-hero__content">
         <a class="shelf-back" href="zapchasti.html">← Каталог запчастей</a>
-        <h1 id="shelf-title">Запчасти Apple<br>в наличии</h1>
-        <p>Розничные цены за деталь, без установки.<br>Сочи, ул. Московская, 5</p>
+        <h1 id="shelf-title">Запчасти Apple</h1>
+        <p>В наличии и под заказ. Цены за деталь без установки.</p>
         <a class="btn btn-primary" href="https://wa.me/79288509404">Отложить деталь в WhatsApp</a>
       </div>
     </section>
@@ -56,6 +63,14 @@
         <label class="shelf-category">
           Раздел
           <select id="shelf-category"></select>
+        </label>
+        <label class="shelf-category">
+          Наличие
+          <select id="shelf-availability">
+            <option value="">Все позиции</option>
+            <option value="stock">В наличии</option>
+            <option value="order">Под заказ</option>
+          </select>
         </label>
       </div>
       <p class="shelf-status" id="shelf-status" role="status">Загружаем остатки склада…</p>
@@ -72,6 +87,8 @@
   </footer>
 
   <script defer src="js/main.js"></script>
-  <script defer src="js/parts-price.js?v=2026-12-21-1"></script>
+  <script defer src="js/parts-price.js?v=2026-12-21-2"></script>
+  <script defer src="js/home-ded-moroz-motion.js?v=20261205-mobile"></script>
+  <script defer src="js/home-ded-moroz-snow.js?v=20261205-mobile"></script>
 </body>
 </html>
