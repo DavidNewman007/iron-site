@@ -79,6 +79,25 @@
   white-space: nowrap;
 }
 
+.parts-view-table {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: .35rem .7rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 7px;
+  color: var(--cream-dim);
+  font-size: .9rem;
+  user-select: none;
+}
+
+.parts-view-table:hover,
+.parts-view-table:focus-visible {
+  color: var(--cream);
+  border-color: var(--metal);
+  background: var(--surface-2);
+}
+
 .parts-chips {
   display: flex;
   flex-wrap: wrap;
@@ -310,36 +329,5 @@
 @media (max-width: 640px) {
   .parts-filter--nested {
     padding-left: 0.55rem;
-  }
-}
-.parts-price-entry {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 18px;
-  margin-bottom: 20px;
-  padding: 14px 18px;
-  border: 1px solid #6c5841;
-  background: #2b2321;
-}
-
-.parts-price-entry strong,
-.parts-price-entry span {
-  display: block;
-}
-
-.parts-price-entry strong {
-  color: #f5e6ca;
-  font: 600 1.25rem var(--font-display);
-}
-
-.parts-price-entry span {
-  color: #d3c7b5;
-}
-
-@media (max-width: 650px) {
-  .parts-price-entry {
-    display: grid;
-    gap: 8px;
   }
 }
