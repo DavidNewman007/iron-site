@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-20T13:07:58.438Z",
-  "count": 3020,
+  "generated_at": "2026-12-21T16:24:56.938Z",
+  "count": 3025,
   "byId": {
     "xiaomi-15-5g-12-256-green-европа-s3-53000": {
       "url": "hybrid-products/xiaomi/xiaomi-15-5g-12-256-green-s3-53000.html",
@@ -24161,6 +24161,46 @@
       "name": "Poco F8 Ultra 16/512 Black",
       "warehouse": "(S3)",
       "price": 67500
+    },
+    "xiaomi-17t-pro-12-256-deep-violet-европа-s3-62100": {
+      "url": "hybrid-products/xiaomi/xiaomi-17t-pro-12-256-deep-violet-s3-62100.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17t-pro-12-256-deep-violet-s3-62100.html",
+      "cover": "assets/product-images/3e10e6fbfeeb4f0f36061f53.jpg",
+      "name": "Xiaomi 17T Pro 12/256 Deep Violet",
+      "warehouse": "(S3)",
+      "price": 62100
+    },
+    "redmi-note-17-8-256-black-nfc-европа-s3-26000": {
+      "url": "hybrid-products/xiaomi/redmi-note-17-8-256-black-nfc-s3-26000.html",
+      "url_en": "en/hybrid-products/xiaomi/redmi-note-17-8-256-black-nfc-s3-26000.html",
+      "cover": "assets/product-images/bc7ab43bb08f05a73393318c.jpg",
+      "name": "Redmi Note 17 8/256 Black (NFC)",
+      "warehouse": "(S3)",
+      "price": 26000
+    },
+    "redmi-note-17-8-256-purple-nfc-европа-s3-26000": {
+      "url": "hybrid-products/xiaomi/redmi-note-17-8-256-purple-nfc-s3-26000.html",
+      "url_en": "en/hybrid-products/xiaomi/redmi-note-17-8-256-purple-nfc-s3-26000.html",
+      "cover": "assets/product-images/ac307f838a17a9986af3c24e.jpg",
+      "name": "Redmi Note 17 8/256 Purple (NFC)",
+      "warehouse": "(S3)",
+      "price": 26000
+    },
+    "poco-x8-pro-max-12-256-blue-европа-s3-47200": {
+      "url": "hybrid-products/xiaomi/poco-x8-pro-max-12-256-blue-s3-47200.html",
+      "url_en": "en/hybrid-products/xiaomi/poco-x8-pro-max-12-256-blue-s3-47200.html",
+      "cover": "assets/product-images/82ede873a3cb6ff4cd6106ca.jpg",
+      "name": "Poco X8 Pro Max 12/256 Blue",
+      "warehouse": "(S3)",
+      "price": 47200
+    },
+    "poco-x8-pro-max-12-512-black-европа-s3-51500": {
+      "url": "hybrid-products/xiaomi/poco-x8-pro-max-12-512-black-s3-51500.html",
+      "url_en": "en/hybrid-products/xiaomi/poco-x8-pro-max-12-512-black-s3-51500.html",
+      "cover": "assets/product-images/0f1ddf0824581024c8868b36.jpg",
+      "name": "Poco X8 Pro Max 12/512 Black",
+      "warehouse": "(S3)",
+      "price": 51500
     }
   }
 }

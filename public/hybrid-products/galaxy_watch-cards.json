@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-20T13:07:58.234Z",
-  "count": 597,
+  "generated_at": "2026-12-21T16:24:56.642Z",
+  "count": 599,
   "byId": {
     "watch-8-40mm-graphite-оаэ-s2-18800": {
       "url": "hybrid-products/galaxy_watch/watch-8-40mm-graphite-s2-18800.html",
@@ -4777,6 +4777,22 @@
       "name": "Galaxy Watch Ultra 2 47 LTE Silver",
       "warehouse": "(S3)",
       "price": 39900
+    },
+    "galaxy-watch-8-40-graphite-оаэ-s3-19000": {
+      "url": "hybrid-products/galaxy_watch/galaxy-watch-8-40-graphite-s3-19000.html",
+      "url_en": "en/hybrid-products/galaxy_watch/galaxy-watch-8-40-graphite-s3-19000.html",
+      "cover": "assets/product-images/4857eb39d797e9b115a80d83.jpg",
+      "name": "Galaxy Watch 8 40 Graphite",
+      "warehouse": "(S3)",
+      "price": 19000
+    },
+    "galaxy-watch-9-44-silver-оаэ-s3-25600": {
+      "url": "hybrid-products/galaxy_watch/galaxy-watch-9-44-silver-s3-25600.html",
+      "url_en": "en/hybrid-products/galaxy_watch/galaxy-watch-9-44-silver-s3-25600.html",
+      "cover": "assets/product-images/e40eeb7dc0db00447e564286.jpg",
+      "name": "Galaxy Watch 9 44 Silver",
+      "warehouse": "(S3)",
+      "price": 25600
     }
   }
 }
