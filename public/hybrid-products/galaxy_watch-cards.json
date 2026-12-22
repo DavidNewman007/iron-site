@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-21T16:24:56.642Z",
-  "count": 599,
+  "generated_at": "2026-12-22T14:59:05.623Z",
+  "count": 601,
   "byId": {
     "watch-8-40mm-graphite-оаэ-s2-18800": {
       "url": "hybrid-products/galaxy_watch/watch-8-40mm-graphite-s2-18800.html",
@@ -4793,6 +4793,22 @@
       "name": "Galaxy Watch 9 44 Silver",
       "warehouse": "(S3)",
       "price": 25600
+    },
+    "watch-8-classic-46mm-white-оаэ-s2-24900": {
+      "url": "hybrid-products/galaxy_watch/watch-8-classic-46mm-white-s2-24900.html",
+      "url_en": "en/hybrid-products/galaxy_watch/watch-8-classic-46mm-white-s2-24900.html",
+      "cover": "assets/product-images/6bb59bb70eaa4aa34db94571.jpeg",
+      "name": "Watch 8 Classic 46mm White",
+      "warehouse": "(S2)",
+      "price": 24900
+    },
+    "watch-9-44mm-silver-оаэ-s2-25400": {
+      "url": "hybrid-products/galaxy_watch/watch-9-44mm-silver-s2-25400.html",
+      "url_en": "en/hybrid-products/galaxy_watch/watch-9-44mm-silver-s2-25400.html",
+      "cover": "assets/product-images/e40eeb7dc0db00447e564286.jpg",
+      "name": "Watch 9 44mm Silver",
+      "warehouse": "(S2)",
+      "price": 25400
     }
   }
 }

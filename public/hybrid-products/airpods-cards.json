@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-21T16:24:56.184Z",
-  "count": 809,
+  "generated_at": "2026-12-22T14:59:05.254Z",
+  "count": 811,
   "byId": {
     "-airpods-4-mxp63-s1-10800": {
       "url": "hybrid-products/airpods/airpods-4-mxp63-s1-10800.html",
@@ -6472,6 +6472,22 @@
       "cover": "assets/product-images/b971cee99de17a92f4f0ca43.jpg",
       "name": "🔈AirPods 5 Wireless",
       "warehouse": "(S2)",
+      "price": 17400
+    },
+    "airpods-5-s5-15100": {
+      "url": "hybrid-products/airpods/airpods-5-s5-15100.html",
+      "url_en": "en/hybrid-products/airpods/airpods-5-s5-15100.html",
+      "cover": "assets/product-images/b971cee99de17a92f4f0ca43.jpg",
+      "name": "AirPods 5",
+      "warehouse": "(S5)",
+      "price": 15100
+    },
+    "airpods-5-wireless-s5-17400": {
+      "url": "hybrid-products/airpods/airpods-5-wireless-s5-17400.html",
+      "url_en": "en/hybrid-products/airpods/airpods-5-wireless-s5-17400.html",
+      "cover": "assets/product-images/b971cee99de17a92f4f0ca43.jpg",
+      "name": "AirPods 5 Wireless",
+      "warehouse": "(S5)",
       "price": 17400
     }
   }

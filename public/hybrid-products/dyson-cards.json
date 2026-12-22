@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-21T16:24:56.579Z",
-  "count": 1400,
+  "generated_at": "2026-12-22T14:59:05.573Z",
+  "count": 1401,
   "byId": {
     "-hs08-jasper-plum-s2-45900": {
       "url": "hybrid-products/dyson/hs08-jasper-plum-s2-45900.html",
@@ -11201,6 +11201,14 @@
       "name": "👱‍♀️HD17 R Pro Jasper Plum",
       "warehouse": "(S2)",
       "price": 37400
+    },
+    "-airsmooth-ceramic-pink-rose-gold-s2-36400": {
+      "url": "hybrid-products/dyson/airsmooth-ceramic-pink-rose-gold-s2-36400.html",
+      "url_en": "en/hybrid-products/dyson/airsmooth-ceramic-pink-rose-gold-s2-36400.html",
+      "cover": "assets/product-images/e3802975b553f677701e42e1.jpg",
+      "name": "👱‍♀️ Airsmooth, Ceramic Pink/Rose Gold",
+      "warehouse": "(S2)",
+      "price": 36400
     }
   }
 }
