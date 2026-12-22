@@ -133,7 +133,7 @@
   if (connectSection) {
     groupsNav.classList.add("rs-groups--connect");
     groupsNav.setAttribute("aria-label", "Услуги");
-    GROUPS.push({ id: "iron-connect", ru: "IRON CONNECT", hintRu: "VPN · 1 или 3 месяца", icon: "shield", fams: [] });
+    GROUPS.push({ id: "iron-connect", ru: "IRON CONNECT", hintRu: "VPN · 1, 2 или 3 мес.", icon: "shield", fams: [] });
   }
   var ICONS = {
     shield: '<path d="M12 2.5 20 6v5c0 5-3.1 8.6-8 10.5C7.1 19.6 4 16 4 11V6Z"/><path d="m8.7 11.8 2.2 2.3 4.6-4.8"/>',
