@@ -75,6 +75,26 @@
   }
   window.addEventListener("message", function(e) {
     if (!frame || e.origin !== target.origin || e.source !== frame.contentWindow || e.data?.scope !== scope) return;
+    if (e.data.type === "iron-open" && scope === "connect") {
+      // Only a short-lived browser hand-off or one of two public store pages.
+      // Never forward a user-provided destination, session or subscription URL.
+      const {app, ticket} = e.data;
+      if (!["Happ", "INCY", "Karing", "OneXray"].includes(app)) return;
+      const stores = {
+        Karing: "https://apps.apple.com/ru/app/karing/id6472431552",
+        OneXray: "https://apps.apple.com/ru/app/onexray/id6745748773"
+      };
+      const link = ticket === undefined ? stores[app] :
+        typeof ticket === "string" && /^[\w-]{32}$/.test(ticket)
+          ? target.origin + "/open.html#" + app + "." + ticket : null;
+      if (link) {
+        try {
+          if (window.WebApp?.openLink) window.WebApp.openLink(link);
+          else window.open(link, "_blank", "noopener,noreferrer");
+        } catch { /* The cabinet also offers local copy and QR. */ }
+      }
+      return;
+    }
     if (e.data.type === "iron-ready") {
       clearTimeout(slow);
       authorize();
