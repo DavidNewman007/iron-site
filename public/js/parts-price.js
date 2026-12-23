@@ -102,7 +102,7 @@
     const table = node("table", "", "shelf-group");
     table.append(node("caption", "Запчасти Apple", "visually-hidden"));
     const heading = node("tr");
-    for (const label of ["Модель", "Наличие", "Цена, ₽", "Деталь", "Исполнение", "Цвет"]) {
+    for (const label of ["Запчасть и модель", "Наличие", "Цена, ₽"]) {
       const th = node("th", label);
       th.scope = "col";
       heading.append(th);
@@ -111,23 +111,34 @@
     for (const {group, items} of sections) {
       const body = table.createTBody();
       const groupHeader = node("th", group.name, "shelf-section-title");
-      groupHeader.colSpan = 6;
+      groupHeader.colSpan = 3;
       groupHeader.scope = "rowgroup";
       body.insertRow().append(groupHeader);
       if (!items.length) {
         const cell = node("td", "Модели и цены добавим после поступления.", "shelf-future");
-        cell.colSpan = 6;
+        cell.colSpan = 3;
         body.insertRow().append(cell);
       }
+      const variants = new Map();
       for (const item of items) {
-        const tr = body.insertRow();
-        const model = node("th", item.model, "shelf-model");
-        model.scope = "row";
-        const part = node("td", item.part);
-        const variant = node("td", item.variant && normalize(item.variant) !== normalize(item.part) ? item.variant : "—");
-        const color = node("td", item.color || "—");
-        tr.append(model, node("td", item.order ? "Под заказ" : `${item.quantity} шт.`, item.order ? "shelf-order" : "shelf-in-stock"),
-          node("td", item.price === null ? "Уточнить" : rub.format(item.price), "shelf-price"), part, variant, color);
+        const variant = item.variant && normalize(item.variant) !== normalize(item.part) ? item.variant.trim() : "Другие варианты";
+        if (!variants.has(variant)) variants.set(variant, []);
+        variants.get(variant).push(item);
+      }
+      for (const [variant, variantItems] of variants) {
+        const subheading = node("th", variant, "shelf-variant-title");
+        subheading.colSpan = 3;
+        subheading.scope = "rowgroup";
+        body.insertRow().append(subheading);
+        for (const item of variantItems) {
+          const tr = body.insertRow();
+          const color = group.key === "battery" || group.key === "mac-battery" ? "" : item.color;
+          const name = [item.part, item.model, color].filter(Boolean).join(" · ");
+          const model = node("th", name, "shelf-model");
+          model.scope = "row";
+          tr.append(model, node("td", item.order ? "Под заказ" : `${item.quantity} шт.`, item.order ? "shelf-order" : "shelf-in-stock"),
+            node("td", item.price === null ? "Уточнить" : rub.format(item.price), "shelf-price"));
+        }
       }
     }
     return table;
