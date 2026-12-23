@@ -99,26 +99,11 @@
   }
 
   function priceTable(sections) {
-    const table = node("table", "", "shelf-group");
-    table.append(node("caption", "Запчасти Apple", "visually-hidden"));
-    const heading = node("tr");
-    for (const label of ["Запчасть и модель", "Наличие", "Цена, ₽"]) {
-      const th = node("th", label);
-      th.scope = "col";
-      heading.append(th);
-    }
-    table.createTHead().append(heading);
+    // Split consecutive positions evenly; repeat headings whenever a group continues
+    // in the next column, so the variant and part type remain unambiguous.
+    const entries = [];
     for (const {group, items} of sections) {
-      const body = table.createTBody();
-      const groupHeader = node("th", group.name, "shelf-section-title");
-      groupHeader.colSpan = 3;
-      groupHeader.scope = "rowgroup";
-      body.insertRow().append(groupHeader);
-      if (!items.length) {
-        const cell = node("td", "Модели и цены добавим после поступления.", "shelf-future");
-        cell.colSpan = 3;
-        body.insertRow().append(cell);
-      }
+      if (!items.length) entries.push({group, future: true});
       const variants = new Map();
       for (const item of items) {
         const variant = item.variant && normalize(item.variant) !== normalize(item.part) ? item.variant.trim() : "Другие варианты";
@@ -126,22 +111,74 @@
         variants.get(variant).push(item);
       }
       for (const [variant, variantItems] of variants) {
-        const subheading = node("th", variant, "shelf-variant-title");
-        subheading.colSpan = 3;
-        subheading.scope = "rowgroup";
-        body.insertRow().append(subheading);
-        for (const item of variantItems) {
-          const tr = body.insertRow();
-          const color = group.key === "battery" || group.key === "mac-battery" ? "" : item.color;
-          const name = [item.part, item.model, color].filter(Boolean).join(" · ");
-          const model = node("th", name, "shelf-model");
-          model.scope = "row";
-          tr.append(model, node("td", item.order ? "Под заказ" : `${item.quantity} шт.`, item.order ? "shelf-order" : "shelf-in-stock"),
-            node("td", item.price === null ? "Уточнить" : rub.format(item.price), "shelf-price"));
-        }
+        for (const item of variantItems) entries.push({group, variant, item});
       }
     }
-    return table;
+    const width = tables.clientWidth || tables.parentElement.clientWidth;
+    const count = Math.max(1, Math.min(entries.length || 1, Math.floor((width + 10) / 250)));
+    function weight(entry, previous) {
+      let result = entry.future ? 2 : 1 + Math.max(0, Math.ceil(([entry.item.part, entry.item.model, entry.item.color].join(" ").length - 27) / 22)) * .7;
+      if (!previous || previous.group.key !== entry.group.key) result += 1.4;
+      if (!entry.future && (!previous || previous.group.key !== entry.group.key || previous.variant !== entry.variant)) result += 1.2;
+      return result;
+    }
+    const grid = node("div", "", "shelf-columns");
+    let start = 0;
+    for (let column = 0; column < count && start < entries.length; column++) {
+      const remainingColumns = count - column;
+      const remaining = entries.slice(start);
+      const target = remaining.reduce((sum, entry, i) => sum + weight(entry, remaining[i - 1]), 0) / remainingColumns;
+      let end = start, used = 0;
+      while (end < entries.length - (remainingColumns - 1)) {
+        const next = weight(entries[end], end === start ? null : entries[end - 1]);
+        if (end > start && used + next > target && Math.abs(used - target) <= Math.abs(used + next - target)) break;
+        used += next;
+        end++;
+      }
+      const table = node("table", "", "shelf-group");
+      table.append(node("caption", "Запчасти Apple", "visually-hidden"));
+      const heading = node("tr");
+      for (const label of ["Запчасть и модель", "Наличие", "Цена, ₽"]) {
+        const th = node("th", label);
+        th.scope = "col";
+        heading.append(th);
+      }
+      table.createTHead().append(heading);
+      let body, currentGroup, currentVariant;
+      for (const entry of entries.slice(start, end)) {
+        if (entry.group.key !== currentGroup) {
+          body = table.createTBody();
+          const header = node("th", entry.group.name, "shelf-section-title");
+          header.colSpan = 3;
+          header.scope = "rowgroup";
+          body.insertRow().append(header);
+          currentGroup = entry.group.key;
+          currentVariant = null;
+        }
+        if (entry.future) {
+          const cell = node("td", "Модели и цены добавим после поступления.", "shelf-future");
+          cell.colSpan = 3;
+          body.insertRow().append(cell);
+          continue;
+        }
+        if (entry.variant !== currentVariant) {
+          const header = node("th", entry.variant, "shelf-variant-title");
+          header.colSpan = 3;
+          body.insertRow().append(header);
+          currentVariant = entry.variant;
+        }
+        const item = entry.item;
+        const color = entry.group.key === "battery" || entry.group.key === "mac-battery" ? "" : item.color;
+        const name = [item.part, item.model, color].filter(Boolean).join(" · ");
+        const model = node("th", name, "shelf-model");
+        model.scope = "row";
+        body.insertRow().append(model, node("td", item.order ? "Под заказ" : `${item.quantity} шт.`, item.order ? "shelf-order" : "shelf-in-stock"),
+          node("td", item.price === null ? "Уточнить" : rub.format(item.price), "shelf-price"));
+      }
+      grid.append(table);
+      start = end;
+    }
+    return grid;
   }
 
   function render() {
@@ -244,6 +281,11 @@
   showOrder.addEventListener("change", () => {
     if (showOrder.checked && !orderItems && !orderLoading) void loadOrderCatalog();
     else render();
+  });
+  let resizeTimer;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(render, 150);
   });
   document.addEventListener("visibilitychange", () => {
     clearTimeout(timer);
