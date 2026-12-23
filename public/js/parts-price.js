@@ -99,8 +99,7 @@
   }
 
   function priceTable(sections) {
-    // Split consecutive positions evenly; repeat headings whenever a group continues
-    // in the next column, so the variant and part type remain unambiguous.
+    // Keep each category and variant together when distributing columns.
     const entries = [];
     for (const {group, items} of sections) {
       if (!items.length) entries.push({group, future: true});
@@ -114,23 +113,30 @@
         for (const item of variantItems) entries.push({group, variant, item});
       }
     }
+    const blocks = [];
+    for (const entry of entries) {
+      const previous = blocks.at(-1);
+      if (!entry.future && previous && !previous[0].future &&
+          previous[0].group.key === entry.group.key && previous[0].variant === entry.variant) {
+        previous.push(entry);
+      } else {
+        blocks.push([entry]);
+      }
+    }
     const width = tables.clientWidth || tables.parentElement.clientWidth;
-    const count = Math.max(1, Math.min(entries.length || 1, Math.floor((width + 10) / 250)));
-    function weight(entry, previous) {
-      let result = entry.future ? 2 : 1 + Math.max(0, Math.ceil(([entry.item.part, entry.item.model, entry.item.color].join(" ").length - 27) / 22)) * .7;
-      if (!previous || previous.group.key !== entry.group.key) result += 1.4;
-      if (!entry.future && (!previous || previous.group.key !== entry.group.key || previous.variant !== entry.variant)) result += 1.2;
-      return result;
+    const count = Math.max(1, Math.min(blocks.length || 1, Math.floor((width + 10) / 250)));
+    function weight(block) {
+      return 2.6 + block.reduce((sum, entry) => sum + (entry.future ? 2 :
+        1 + Math.max(0, Math.ceil(([entry.item.part, entry.item.model, entry.item.color].join(" ").length - 27) / 22)) * .7), 0);
     }
     const grid = node("div", "", "shelf-columns");
     let start = 0;
-    for (let column = 0; column < count && start < entries.length; column++) {
+    for (let column = 0; column < count && start < blocks.length; column++) {
       const remainingColumns = count - column;
-      const remaining = entries.slice(start);
-      const target = remaining.reduce((sum, entry, i) => sum + weight(entry, remaining[i - 1]), 0) / remainingColumns;
+      const target = blocks.slice(start).reduce((sum, block) => sum + weight(block), 0) / remainingColumns;
       let end = start, used = 0;
-      while (end < entries.length - (remainingColumns - 1)) {
-        const next = weight(entries[end], end === start ? null : entries[end - 1]);
+      while (end < blocks.length - (remainingColumns - 1)) {
+        const next = weight(blocks[end]);
         if (end > start && used + next > target && Math.abs(used - target) <= Math.abs(used + next - target)) break;
         used += next;
         end++;
@@ -145,7 +151,7 @@
       }
       table.createTHead().append(heading);
       let body, currentGroup, currentVariant;
-      for (const entry of entries.slice(start, end)) {
+      for (const entry of blocks.slice(start, end).flat()) {
         if (entry.group.key !== currentGroup) {
           body = table.createTBody();
           const header = node("th", entry.group.name, "shelf-section-title");
