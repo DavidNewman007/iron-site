@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-23T14:42:46.239Z",
-  "count": 811,
+  "generated_at": "2026-12-24T14:42:10.501Z",
+  "count": 812,
   "byId": {
     "-airpods-4-mxp63-s1-10800": {
       "url": "hybrid-products/airpods/airpods-4-mxp63-s1-10800.html",
@@ -6489,6 +6489,14 @@
       "name": "AirPods 5 Wireless",
       "warehouse": "(S5)",
       "price": 17400
+    },
+    "-airpods-5-wireless-case-mkft4-s1-17000": {
+      "url": "hybrid-products/airpods/airpods-5-wireless-case-mkft4-s1-17000.html",
+      "url_en": "en/hybrid-products/airpods/airpods-5-wireless-case-mkft4-s1-17000.html",
+      "cover": "assets/product-images/b971cee99de17a92f4f0ca43.jpg",
+      "name": "🎧 AirPods 5 (Wireless case) MKFT4",
+      "warehouse": "(S1)",
+      "price": 17000
     }
   }
 }

@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-23T14:42:45.721Z",
-  "count": 2098,
+  "generated_at": "2026-12-24T14:42:10.069Z",
+  "count": 2107,
   "byId": {
     "ipad-11-a16-wi-fi-128gb-blue-j-a-япония-s1-31600": {
       "url": "hybrid-products/ipad/ipad-11-a16-wi-fi-128gb-blue-j-a-s1-31600.html",
@@ -16785,6 +16785,78 @@
       "name": "iPad Air 11 256Gb Wi-Fi Gray",
       "warehouse": "(S5)",
       "price": 84500
+    },
+    "ipad-11-128-blue-wi-fi-сша-s3-45100": {
+      "url": "hybrid-products/ipad/ipad-11-128-blue-wi-fi-s3-45100.html",
+      "url_en": "en/hybrid-products/ipad/ipad-11-128-blue-wi-fi-s3-45100.html",
+      "cover": "assets/product-images/78c2bd95ca973a781df329e3.jpg",
+      "name": "iPad 11 128 Blue Wi-Fi",
+      "warehouse": "(S3)",
+      "price": 45100
+    },
+    "ipad-11-128-yellow-wi-fi-сша-s3-49600": {
+      "url": "hybrid-products/ipad/ipad-11-128-yellow-wi-fi-s3-49600.html",
+      "url_en": "en/hybrid-products/ipad/ipad-11-128-yellow-wi-fi-s3-49600.html",
+      "cover": "assets/product-images/12ab0e68554cce9cf2f0341c.jpg",
+      "name": "iPad 11 128 Yellow Wi-Fi",
+      "warehouse": "(S3)",
+      "price": 49600
+    },
+    "ipad-11-256-silver-lte-сша-s3-74900": {
+      "url": "hybrid-products/ipad/ipad-11-256-silver-lte-s3-74900.html",
+      "url_en": "en/hybrid-products/ipad/ipad-11-256-silver-lte-s3-74900.html",
+      "cover": "assets/product-images/c730d9d0bbf9ca857d06f4ea.jpeg",
+      "name": "iPad 11 256 Silver LTE",
+      "warehouse": "(S3)",
+      "price": 74900
+    },
+    "ipad-11-256-blue-wi-fi-сша-s3-55400": {
+      "url": "hybrid-products/ipad/ipad-11-256-blue-wi-fi-s3-55400.html",
+      "url_en": "en/hybrid-products/ipad/ipad-11-256-blue-wi-fi-s3-55400.html",
+      "cover": "assets/product-images/78c2bd95ca973a781df329e3.jpg",
+      "name": "iPad 11 256 Blue Wi-Fi",
+      "warehouse": "(S3)",
+      "price": 55400
+    },
+    "ipad-11-256-pink-wi-fi-сша-s3-65400": {
+      "url": "hybrid-products/ipad/ipad-11-256-pink-wi-fi-s3-65400.html",
+      "url_en": "en/hybrid-products/ipad/ipad-11-256-pink-wi-fi-s3-65400.html",
+      "cover": "assets/product-images/106bcc4b2cba9216a4ff8d4b.jpg",
+      "name": "iPad 11 256 Pink Wi-Fi",
+      "warehouse": "(S3)",
+      "price": 65400
+    },
+    "ipad-11-256-silver-wi-fi-сша-s3-57100": {
+      "url": "hybrid-products/ipad/ipad-11-256-silver-wi-fi-s3-57100.html",
+      "url_en": "en/hybrid-products/ipad/ipad-11-256-silver-wi-fi-s3-57100.html",
+      "cover": "assets/product-images/583a2d3c9183b1410db105a8.jpg",
+      "name": "iPad 11 256 Silver Wi-Fi",
+      "warehouse": "(S3)",
+      "price": 57100
+    },
+    "ipad-11-512-yellow-wi-fi-сша-s3-76000": {
+      "url": "hybrid-products/ipad/ipad-11-512-yellow-wi-fi-s3-76000.html",
+      "url_en": "en/hybrid-products/ipad/ipad-11-512-yellow-wi-fi-s3-76000.html",
+      "cover": "assets/product-images/12ab0e68554cce9cf2f0341c.jpg",
+      "name": "iPad 11 512 Yellow Wi-Fi",
+      "warehouse": "(S3)",
+      "price": 76000
+    },
+    "ipad-air-11-m4-256-purple-lte-сша-s3-108800": {
+      "url": "hybrid-products/ipad/ipad-air-11-m4-256-purple-lte-s3-108800.html",
+      "url_en": "en/hybrid-products/ipad/ipad-air-11-m4-256-purple-lte-s3-108800.html",
+      "cover": "assets/product-images/8b357a62903e91255c4ee3fd.jpg",
+      "name": "iPad Air 11 M4 256 Purple LTE",
+      "warehouse": "(S3)",
+      "price": 108800
+    },
+    "ipad-air-11-m4-256-starlight-lte-сша-s3-108800": {
+      "url": "hybrid-products/ipad/ipad-air-11-m4-256-starlight-lte-s3-108800.html",
+      "url_en": "en/hybrid-products/ipad/ipad-air-11-m4-256-starlight-lte-s3-108800.html",
+      "cover": "assets/product-images/9864395f4771c71fc12d4aab.jpg",
+      "name": "iPad Air 11 M4 256 Starlight LTE",
+      "warehouse": "(S3)",
+      "price": 108800
     }
   }
 }
