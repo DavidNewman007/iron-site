@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-24T14:42:10.195Z",
-  "count": 2253,
+  "generated_at": "2026-12-25T14:45:08.883Z",
+  "count": 2255,
   "byId": {
     "macbook-neo-13-a18-pro-8-256gb-indigo-mhff4-hn-a-индия-s1-54500": {
       "url": "hybrid-products/macbook/macbook-neo-13-a18-pro-8-256gb-indigo-mhff4-hn-a-s1-54500.html",
@@ -18025,6 +18025,22 @@
       "name": "MacBook Air 13 M5 16+ 512Gb Silver MDHH4",
       "warehouse": "(S2)",
       "price": 119300
+    },
+    "macbook-neo-13-a18-pro-8-256gb-citrus-mhfd4-сша-s2-66900": {
+      "url": "hybrid-products/macbook/macbook-neo-13-a18-pro-8-256gb-citrus-mhfd4-s2-66900.html",
+      "url_en": "en/hybrid-products/macbook/macbook-neo-13-a18-pro-8-256gb-citrus-mhfd4-s2-66900.html",
+      "cover": "assets/product-images/4a14b953281f08b68c55b0ae.jpg",
+      "name": "MacBook Neo 13 A18 Pro 8+ 256Gb Citrus MHFD4",
+      "warehouse": "(S2)",
+      "price": 66900
+    },
+    "macbook-neo-13-a18-pro-8-256gb-silve-mhfa4-сша-s2-68400": {
+      "url": "hybrid-products/macbook/macbook-neo-13-a18-pro-8-256gb-silve-mhfa4-s2-68400.html",
+      "url_en": "en/hybrid-products/macbook/macbook-neo-13-a18-pro-8-256gb-silve-mhfa4-s2-68400.html",
+      "cover": "assets/product-images/e1196a12bc5c8d51816c4333.jpg",
+      "name": "MacBook Neo 13 A18 Pro 8+ 256Gb Silve MHFA4 ✈️",
+      "warehouse": "(S2)",
+      "price": 68400
     }
   }
 }

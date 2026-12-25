@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-24T14:42:10.792Z",
-  "count": 1401,
+  "generated_at": "2026-12-25T14:45:09.537Z",
+  "count": 1406,
   "byId": {
     "-hs08-jasper-plum-s2-45900": {
       "url": "hybrid-products/dyson/hs08-jasper-plum-s2-45900.html",
@@ -11209,6 +11209,46 @@
       "name": "👱‍♀️ Airsmooth, Ceramic Pink/Rose Gold",
       "warehouse": "(S2)",
       "price": 36400
+    },
+    "-hs08-ceramic-pink-rose-gold-s2-43700": {
+      "url": "hybrid-products/dyson/hs08-ceramic-pink-rose-gold-s2-43700.html",
+      "url_en": "en/hybrid-products/dyson/hs08-ceramic-pink-rose-gold-s2-43700.html",
+      "cover": "assets/product-images/89d831c0e0777bade993c4d8.jpg",
+      "name": "👱‍♀️HS08 Ceramic Pink/Rose Gold",
+      "warehouse": "(S2)",
+      "price": 43700
+    },
+    "-hs08-prussian-blue-rich-copper-s2-43700": {
+      "url": "hybrid-products/dyson/hs08-prussian-blue-rich-copper-s2-43700.html",
+      "url_en": "en/hybrid-products/dyson/hs08-prussian-blue-rich-copper-s2-43700.html",
+      "cover": "assets/product-images/03bda6a206a78dc538492196.jpg",
+      "name": "👱‍♀️HS08 Prussian Blue/Rich Copper",
+      "warehouse": "(S2)",
+      "price": 43700
+    },
+    "-hs09-co-anda-2x-apricot-topaz-s2-47300": {
+      "url": "hybrid-products/dyson/hs09-co-anda-2x-apricot-topaz-s2-47300.html",
+      "url_en": "en/hybrid-products/dyson/hs09-co-anda-2x-apricot-topaz-s2-47300.html",
+      "cover": "assets/product-images/1f01eeb70cce6f791cd24e57.jpg",
+      "name": "👱‍♀️HS09 Co-Anda 2X Apricot/Topaz",
+      "warehouse": "(S2)",
+      "price": 47300
+    },
+    "-hd17-r-pro-ceramic-pink-s2-38900": {
+      "url": "hybrid-products/dyson/hd17-r-pro-ceramic-pink-s2-38900.html",
+      "url_en": "en/hybrid-products/dyson/hd17-r-pro-ceramic-pink-s2-38900.html",
+      "cover": "assets/product-images/7095696e5ca036e382be223c.jpg",
+      "name": "👱‍♀️HD17 R Pro Ceramic Pink",
+      "warehouse": "(S2)",
+      "price": 38900
+    },
+    "-ht01-apricot-topaz-s2-42100": {
+      "url": "hybrid-products/dyson/ht01-apricot-topaz-s2-42100.html",
+      "url_en": "en/hybrid-products/dyson/ht01-apricot-topaz-s2-42100.html",
+      "cover": "assets/product-images/9c5de439c89561414b9426c0.jpg",
+      "name": "👩HT01 Apricot/Topaz",
+      "warehouse": "(S2)",
+      "price": 42100
     }
   }
 }

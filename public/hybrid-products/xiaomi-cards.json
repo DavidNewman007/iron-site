@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-24T14:42:11.047Z",
-  "count": 3034,
+  "generated_at": "2026-12-25T14:45:09.822Z",
+  "count": 3040,
   "byId": {
     "xiaomi-15-5g-12-256-green-европа-s3-53000": {
       "url": "hybrid-products/xiaomi/xiaomi-15-5g-12-256-green-s3-53000.html",
@@ -24273,6 +24273,54 @@
       "name": "Xiaomi 17T Pro 12/512 Blue",
       "warehouse": "(S3)",
       "price": 66100
+    },
+    "xiaomi-17-ultra-16-1tb-black-европа-s3-112200": {
+      "url": "hybrid-products/xiaomi/xiaomi-17-ultra-16-1tb-black-s3-112200.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17-ultra-16-1tb-black-s3-112200.html",
+      "cover": "assets/product-images/ea2dc194429ef6ddaeb2689a.jpg",
+      "name": "Xiaomi 17 Ultra 16/1TB Black",
+      "warehouse": "(S3)",
+      "price": 112200
+    },
+    "xiaomi-17-ultra-16-1tb-starlit-green-европа-s3-112200": {
+      "url": "hybrid-products/xiaomi/xiaomi-17-ultra-16-1tb-starlit-green-s3-112200.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17-ultra-16-1tb-starlit-green-s3-112200.html",
+      "cover": "assets/product-images/7bf5a19e12915af09f569e62.jpg",
+      "name": "Xiaomi 17 Ultra 16/1TB Starlit Green",
+      "warehouse": "(S3)",
+      "price": 112200
+    },
+    "xiaomi-17-ultra-16-1tb-white-европа-s3-112200": {
+      "url": "hybrid-products/xiaomi/xiaomi-17-ultra-16-1tb-white-s3-112200.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17-ultra-16-1tb-white-s3-112200.html",
+      "cover": "assets/product-images/ccd14a78d2298d2d72668a68.jpg",
+      "name": "Xiaomi 17 Ultra 16/1TB White",
+      "warehouse": "(S3)",
+      "price": 112200
+    },
+    "xiaomi-17t-pro-12-256-blue-европа-s3-61800": {
+      "url": "hybrid-products/xiaomi/xiaomi-17t-pro-12-256-blue-s3-61800.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17t-pro-12-256-blue-s3-61800.html",
+      "cover": "assets/product-images/239e65f1d4bee6c1da29f8d2.jpg",
+      "name": "Xiaomi 17T Pro 12/256 Blue",
+      "warehouse": "(S3)",
+      "price": 61800
+    },
+    "xiaomi-17t-pro-12-1tb-black-европа-s3-73200": {
+      "url": "hybrid-products/xiaomi/xiaomi-17t-pro-12-1tb-black-s3-73200.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17t-pro-12-1tb-black-s3-73200.html",
+      "cover": "assets/product-images/dcab77fb6a83dab04f524380.jpg",
+      "name": "Xiaomi 17T Pro 12/1TB Black",
+      "warehouse": "(S3)",
+      "price": 73200
+    },
+    "xiaomi-17t-pro-12-1tb-blue-европа-s3-73200": {
+      "url": "hybrid-products/xiaomi/xiaomi-17t-pro-12-1tb-blue-s3-73200.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17t-pro-12-1tb-blue-s3-73200.html",
+      "cover": "assets/product-images/239e65f1d4bee6c1da29f8d2.jpg",
+      "name": "Xiaomi 17T Pro 12/1TB Blue",
+      "warehouse": "(S3)",
+      "price": 73200
     }
   }
 }
