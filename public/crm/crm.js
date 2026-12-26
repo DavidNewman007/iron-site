@@ -1852,7 +1852,10 @@
       const list = partsOf(key, r).filter(p => p.name || p.src || p.cost);
       const row = { name: partBase + (x.variant ? ` (${x.variant})` : ""), src, cost: cost != null ? String(cost) : "", dev: x.device, op: x.operation, var: x.variant || "", fromSvc: true, svcId: svc.id };
       if (part?.item) row.item = part.item;
-      if (part?.stock) row.stock = part.stock; // с нашей полки — спишется при сохранении, как кнопка «взять со склада»
+      if (part?.stock) {
+        row.stock = part.stock; // с нашей полки — спишется при сохранении, как кнопка «взять со склада»
+        const own = skOwnSrc(S.stock?.byKey?.get(part.stock)); if (own) row.src = own;
+      }
       list.push(row);
       S.parts.set(key, list); syncParts(key);
     }
@@ -2103,7 +2106,7 @@
     const val = c => { const kk = key + ":" + c; return S.dirty.has(kk) ? S.dirty.get(kk) : (r ? cell(r, c) : ""); };
     const list = partsOf(key, r).filter(p => p.name || p.src || p.cost);
     const name = `${cap(x.node)} ${x.model}${x.variant ? " (" + x.variant + ")" : ""}`.replace(/\s+/g, " ").trim();
-    list.push({ name, src: x.src, cost: x.cost != null ? String(x.cost) : "", stock: k, sale: x.price ?? null });
+    list.push({ name, src: skOwnSrc(x) || x.src, cost: x.cost != null ? String(x.cost) : "", stock: k, sale: x.price ?? null });
     S.parts.set(key, list); syncParts(key);
     if (x.price) { const d = parseDiscount(val(C.discount)), pay = val(C.payment), q = toNum(val(C.total)); setDirty(key, C.total, String(finalOf((q == null ? 0 : baseOf(q, d, pay)) + x.price, d, pay))); }
     spAutoDevice(key, r, list, val);
@@ -2652,7 +2655,8 @@
       ...supp.map(o => { const w = cmpWhere(o.s, o.t); return { s: o.s, src: o.s, t: String(o.t).replace(/\s*·\s*(в Сочи|под заказ).*$/, ""), c: o.c, a: w.a, here: w.here, when: o.when }; }),
     ].filter(x => !words.length || words.every(w => norm(x.s + " " + x.t).includes(w)))
       .sort((a, b) => (a.c ?? 1e9) - (b.c ?? 1e9));
-    const cur = x => norm(x.src) === norm(p.src) && String(x.c) === String(toNum(p.cost)) && (!x.stock || p.stock === x.k);
+    // Строка полки узнаётся по привязке, а не по имени поставщика: в заказе теперь подпись «Наш склад — …».
+    const cur = x => String(x.c) === String(toNum(p.cost)) && (x.stock ? p.stock === x.k : norm(x.src) === norm(p.src));
     const like = x => vw.length && vw.filter(w => norm(x.t).includes(w)).length >= Math.min(2, vw.length);
     const shops = new Set(rows.map(x => x.stock ? "склад" : x.s)).size;
     return `<div class="cmp"><div class="cmp__head"><b>⚖️ ${esc(dev || "модель не узнана")}${op ? " · " + esc(op) : ""}</b>
@@ -2832,6 +2836,15 @@
   const skColor = c => String(c || "").split(" · ").pop();
   const skShort = x => `${cap(x.node)} ${x.variant}${x.color ? ", " + skColor(x.color) : ""}`;
   const skFrom = x => isVitalya(x.src) ? "" : ` · ${isDonor(x.src) ? "донор" : x.src}`;
+  // Подпись нашей полки в заказе (владелец 26.12.2026): в базе видно, что деталь наша, а поставщик —
+  // источник закупки. Пустой поставщик не подписываем: пустое «Откуда» в skSrcMatch разрешает любую
+  // позицию, а «Наш склад» без поставщика сузил бы совпадение и сломал списание.
+  const skOwnSrc = x => {
+    const s = String(x?.src || "").trim();
+    if (!s) return "";
+    if (isDonor(s)) return "Наш склад — донор";
+    return "Наш склад — поставщик " + (isVitalya(s) ? "Виталий Ростов" : s);
+  };
 
   // Что лежит на полке для этой строки запчасти: та же модель, тот же узел, тот же поставщик (если
   // он вписан), с учётом того, что уже выбрано другими строками этой карточки. null — модель не узнали.
@@ -2851,7 +2864,9 @@
     const sameSaved=p.stock===k&&p.stockRestored;
     if (!String(p.name).trim()) p.name = skShort(x);
     if (x.cost != null) applySupplier(key, r, i, x.src, x.cost); else { p.src = x.src; syncParts(key); }
-    p.stock = k; if(sameSaved)p.stockRestored=true;else delete p.stockRestored; syncParts(key);
+    p.stock = k; if(sameSaved)p.stockRestored=true;else delete p.stockRestored;
+    const own = skOwnSrc(x); if (own) p.src = own;
+    syncParts(key);
     return x;
   }
   // Выбрали поставщика: на полке ровно одна подходящая позиция от него — берём её сразу
