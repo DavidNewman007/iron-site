@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-25T14:45:09.822Z",
-  "count": 3040,
+  "generated_at": "2026-12-26T14:05:32.775Z",
+  "count": 3044,
   "byId": {
     "xiaomi-15-5g-12-256-green-европа-s3-53000": {
       "url": "hybrid-products/xiaomi/xiaomi-15-5g-12-256-green-s3-53000.html",
@@ -24321,6 +24321,38 @@
       "name": "Xiaomi 17T Pro 12/1TB Blue",
       "warehouse": "(S3)",
       "price": 73200
+    },
+    "xiaomi-17-ultra-16-512-starlit-green-европа-s3-96600": {
+      "url": "hybrid-products/xiaomi/xiaomi-17-ultra-16-512-starlit-green-s3-96600.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17-ultra-16-512-starlit-green-s3-96600.html",
+      "cover": "assets/product-images/7bf5a19e12915af09f569e62.jpg",
+      "name": "Xiaomi 17 Ultra 16/512 Starlit Green",
+      "warehouse": "(S3)",
+      "price": 96600
+    },
+    "xiaomi-17t-pro-12-512-black-европа-s3-67900": {
+      "url": "hybrid-products/xiaomi/xiaomi-17t-pro-12-512-black-s3-67900.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17t-pro-12-512-black-s3-67900.html",
+      "cover": "assets/product-images/dcab77fb6a83dab04f524380.jpg",
+      "name": "Xiaomi 17T Pro 12/512 Black",
+      "warehouse": "(S3)",
+      "price": 67900
+    },
+    "xiaomi-17t-pro-12-512-blue-европа-s3-66700": {
+      "url": "hybrid-products/xiaomi/xiaomi-17t-pro-12-512-blue-s3-66700.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17t-pro-12-512-blue-s3-66700.html",
+      "cover": "assets/product-images/239e65f1d4bee6c1da29f8d2.jpg",
+      "name": "Xiaomi 17T Pro 12/512 Blue",
+      "warehouse": "(S3)",
+      "price": 66700
+    },
+    "xiaomi-17t-pro-12-1tb-black-европа-s3-72900": {
+      "url": "hybrid-products/xiaomi/xiaomi-17t-pro-12-1tb-black-s3-72900.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17t-pro-12-1tb-black-s3-72900.html",
+      "cover": "assets/product-images/dcab77fb6a83dab04f524380.jpg",
+      "name": "Xiaomi 17T Pro 12/1TB Black",
+      "warehouse": "(S3)",
+      "price": 72900
     }
   }
 }
