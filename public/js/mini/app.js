@@ -112,7 +112,21 @@ function detail(i){
     el.append(gallery);
   }
   el.append(node('p','muted',availability(i)),node('h2','',money(i.price)));
-  if(i.details)el.append(node('p','desc',i.details));
+  if(i.used){
+    const attrs=[['Состояние',i.condition],['Комплект',i.kit],...(i.specs||[]).map(x=>[x.key,x.value])];
+    const seen=new Set();
+    for(const [k,v] of attrs){
+      const key=k.toLowerCase();
+      if(!v||seen.has(key))continue;
+      seen.add(key);
+      const line=node('div','row');
+      line.append(node('span','muted',k),node('b','',v));el.append(line);
+    }
+    if(i.description??i.details)el.append(node('p','desc',i.description??i.details));
+    const page=node('a','sub wide','Все фото и характеристики ↗');
+    page.href='/used.html?id='+encodeURIComponent(i.usedId);page.target='_blank';page.rel='noreferrer noopener';page.style.display='block';page.style.textAlign='center';
+    el.append(page);
+  }else if(i.details)el.append(node('p','desc',i.details));
   if(i.warranty)el.append(node('p','desc','Гарантия · '+i.warranty));
   if(i.price)el.append(btn(cart.has(key(i))?'Открыть корзину':'В корзину','primary wide',()=>add(i)));
   if(i.used)el.append(btn('Карточка в боте','sub wide',()=>jump((channel==='max'?'https://max.ru/id231708534609_bot?start=':'https://t.me/IRON_SERVICE_ORDER_bot?start=')+'u_'+i.usedId)));

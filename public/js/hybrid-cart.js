@@ -18,7 +18,7 @@
   const T = (key, ru) => (window.IRON_I18N ? window.IRON_I18N.t(key, ru) : ru);
   const CART_KEY = "iron_cart";
   if (!window.IRON_CART_PRICE && !document.querySelector("script[data-cart-pricing]")) {
-    const script = document.createElement("script"); script.src = "/js/cart-pricing.js?v=2026-11-12";
+    const script = document.createElement("script"); script.src = "/js/cart-pricing.js?v=2712a";
     script.dataset.cartPricing = "1"; script.onload = () => window.IRON_CART_PRICE?.update(readCart()); document.head.appendChild(script);
   }
   const PID_PARAM = "pid";
@@ -101,6 +101,7 @@
   }
 
   function idsLookEqual(leftId, rightId) {
+    if(String(leftId).startsWith("used-")||String(rightId).startsWith("used-"))return leftId===rightId;
     if (!leftId || !rightId) return false;
     if (leftId === rightId) return true;
     const leftNorm = normalizeCartIdForCompare(leftId);
@@ -547,6 +548,7 @@
   // Онлайн-оплата. Провайдер-агностично: см. комментарий в prices.js.
   // Ключ конфига payApiUrl (до 11.09.2026 был yandexPayApiUrl).
   function openPayment(method) {
+    if(readCart().some(item=>item.бу))return;
     const cart = readCart();
     if (!cart.length) {
       window.location.href = "../../magazin.html";
@@ -817,7 +819,7 @@
     const list = document.getElementById("pd-cart-list");
     if (list) {
       list.onclick = (event) => { const b=event.target.closest("[data-qty]"); if(!b)return;
-        const items=readCart(), item=items.find((x)=>idsLookEqual(x.id,b.dataset.id)); if(!item)return;
+        const items=readCart(), item=items.find((x)=>idsLookEqual(x.id,b.dataset.id)); if(!item||item.бу)return;
         item.orderQty=Math.max(1,Math.min(99,(Number(item.orderQty)||1)+Number(b.dataset.qty))); writeCart(items); };
       list.innerHTML = count
         ? cart
@@ -825,7 +827,7 @@
               (item) =>
                 `<li><span class="pd-cart__name">${escapeHtml(item.name || "")}<small>${escapeHtml(
                   [item.priceLabel || formatPrice(item.price || 0), item.country].filter(Boolean).join(" · ")
-                )}</small><span class="cart-quantity"><button type="button" data-qty="-1" data-id="${escapeHtml(item.id)}">−</button><b>${item.orderQty || 1} шт.</b><button type="button" data-qty="1" data-id="${escapeHtml(item.id)}">+</button></span></span><button type="button" class="pd-cart__remove" data-remove="${escapeHtml(
+                )}</small><span class="cart-quantity"${item.бу?" hidden":""}><button type="button" data-qty="-1" data-id="${escapeHtml(item.id)}">−</button><b>${item.orderQty || 1} шт.</b><button type="button" data-qty="1" data-id="${escapeHtml(item.id)}">+</button></span></span><button type="button" class="pd-cart__remove" data-remove="${escapeHtml(
                   item.id
                 )}" aria-label="${isEnPage() ? "Remove" : "Убрать"}">×</button></li>`
             )

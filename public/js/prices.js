@@ -483,6 +483,58 @@
   if (!els.root) return;
 
   let allProducts = [];
+  let usedProducts = [], conditionMode = "all", usedLoading = false, usedFailed=false, usedChecked=0;
+  const inventory = () => conditionMode==="new" ? allProducts :
+    conditionMode==="used" ? usedProducts : usedProducts.concat(allProducts);
+  const productById = id => (String(id).startsWith("used-")?usedProducts:allProducts).find(p=>idsLookEqual(p.id,id));
+  function paintCondition(){
+    const host=document.getElementById("stock-condition");
+    if(!host)return;
+    for(const btn of host.querySelectorAll("button"))btn.setAttribute("aria-pressed",String(btn.dataset.kind===conditionMode));
+    document.getElementById("used-count").textContent=usedFailed||!usedChecked?"":String(usedProducts.length);
+    const status=document.getElementById("used-status");
+    status.replaceChildren();
+    status.hidden=true;
+    if(conditionMode==="new")return;
+    if(usedFailed){
+      status.hidden=false;status.textContent="Не удалось обновить б/у товары. ";
+      const btn=document.createElement("button");btn.type="button";btn.textContent="Повторить";btn.onclick=refreshUsed;status.append(btn);
+    }else if(conditionMode==="used"&&usedLoading){
+      status.hidden=false;status.textContent="Обновляем наличие…";
+    }
+  }
+  async function refreshUsed(){
+    if(!window.IronUsedModel||usedLoading)return;
+    usedLoading=true;usedFailed=false;paintCondition();
+    try{
+      const data=await window.IronUsedModel.fetchRows();
+      usedProducts=data.map(item=>{
+        const category=item.category.startsWith("iphone")?"iphone":detectCategory(item.name)||item.category;
+        const section="Б/у · "+categoryLabel(category);
+        const info=item.specs.map(x=>x.key+" "+x.value).join(" ");
+        return {...item,category,section,inStock:true,qty:"1 шт.",searchText:buildSearchText(item.name,"",section+" "+info,item.warranty)};
+      });
+      usedChecked=Date.now();
+    }catch{usedFailed=true;usedProducts=[]}
+    finally{usedLoading=false;paintCondition();renderGrid()}
+  }
+  function bindCondition(){
+    const host=document.getElementById("stock-condition");
+    if(!host||!window.IronUsedModel)return;
+    const mode=new URLSearchParams(location.search).get("condition");
+    if(mode==="new"||mode==="used")conditionMode=mode;
+    host.onclick=e=>{
+      const b=e.target.closest("button[data-kind]");if(!b)return;
+      conditionMode=b.dataset.kind;
+      if(conditionMode==="used")availMode="all";
+      paintCondition();renderGrid();
+      if(conditionMode!=="new"&&Date.now()-usedChecked>30000)refreshUsed();
+    };
+    const recheck=()=>{if(!document.hidden&&Date.now()-usedChecked>30000)refreshUsed()};
+    window.addEventListener("pageshow",recheck);
+    document.addEventListener("visibilitychange",recheck);
+    refreshUsed();
+  }
   let sortMode = "default";
   let iphoneHybridById = {};
   let iphoneHybridByIdNoPrice = new Map();
@@ -541,6 +593,7 @@
     } catch { /* старый браузер без URLSearchParams — просто без поиска */ }
     readUrlState();
     bindEvents();
+    bindCondition();
     bindMobileCartCountSync();
     renderCart();
     openCartFromHash();
@@ -2855,7 +2908,7 @@
   }
 
   function getCategoryProducts(cat) {
-    return allProducts.filter((p) => p.category === cat);
+    return inventory().filter((p) => p.category === cat);
   }
 
   function matchesCategoryFilters(product) {
@@ -3132,7 +3185,7 @@
     const plan = prepareQueryPlan(q);
     const groupCats = cat === "all" ? activeGroupCats() : null;
 
-    return allProducts.filter((p) => {
+    return inventory().filter((p) => {
       if (cat !== "all" && p.category !== cat) return false;
       if (groupCats && !groupCats.includes(p.category)) return false;
       if (!matchesAvail(p)) return false;
@@ -3384,7 +3437,7 @@
     const availCounts = { all: 0, stock: 0, order12: 0, pre57: 0 };
     const cat = els.category?.value || "all";
     const scopeCats = cat !== "all" ? [cat] : activeGroupCats();
-    for (const p of allProducts) {
+    for (const p of inventory()) {
       if (!matchesSearch(p, plan)) continue;
       if (!scopeCats || scopeCats.includes(p.category)) {
         availCounts.all += 1;
@@ -3394,7 +3447,7 @@
       counts.all += 1;
       counts[p.category] = (counts[p.category] || 0) + 1;
     }
-    const loading = !allProducts.length;
+    const loading = !inventory().length && (usedLoading || catalogLoadState!=="ready");
     const isEn = Boolean(I18N.isEn);
 
     const groupHtml = CATEGORY_GROUPS.map((g) => {
@@ -3514,7 +3567,7 @@
     }
   }
 
-  let lastUrlState = "";
+  let lastUrlState = null;
 
   function writeUrlState() {
     const params = new URLSearchParams();
@@ -3527,6 +3580,7 @@
         if (value) params.set("f_" + key, value);
       }
     }
+    if (conditionMode!=="all") params.set("condition",conditionMode);
     if (availMode !== "all") params.set("avail", availMode);
     if (sortMode !== "default") params.set("sort", sortMode);
     if (q) params.set("q", q.slice(0, 60));
@@ -3642,8 +3696,8 @@
       (HYBRID_PREVIEW_CATEGORIES.includes(p.category) ||
         EXTRA_HYBRID_CATEGORIES.includes(p.category)) &&
       p.hybridDetailUrl;
-    const detailLink = hasHybrid ? withProductIdQueryParam(p.hybridDetailUrl, p.id) : "";
-    const previewImage = hasHybrid && p.hybridCoverUrl ? p.hybridCoverUrl : "";
+    const detailLink = p.used ? "/used.html?id="+encodeURIComponent(p.бу) : hasHybrid ? withProductIdQueryParam(p.hybridDetailUrl, p.id) : "";
+    const previewImage = p.used ? p.cover : hasHybrid && p.hybridCoverUrl ? p.hybridCoverUrl : "";
     const nameHtml = detailLink
       ? `<a href="${escapeHtml(detailLink)}" class="price-card__name-link">${escapeHtml(I18N.productName(p.name))}</a>`
       : escapeHtml(I18N.productName(p.name));
@@ -3659,14 +3713,16 @@
             : ""
         }
         <div class="price-card__meta">
+          ${p.used ? '<span class="used-tag">Б/у · 1 шт.</span>' : ""}
           ${p.country ? `<span class="price-card__country">${escapeHtml(I18N.country(p.country))}</span>` : ""}
         </div>
         <h3 class="price-card__name">${nameHtml}</h3>
         ${group ? variantChipsHtml(group, group.selected) : ""}
         ${p.preorder ? `<p class="price-card__preorder">${escapeHtml(preorderBadgeText(p))}</p>` : ""}
         <p class="price-card__warranty">
+          ${p.used ? escapeHtml([p.condition,p.warranty].filter(Boolean).join(" · ") || "Смотреть состояние")+' <a class="price-card__warranty-link" href="'+detailLink+'">подробнее</a>' : `
           ${escapeHtml(WARRANTY_SHORT_LABEL[warrantyKindFor(p)])}
-          <button type="button" class="price-card__warranty-link" data-action="warranty" data-id="${p.id}">${T("shop.details", "подробнее")}</button>
+          <button type="button" class="price-card__warranty-link" data-action="warranty" data-id="${p.id}">${T("shop.details", "подробнее")}</button>`}
         </p>
         ${p.warehouse ? `<p class="price-card__qty">${escapeHtml(I18N.quantity(p.warehouse))}</p>` : ""}
         ${extraWarrantyRowHtml(p, inCart)}
@@ -3676,10 +3732,11 @@
                или по СБП к ней добавляются налог и комиссия эквайринга, поэтому в
                корзине сумма будет выше — подпись предупреждает об этом заранее,
                чтобы разница не выглядела скрытой наценкой. -->
+          ${p.used&&!p.price ? '<a href="'+detailLink+'">Уточнить цену</a>' : `
           <span class="price-card__cash-note">${T("shop.cash_price", "Цена указана за наличный расчет")}</span>
           <button type="button" class="price-card__btn ${inCart ? "is-active" : ""}" data-action="toggle" data-id="${p.id}">
             ${inCart ? T("shop.selected", "✓ В корзине") : T("shop.select", "+ Выбрать")}
-          </button>
+          </button>`}
         </div>
       </article>`;
   }
@@ -3796,6 +3853,7 @@
   }
 
   function variantGroupKey(product) {
+    if(product.used)return "";
     const reg = filtersRegistryFor(product);
     if (!reg) return "";
     const traits = reg.getTraits(product) || {};
@@ -3973,8 +4031,11 @@
     renderCategoryNav(filtered.length);
     writeUrlState();
 
+    if (!groups.length && conditionMode==="used" && (usedLoading||usedFailed)){
+      els.grid.replaceChildren();return;
+    }
     if (!groups.length) {
-      if (catalogLoadState !== "ready" && !hasActiveShopQuery()) {
+      if (conditionMode!=="used" && catalogLoadState !== "ready" && !hasActiveShopQuery()) {
         els.grid.innerHTML = renderGridLoadingHtml();
         return;
       }
@@ -4100,11 +4161,11 @@
   }
 
   function toggleCart(id) {
-    const product = allProducts.find((p) => idsLookEqual(p.id, id));
-    if (!product) return;
+    const product = productById(id);
     const idx = getCartIndexByProductId(id);
+    if(idx<0 && (!product||!product.price))return;
     const added = idx < 0;
-    if (added) cart.push(product);
+    if (added) cart.push(product.used?window.IronUsedModel.cartLine(product):product);
     else removeCartByProductId(id);
     saveCart();
     renderCart();
@@ -4146,9 +4207,9 @@
       <li class="cart-item">
         <span class="cart-item__num">${i + 1}</span>
         <div class="cart-item__body">
-          <strong>${escapeHtml(I18N.productName(p.name))}</strong>
+          <strong>${p.used?"Б/у · ":""}${escapeHtml(I18N.productName(p.name))}</strong>
           <span>${escapeHtml(priceLabelOf(p))}${p.country ? " · " + escapeHtml(I18N.country(p.country)) : ""}${p.warehouse ? " · " + escapeHtml(I18N.quantity(p.warehouse)) : ""}${p.preorder ? " · " + escapeHtml(preorderBadgeText(p)) : ""}</span>
-          <span class="cart-quantity"><button type="button" data-qty="-1" data-id="${p.id}" aria-label="Уменьшить количество">−</button><b>${p.orderQty || 1} шт.</b><button type="button" data-qty="1" data-id="${p.id}" aria-label="Увеличить количество">+</button></span>
+          <span class="cart-quantity"${p.used?" hidden":""}><button type="button" data-qty="-1" data-id="${p.id}" aria-label="Уменьшить количество">−</button><b>${p.orderQty || 1} шт.</b><button type="button" data-qty="1" data-id="${p.id}" aria-label="Увеличить количество">+</button></span>
           ${p.extraWarranty ? `<span class="cart-item__warranty">${escapeHtml(T("cart.extra_warranty_item", `🛡 + гарантия 1 год — ${formatPrice(EXTRA_WARRANTY_PRICE)}`, { price: formatPrice(EXTRA_WARRANTY_PRICE) }))}</span>` : ""}
         </div>
         <button type="button" class="cart-item__remove" data-id="${p.id}" aria-label="${escapeHtml(T("cart.remove", "Убрать"))}">×</button>
@@ -4158,7 +4219,7 @@
 
     els.cartList.querySelectorAll("[data-qty]").forEach((btn) => btn.addEventListener("click", () => {
       const item = cart.find((p) => p.id === btn.dataset.id);
-      if (!item) return; item.orderQty = Math.max(1, Math.min(99, (Number(item.orderQty) || 1) + Number(btn.dataset.qty)));
+      if (!item || item.бу) return; item.orderQty = Math.max(1, Math.min(99, (Number(item.orderQty) || 1) + Number(btn.dataset.qty)));
       saveCart(); renderCart();
     }));
 
@@ -4272,7 +4333,7 @@
    * адреса, а без телефона СДЭК не оформляет накладную.
    */
   function openPayment(method) {
-    if (!payBase() || !cart.length) return;
+    if (!payBase() || !cart.length || cart.some(item=>item.бу)) return;
     window.location.assign("oformlenie.html?method=" + encodeURIComponent(method === "sbp" ? "sbp" : "card"));
   }
 
@@ -4308,6 +4369,11 @@
       if (!item || typeof item !== "object") continue;
       const id = String(item.id || "").trim();
       if (!id) continue;
+      if(item.бу || id.startsWith("used-")){
+        if(item.used===true && /^[a-zA-Z0-9_-]{1,64}$/.test(item.бу) && id==="used-"+item.бу && parsePrice(item.price)>0)
+          out.push({id,бу:item.бу,used:true,name:String(item.name||""),price:parsePrice(item.price),priceLabel:formatPrice(parsePrice(item.price)),country:"",warehouse:"",orderQty:1});
+        continue;
+      }
       const name = String(item.name || "").trim();
       const country = String(item.country || "").trim();
       const warehouse = String(item.warehouse || "").trim();
@@ -4370,6 +4436,7 @@
   function idsLookEqual(leftId, rightId) {
     if (!leftId || !rightId) return false;
     if (leftId === rightId) return true;
+    if(String(leftId).startsWith("used-")||String(rightId).startsWith("used-"))return false;
     const leftNorm = normalizeCartIdForCompare(leftId);
     const rightNorm = normalizeCartIdForCompare(rightId);
     if (!leftNorm || !rightNorm) return false;

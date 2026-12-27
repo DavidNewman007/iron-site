@@ -3,7 +3,7 @@
   'use strict';
   var KEY='iron_cart', METHOD='iron_payment_method', endpoint=(window.IRON_CONFIG||{}).cartQuoteUrl||'https://order-bot.4489530.workers.dev/cart-quote';
   var current=null, signature='', requestId=0, timer, pendingResolve;
-  if(!document.querySelector('link[data-cart-pricing]')){var css=document.createElement('link');css.rel='stylesheet';css.href='/css/cart-pricing.css?v=2026-11-12';css.dataset.cartPricing='1';document.head.appendChild(css);}
+  if(!document.querySelector('link[data-cart-pricing]')){var css=document.createElement('link');css.rel='stylesheet';css.href='/css/cart-pricing.css?v=2712a';css.dataset.cartPricing='1';document.head.appendChild(css);}
   var en=/\/en\//.test(location.pathname);
   var money=function(n){return Number(n||0).toLocaleString(en?'en-US':'ru-RU')+' ₽';};
   function items(){try {var a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[];}catch(_){return [];}}
@@ -19,12 +19,19 @@
   function roots(){return Array.from(document.querySelectorAll('#cart-panel,.pd-cart')).filter(function(x){return !x.closest('.rs-cart');});}
   function disable(on){document.querySelectorAll('#cart-telegram,#hybrid-cart-telegram,#offerCheckoutTelegram,#offer-cart-telegram,#cart-pay-card,#cart-pay-sbp,#hybrid-cart-pay-card,#hybrid-cart-pay-sbp').forEach(function(b){b.disabled=on;});}
   function render(q,error){
+    var hasUsed=items().some(function(item){return Boolean(item&&item.бу);});
+    document.documentElement.classList.toggle('cart-has-used',hasUsed);
     roots().forEach(function(root){
       var box=boxFor(root);box.hidden=!items().length;
       box.replaceChildren();
       var note=document.createElement('p');note.className='bundle-quote__deal';
       note.textContent=error||(q?(q.discount.amount?(en?'You save ':'🎉 Ваша скидка: −')+money(q.discount.amount):(en?'Automatic savings from 2 devices over ₽50,000 each':'🎁 Автоскидка от 2 устройств дороже 50 000 ₽ каждое')):(en?'Calculating…':'Считаем скидку…'));
       box.appendChild(note);
+      if(hasUsed){
+        var info=document.createElement("small");
+        info.textContent="Б/у товар в одном экземпляре. Забронируйте в Telegram или MAX, чтобы подтвердить наличие до оплаты.";
+        box.appendChild(info);
+      }
       if(!q)return;
       if(q.discount.amount){var old=document.createElement('p');old.className='bundle-quote__before';old.textContent=(en?'Before discount: ':'До скидки: ')+money(q.subtotal);box.appendChild(old);}
       var labels={cash:en?'Cash':'Наличными',invoice:en?'Company invoice':'По счёту организации',card:en?'Card':'Картой'};

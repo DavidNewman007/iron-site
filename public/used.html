@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' https://fonts.bunny.net; font-src 'self' https://fonts.bunny.net; img-src 'self' https://channel-bot.4489530.workers.dev; connect-src 'self' https://order-bot.4489530.workers.dev">
+<title>Б/у техника в Сочи · IRON SERVICE</title>
+<link href="https://fonts.bunny.net/css?family=oswald:400,600,700|pt-sans-narrow:400,700" rel="stylesheet">
+<link rel="stylesheet" href="/css/styles.css"><link rel="stylesheet" href="/css/shop.css"><link rel="stylesheet" href="/css/hybrid-card.css"><link rel="stylesheet" href="/css/used.css?v=2712a">
+<script defer src="/js/mini/used-model.js?v=2712a"></script><script defer src="/js/used-detail.js?v=2712a"></script>
+</head>
+<body class="used-detail">
+<header class="site-header"><div class="container header-inner">
+<a href="/" class="logo-link"><img src="/assets/logo-horizontal.png" alt="IRON SERVICE" class="logo-img"></a>
+<a href="/magazin.html#cart" class="header-phone" id="basket">Корзина</a>
+</div></header>
+<main class="detail-wrap">
+<div class="used-actions"><a id="back" href="/magazin.html?condition=used#shop-prices">← Б/у техника</a><button type="button" id="share" hidden>Поделиться</button></div>
+<p role="status" id="status">Проверяем наличие…</p>
+<button type="button" class="btn btn-secondary" hidden id="retry">Повторить</button>
+<div id="product" hidden>
+<h1 id="title"></h1>
+<div class="detail-grid">
+<section class="price-card">
+<span class="used-tag">Б/у · 1 шт.</span>
+<div class="meta"><p class="meta-note">Фотографии этого экземпляра</p></div>
+<div id="gallery" hidden>
+<div class="gallery-main"><img id="mainImg" alt=""><button type="button" class="gallery-nav gallery-prev" aria-label="Предыдущее фото" id="galleryPrev">‹</button><button type="button" class="gallery-nav gallery-next" aria-label="Следующее фото" id="galleryNext">›</button></div>
+<div id="thumbs" class="thumbs"></div></div>
+<div class="price-card__footer"><strong class="price-card__price" id="price"></strong>
+<span id="cash" class="price-card__cash-note">Цена за наличный расчёт</span>
+<button type="button" class="price-card__btn" id="choose">+ Выбрать</button></div>
+<a id="goCart" class="used-cta" href="/magazin.html#cart" hidden>Перейти в корзину →</a>
+</section>
+<section class="price-card"><h2 class="price-card__name">Характеристики</h2><table><tbody id="specs"></tbody></table>
+<div class="desc"><p id="description"></p><p><strong>IRON SERVICE</strong> · Сочи, ул. Московская, 5</p>
+<p><a href="tel:+79288509404">+7 928 850-94-04</a> · <a id="chat" href="https://t.me/ironsochi">Карточка в Telegram</a> · <a id="max" href="https://max.ru/id231708534609_bot">В MAX</a></p></div></section>
+</div></div></main>
+<div class="lightbox" id="lightbox"><img id="lbImg" alt=""><button type="button" class="lightbox-close" id="lbClose" aria-label="Закрыть фото">✕</button></div>
+</body></html>

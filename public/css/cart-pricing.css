@@ -4,3 +4,5 @@
 .bundle-cook canvas{top:32px}@media(max-width:520px){.bundle-cook canvas{top:29px}}@media(max-width:360px){.bundle-cook canvas{top:29px}}
 /* Каноничный Qwen-герой v2 вместо отвергнутого упрощённого SVG. */
 .bundle-cook:before,.bundle-cook:after{content:"";position:absolute;z-index:1;left:12px;top:96px;width:45px;height:7px;border-radius:5px;background:linear-gradient(#8a5b36,#37261c);transform:rotate(15deg)}.bundle-cook:after{transform:rotate(-15deg)}.bundle-cook img{z-index:2;mask-image:linear-gradient(#000 91%,transparent 100%)}.bundle-cook canvas{z-index:3;left:-6px;pointer-events:none}@media(max-width:520px){.bundle-cook:before,.bundle-cook:after{left:1px;top:71px;width:29px;height:5px}.bundle-cook canvas{left:-8px}}@media(max-width:360px){.bundle-cook:before,.bundle-cook:after{left:0;top:67px;width:27px}.bundle-cook canvas{left:-8px}}
+
+.cart-has-used :is(#cart-pay-card,#cart-pay-sbp,#hybrid-cart-pay-card,#hybrid-cart-pay-sbp,#cart-pay-breakdown),.cart-quantity[hidden]{display:none!important}
