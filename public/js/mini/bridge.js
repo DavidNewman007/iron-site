@@ -1,0 +1,133 @@
+const source=new URL(location.href);
+const frag=new URLSearchParams(location.hash.slice(1));
+const maxInit=frag.get('WebAppData')||source.searchParams.get('WebAppData');
+const tgInit=frag.get('tgWebAppData')||source.searchParams.get('tgWebAppData');
+export const channel=maxInit?'max':tgInit||frag.has('tgWebAppVersion')?'tg':'web';
+const launch=new URLSearchParams(maxInit||tgInit||'').get('start_param');
+export function cartScope(){
+  if(channel==='web')return 'web';
+  try{
+    const id=JSON.parse(new URLSearchParams(maxInit||tgInit||'').get('user')).id;
+    return /^[1-9]\d{0,19}$/.test(String(id))?channel+':'+id:null;
+  }catch{return null}
+}
+export const start=launch||source.searchParams.get('tab')||'shop';
+export const bot='https://t.me/IRON_SERVICE_ORDER_bot?start=';
+const max='https://max.ru/id231708534609_bot';
+const origin='https://connect.1iron.ru';
+const sdkReady=new Promise(resolve=>{
+  function clean(){
+    history.replaceState(null,'','/mini.html?tab='+(['shop','connect','apps','rustore'].includes(start)?start:'shop'));
+    try{const sdk=channel==='tg'?window.Telegram?.WebApp:window.WebApp;sdk?.ready();sdk?.expand()}catch{}
+    resolve();
+  }
+  if(channel==='web')return clean();
+  const script=document.createElement('script');
+  script.src=channel==='max'?'https://st.max.ru/js/max-web-app.js':'https://telegram.org/js/telegram-web-app.js?65';
+  const timer=setTimeout(clean,4200);
+  script.onload=script.onerror=()=>{clearTimeout(timer);clean()};
+  document.head.append(script);
+});
+export function syncBack(visible,onBack){
+  sdkReady.then(()=>{
+    const key=(channel==='tg'?window.Telegram?.WebApp:window.WebApp)?.BackButton;
+    if(!key)return;
+    try{key.offClick(onBack);if(visible){key.onClick(onBack);key.show()}else key.hide()}catch{}
+  });
+}
+export function jump(url){
+  if(url.startsWith(bot)&&window.Telegram?.WebApp?.openTelegramLink)window.Telegram.WebApp.openTelegramLink(url);
+  else if(url.startsWith(max+'?')&&window.WebApp?.openMaxLink)window.WebApp.openMaxLink(url);
+  else location.assign(url);
+}
+const api='https://order-bot.4489530.workers.dev';
+export async function post(path,payload){
+  const res=await fetch(api+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(22000)});
+  const data=await res.json();
+  if(!res.ok||!data.ok)throw Error([409,422].includes(res.status)?data.error:'Не удалось подтвердить заказ. Проверьте чат бота.');
+  return data;
+}
+export async function checkout(payload){
+  await sdkReady;
+  if(channel==='tg'&&tgInit){
+    await post('/webapp-order',{...payload,initData:tgInit});
+    return null;
+  }
+  const {botUrl}=await post('/site-order',payload);
+  const token=botUrl?.startsWith(bot)?botUrl.slice(bot.length):'';
+  if(!/^order_[a-f0-9]{32}$/.test(token))throw Error('Не удалось создать заказ');
+  return channel==='max'?max+'?start='+token:botUrl;
+}
+let frame,slow,requested=false;
+const msg=document.getElementById('connectMsg');
+function notice(text,button,action){
+  msg.replaceChildren();
+  if(frame)frame.hidden=true;
+  const img=new Image();img.className='promo';img.src='/assets/mini/connect.webp';img.alt='IRON CONNECT';
+  const line=document.createElement('p');line.textContent=text;msg.append(img,line);
+  if(button){
+    const c=document.createElement('button');c.className='primary wide';c.textContent=button;c.onclick=action;msg.append(c);
+  }
+}
+function reload(){frame?.remove();frame=null;requested=false;clearTimeout(slow);openCabinet()}
+async function maxLogin(contact){
+  if(requested)return;
+  requested=true;
+  try{
+    const res=await fetch('https://functions.yandexcloud.net/d4etdogrrq9ersodqqpl',{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(14000),body:JSON.stringify({action:'mini_login',scope:'connect',init:maxInit,contact})});
+    if(res.status===403)return notice('Обновите вход через MAX. Ваши устройства и подписка сохранятся.','Открыть в MAX',()=>jump(max+'?startapp=connect'));
+    if(!res.ok)throw Error();
+    const {proof,mac}=await res.json();
+    if(!proof||!mac)throw Error();
+    msg.replaceChildren();frame.hidden=false;
+    frame.contentWindow.postMessage({type:'iron-login',scope:'connect',proof,mac},origin);
+  }catch{notice('Нет соединения с кабинетом.','Повторить',reload)}
+  finally{requested=false}
+}
+function external(data){
+  const stores={Karing:'https://apps.apple.com/ru/app/karing/id6472431552',OneXray:'https://apps.apple.com/ru/app/onexray/id6745748773'};
+  if(!['Happ','INCY','Karing','OneXray'].includes(data.app))return;
+  const link=data.ticket===undefined?stores[data.app]:typeof data.ticket==='string'&&/^[\w-]{32}$/.test(data.ticket)?origin+'/open.html#'+data.app+'.'+data.ticket:null;
+  if(!link)return;
+  const sdk=channel==='max'?window.WebApp:window.Telegram?.WebApp;
+  if(sdk?.openLink)sdk.openLink(link);else window.open(link,'_blank','noopener,noreferrer');
+}
+window.addEventListener('message',e=>{
+  if(!frame||e.source!==frame.contentWindow||e.origin!==origin||e.data?.scope!=='connect')return;
+  const d=e.data;
+  if(d.type==='iron-ready'){
+    clearTimeout(slow);
+    if(channel==='max')return maxLogin();
+    if(!tgInit||requested)return;
+    requested=true;msg.replaceChildren();frame.hidden=false;
+    frame.contentWindow.postMessage({type:'iron-tg',scope:'connect',init:tgInit},origin);
+  }
+  if(d.type==='iron-open')external(d);
+  if(d.type==='iron-close'){frame.remove();frame=null;requested=false;notice('Вы вышли из кабинета.','Открыть снова',reload)}
+  if(d.type==='iron-contact'&&channel==='tg'){
+    const reply=sent=>frame?.contentWindow.postMessage({type:'iron-contact-result',scope:'connect',sent:sent===true},origin);
+    try{const app=window.Telegram?.WebApp;if(app?.requestContact&&app.isVersionAtLeast('6.9'))app.requestContact(reply);else reply(false)}catch{reply(false)}
+  }
+  if(d.type==='iron-phone'&&channel==='max'){
+    notice('Подтвердите свой номер, чтобы открыть личный кабинет.','Подтвердить номер',async()=>{
+      try{const {phone,hash,authDate}=await window.WebApp.requestContact();if(!phone||!hash)throw Error();await maxLogin({phone,hash,authDate})}
+      catch{notice('Можно подтвердить номер в чате с ботом.','Открыть чат',()=>jump(max+'?start=shop_c'))}
+    });
+  }
+});
+export async function openCabinet(){
+  await sdkReady;
+  if(frame)return;
+  if(channel==='max'&&launch!=='connect')return notice('Подтвердите вход в личный кабинет через MAX.','Открыть кабинет в MAX',()=>jump(max+'?startapp=connect'));
+  if(channel==='tg'&&!tgInit)return notice('Для доступа к устройствам откройте кабинет через бота.','Продолжить в Telegram',()=>jump(bot+'mini_connect'));
+  if(channel==='web'){
+    notice('Подписка, устройства и ключи доступа. Войдите в действующий кабинет.','Открыть кабинет',()=>location.assign(origin+'/'));
+    return;
+  }
+  msg.textContent='Открываем кабинет…';
+  frame=document.createElement('iframe');frame.title='Личный кабинет IRON CONNECT';frame.referrerPolicy='no-referrer';
+  frame.allow='clipboard-write; web-share';frame.hidden=true;
+  frame.src=origin+'/?entry='+(channel==='max'?'mxapp':'iron');
+  document.getElementById('connect').append(frame);
+  slow=setTimeout(()=>notice('Кабинет долго не отвечает.','Попробовать снова',reload),16000);
+}

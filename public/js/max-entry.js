@@ -14,15 +14,8 @@
     if (!fragment.has(name) && query.has(name)) fragment.set(name, query.get(name));
   });
   history.replaceState(null, "", href.pathname + href.search);
-  if (target === "connect" || target === "apps") {
-    document.documentElement.hidden = true;
-    location.replace("/max-mini.html#" + fragment.toString());
-    return;
-  }
-  if (location.pathname !== "/magazin.html") {
-    document.documentElement.hidden = true;
-    location.replace("/magazin.html#mxshop");
-    return;
-  }
-  window.IRON_MAX_SHOP = true;
+  // Private pilot access remains scoped to its original signed launch.
+  var page = target === "apps" ? "/max-mini.html" : "/mini.html";
+  document.documentElement.hidden = true;
+  location.replace(page + "#" + fragment.toString());
 })();
