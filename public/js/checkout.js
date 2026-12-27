@@ -20,6 +20,12 @@
   "use strict";
 
   var CART_KEY = "iron_cart";
+  var mini = new URLSearchParams(location.search).get("from") === "mini";
+  var view = null, version = 0;
+  function miniBasket() {
+    var saved = JSON.parse(sessionStorage.getItem("iron_payment_cart") || "null");
+    return saved && Date.now() - saved.at <= 1800000 ? saved : null;
+  }
   var cfg = window.IRON_CONFIG || {};
   var PAY_URL = String(cfg.payApiUrl || "").trim();
   var CDEK_URL = String(cfg.cdekApiUrl || "").trim();
@@ -46,7 +52,10 @@
 
   // --- корзина -----------------------------------------------------------
   function корзина() {
-    try { return JSON.parse(localStorage.getItem(CART_KEY) || "[]"); }
+    try {
+      var items = mini ? (miniBasket() || {}).lines : JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+      return Array.isArray(items) ? items : [];
+    }
     catch (e) { return []; }
   }
 
@@ -62,54 +71,52 @@
     return "дней";
   }
 
-  function отрисоватьЗаказ() {
-    var items = корзина();
-    if (!items.length) {
-      location.replace("magazin.html");
-      return 0;
-    }
-    var сумма = items.reduce(function (s, p) { return s + (Number(p.price) || 0) * Math.max(1, Math.min(99, Number(p.orderQty) || 1)); }, 0);
-    $("checkout-items").innerHTML = items.map(function (p) {
-      return "<li><span>" + экранировать(p.name || "Товар") + "</span><b>" + деньги(p.price) + "</b></li>";
-    }).join("");
-    $("checkout-goods").textContent = деньги(сумма);
+  function blockPay(block) {
+    $("pay-card").disabled = block;
+    $("pay-sbp").disabled = block || !view || !view.sbp;
+  }
 
-    if (window.IRON_CART_PRICE) {
-      window.IRON_CART_PRICE.update(items, true).then(function(q) {
-        if(!q){$("checkout-pay-note").textContent="Не удалось проверить сумму. Обновите корзину перед оплатой.";$("pay-card").disabled=true;$("pay-sbp").disabled=true;return;}
-        $("checkout-goods").textContent=деньги(q.cashTotal);
-        $("checkout-pay-note").textContent=(q.discount.amount?"Скидка "+деньги(q.discount.amount)+" учтена. ":"")+"Картой к оплате "+деньги(q.payments.card)+". Доставка оплачивается отдельно при получении.";
-        $("pay-card").textContent="Оплатить картой · "+деньги(q.payments.card);$("pay-card").disabled=false;
-        Promise.all([window.IRON_PAY.load(),режимыОплаты()]).then(function(r){$("pay-sbp").hidden=!r[1].sbp_direct;$("pay-sbp").disabled=false;if(r[1].sbp_direct)$("pay-sbp").textContent="Оплатить по СБП · "+деньги(window.IRON_PAY.gross(q.cashTotal,"сбп",r[0]));});
-      });
-      return сумма;
+  async function отрисоватьЗаказ() {
+    var items = корзина(), current = ++version;
+    view = null;
+    blockPay(true);
+    $("pay-sbp").hidden = true;
+    if (!items.length) {
+      location.replace(mini ? "/mini.html?tab=shop" : "/magazin.html#cart");
+      return;
     }
-    if (window.IRON_PAY) {
-      Promise.all([window.IRON_PAY.load(), режимыОплаты()]).then(function (r) {
-        var rates = r[0], modes = r[1];
-        var b = window.IRON_PAY.breakdown(сумма, rates);
-        if (!modes.sbp_direct) {
-          // Прямой СБП-ссылки нет — способ человек выберет на странице банка,
-          // поэтому сумма одна и кнопка одна. Две кнопки с разными суммами
-          // обещали бы цену, которой в банке не будет.
-          $("checkout-pay-note").textContent =
-            "К оплате " + деньги(b.способы.карта.итог) +
-            " — с налогом и комиссией банка. Способ (карта, СБП, Alfa Pay, SberPay, T-Pay) " +
-            "выберете на странице банка. Доставка оплачивается отдельно при получении.";
-          $("pay-sbp").hidden = true;
-          $("pay-card").textContent = "Оплатить онлайн · " + деньги(b.способы.карта.итог);
-          return;
-        }
-        $("checkout-pay-note").textContent =
-          "К оплате: по СБП " + деньги(b.способы.сбп.итог) +
-          ", картой " + деньги(b.способы.карта.итог) +
-          " — с налогом и комиссией банка. Доставка оплачивается отдельно при получении.";
+    $("checkout-pay-note").textContent = "Проверяем цены и наличие…";
+    try {
+      var q = await window.IRON_CART_PRICE.update(items, true);
+      if (current !== version) return;
+      window.IronCheckoutLines.prepare(items, q, "card");
+      var hasUsed = items.some(function (item) {return item.used;});
+      $("checkout-items").innerHTML = items.map(function (p,n) {
+        var label = (p.used ? "Б/у · " : "") + p.name + (p.orderQty > 1 ? " × " + p.orderQty : "");
+        if (p.extraWarranty) label += " + доп. гарантия";
+        return "<li><span>" + экранировать(label) + "</span><b>" + деньги(q.lines[n].cash) + "</b></li>";
+      }).join("");
+      $("checkout-goods").textContent = деньги(q.cashTotal);
+      $("checkout-pay-note").textContent = (q.discount.amount ? "Скидка " + деньги(q.discount.amount) + " учтена. " : "") +
+        (hasUsed ? "Б/у товар зарезервируем, когда вы перейдёте к оплате. " : "") +
+        "Картой к оплате " + деньги(q.payments.card) + ".";
+      $("pay-card").textContent = "Оплатить картой · " + деньги(q.payments.card);
+      view = {items: JSON.stringify(items), quote: q, sbp: 0};
+      if (!состояние.занят) blockPay(false);
+      if (window.IRON_PAY && (await режимыОплаты()).sbp_direct) {
+        var rates = await window.IRON_PAY.load();
+        if (current !== version) return;
+        view.sbp = window.IRON_PAY.gross(q.cashTotal, "сбп", rates);
+        $("checkout-pay-note").textContent += " По СБП " + деньги(view.sbp) + ".";
+        $("pay-sbp").textContent = "Оплатить по СБП · " + деньги(view.sbp);
         $("pay-sbp").hidden = false;
-        $("pay-sbp").textContent = "Оплатить по СБП · " + деньги(b.способы.сбп.итог);
-        $("pay-card").textContent = "Оплатить картой · " + деньги(b.способы.карта.итог);
-      });
+        $("pay-sbp").disabled = состояние.занят;
+      }
+    } catch (e) {
+      if (current === version && !view) {
+        $("checkout-pay-note").textContent = "Не удалось подтвердить все позиции. Вернитесь в корзину и проверьте наличие и цены.";
+      }
     }
-    return сумма;
   }
 
   function экранировать(s) {
@@ -183,7 +190,7 @@
       $("delivery-result").textContent = "Выберите город — посчитаем доставку.";
       return;
     }
-    var сумма = корзина().reduce(function (s, p) { return s + (Number(p.price) || 0) * Math.max(1, Math.min(99, Number(p.orderQty) || 1)); }, 0);
+    var сумма = view ? view.quote.cashTotal : корзина().reduce(function (s, p) { return s + (Number(p.price) || 0) * Math.max(1, Math.min(99, Number(p.orderQty) || 1)); }, 0);
     $("delivery-result").textContent = "Считаем доставку…";
     cdek({
       action: "calc",
@@ -317,39 +324,55 @@
     };
   }
 
-  function оплатить(способ) {
-    if (состояние.занят) return;
-    var res = собратьДанные();
-    var err = $("checkout-error");
-    if (res.ошибка) {
-      err.textContent = res.ошибка;
+  async function оплатить(способ) {
+    if (состояние.занят || !view) return;
+    var res = собратьДанные(), err = $("checkout-error");
+    if (res.ошибка || !PAY_URL) {
+      err.textContent = res.ошибка || "Онлайн-оплата временно выключена.";
       err.hidden = false;
       return;
     }
     err.hidden = true;
-    if (!PAY_URL) { err.textContent = "Онлайн-оплата временно выключена."; err.hidden = false; return; }
-
     состояние.занят = true;
-    fetch(PAY_URL + (PAY_URL.indexOf("?") >= 0 ? "&" : "?") + "action=checkout", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(res.данные),
-    })
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (!d || !d.id) throw new Error(d && d.error ? d.error : "не сохранить заказ");
-        забытьЧерновик();
-        var ids = корзина().map(function (p) { return p.id; }).filter(Boolean).join(",");
-        location.assign(PAY_URL + (PAY_URL.indexOf("?") >= 0 ? "&" : "?") +
-          "ids=" + encodeURIComponent(ids) +
-          "&method=" + encodeURIComponent(способ) +
-          "&checkout=" + encodeURIComponent(d.id));
-      })
-      .catch(function (e) {
-        состояние.занят = false;
-        err.textContent = "Не удалось оформить: " + e.message + ". Попробуйте ещё раз или позвоните нам.";
-        err.hidden = false;
+    blockPay(true);
+    try {
+      var items = res.данные.cartItems, displayed = view;
+      var q = displayed.quote;
+      if (JSON.stringify(items) !== displayed.items) {
+        throw Error("Состав, наличие или цена изменились. Проверьте заказ ещё раз.");
+      }
+      var amounts = window.IronCheckoutLines.prepare(items, q, способ);
+      var ref = Array.from(crypto.getRandomValues(new Uint8Array(18)), function(b){
+        return b.toString(16).padStart(2, "0");
+      }).join("");
+      Object.assign(res.данные, amounts, {
+        paymentVersion: "stock-v1", cartRef: ref,
+        expectedLines: q.lines.map(function (x) { return x.cash; }),
+        expectedGross: способ === "sbp" ? displayed.sbp : amounts.expectedCard
       });
+      var base = PAY_URL + (PAY_URL.indexOf("?") >= 0 ? "&" : "?");
+      var response = await fetch(base + "action=checkout", {
+        method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(res.данные)
+      });
+      var d = await response.json();
+      if (!response.ok || !d || !d.id) throw Error(d && d.error || "Не удалось сохранить заказ.");
+      if (JSON.stringify(корзина()) !== displayed.items) throw Error("Корзина изменилась. Проверьте заказ.");
+      try {
+        var key = mini ? miniBasket().sessionKey : CART_KEY;
+        var storage = mini ? sessionStorage : localStorage;
+        sessionStorage.setItem("iron_paid_" + ref, JSON.stringify({
+          key:key, mini:mini, value:key && storage.getItem(key), basket:mini && sessionStorage.getItem("iron_payment_cart")
+        }));
+      } catch (_) {}
+      забытьЧерновик();
+      location.assign(base + "ids=checkout" +
+        "&method=" + encodeURIComponent(способ) + "&checkout=" + encodeURIComponent(d.id));
+    } catch (e) {
+      состояние.занят = false;
+      err.textContent = e.message || "Не удалось оформить заказ. Проверьте соединение и попробуйте ещё раз.";
+      err.hidden = false;
+      отрисоватьЗаказ();
+    }
   }
 
   /**
@@ -371,6 +394,19 @@
     } catch (e) { /* приватный режим — ничего не поделать */ }
   })();
 
+  if (mini) {
+    document.body.classList.add("checkout-mini");
+    document.querySelectorAll(".checkout__back,#back-cart").forEach(function(link){
+      link.href = "/mini.html?tab=shop";
+      if (document.referrer.split("?")[0] === location.origin + "/mini.html" ||
+          (history.length > 1 && sessionStorage.getItem("iron_payment_cart"))) {
+        link.onclick = function(e){ e.preventDefault(); history.back(); };
+      }
+    });
+  }
+  window.addEventListener("pageshow", function(e) {
+    if (e.persisted) { состояние.занят = false; отрисоватьЗаказ(); }
+  });
   // --- запуск -------------------------------------------------------------
   отрисоватьЗаказ();
   обновитьФормуПодРежим();

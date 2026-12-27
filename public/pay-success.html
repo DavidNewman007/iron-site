@@ -68,8 +68,20 @@
         $("manager-note").textContent = заметка || "";
       }
 
-      function очиститьКорзину() {
-        try { localStorage.setItem("iron_cart", "[]"); } catch (e) {}
+      function очиститьКорзину(ref) {
+        try {
+          if (!/^[a-f0-9-]{36}$/.test(ref || "")) return;
+          var saved = JSON.parse(sessionStorage.getItem("iron_paid_" + ref) || "null");
+          if (!saved) return;
+          if (saved.mini) {
+            if (saved.key && saved.key.startsWith("iron-mini-cart-v1:") &&
+                sessionStorage.getItem(saved.key) === saved.value) sessionStorage.removeItem(saved.key);
+            if (sessionStorage.getItem("iron_payment_cart") === saved.basket) sessionStorage.removeItem("iron_payment_cart");
+          } else if (saved.key === "iron_cart" && localStorage.getItem("iron_cart") === saved.value) {
+            localStorage.setItem("iron_cart", "[]");
+          }
+          sessionStorage.removeItem("iron_paid_" + ref);
+        } catch (e) {}
       }
 
       var base = String((window.IRON_CONFIG || {}).payApiUrl || "").trim();
@@ -88,7 +100,7 @@
           .then(function (r) { return r.json(); })
           .then(function (д) {
             if (д && д.оплачен === true) {
-              очиститьКорзину();
+              очиститьКорзину(д.корзина);
               var сумма = д.сумма ? " на " + Number(д.сумма).toLocaleString("ru-RU") + " ₽" : "";
               показать("Оплата прошла", "Мы получили платёж" + сумма + " и уже готовим заказ.",
                        "Менеджер свяжется с вами для подтверждения деталей.");

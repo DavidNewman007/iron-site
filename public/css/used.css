@@ -10,7 +10,7 @@
 .used-detail .gallery-main{background:#121212;border-radius:14px;overflow:hidden}
 .used-detail .gallery-nav{background:#191919bb;border:1px solid #fff3;border-radius:50%;font-size:26px;height:40px;width:40px}
 .used-detail .price-card{min-width:0}
-.used-detail [hidden],.cart-quantity[hidden],.cart-has-used :is(#cart-pay-sbp,#cart-pay-card,#cart-pay-breakdown){display:none!important}
+.used-detail [hidden],.cart-quantity[hidden]{display:none!important}
 .used-detail .desc p{white-space:pre-line;font-size:1rem}
 .used-detail .meta-note{font-size:.92rem}
 .used-actions{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:12px 0}

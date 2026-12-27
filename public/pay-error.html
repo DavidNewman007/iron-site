@@ -26,13 +26,13 @@
     <div class="page-hero">
       <div class="container">
         <h1>Оплата не завершена</h1>
-        <p>Платёж не прошёл или был отменён. Деньги не списаны — можно попробовать снова или оформить заказ через мессенджер.</p>
+        <p>Подтверждения оплаты пока нет. Если банк уже списал деньги, не платите повторно. Проверьте статус заказа или позвоните нам.</p>
       </div>
     </div>
     <div class="container" style="padding:2rem 0">
       <p id="reason-note" style="color:#a33"></p>
       <p style="margin-top:1.5rem">
-        <a href="magazin.html" class="btn btn-primary">Вернуться в магазин</a>
+        <a id="back-cart" href="magazin.html#cart" class="btn btn-primary">Вернуться в корзину</a>
         <a href="tel:+79288509404" class="btn">Позвонить нам</a>
       </p>
     </div>
@@ -49,13 +49,24 @@
     (function () {
       var notes = {
         config: "Онлайн-оплата ещё настраивается. Оформите заказ через Telegram или MAX.",
+        unavailable: "Б/у товар уже занят или продан. Заказ целиком остался в корзине. Проверьте наличие перед новой попыткой.",
+        quote: "Изменились цены или наличие. Мы остановили оплату всего заказа. Вернитесь в корзину и проверьте все позиции.",
+        journal: "Не удалось сохранить заказ. Если товар временно в резерве, дождитесь сверки с банком.",
+        sbp: "Не удалось открыть СБП. Резерв сохраняется до проверки банком.",
         catalog: "Не удалось загрузить прайс. Попробуйте позже.",
         not_found: "Товары из корзины не найдены в актуальном прайсе. Обновите магазин.",
         api: "Сервис оплаты временно недоступен. Попробуйте позже.",
         no_url: "Не удалось создать заказ. Попробуйте ещё раз."
       };
       var reason = new URLSearchParams(location.search).get("reason");
-      if (reason && notes[reason]) {
+      var order = new URLSearchParams(location.search).get("order");
+      if (order && /^1iron-\d{14}-[a-z2-7]{7}$/.test(order)) {
+        var link = document.getElementById("back-cart");
+        link.href = "pay-success.html?order=" + encodeURIComponent(order);
+        link.textContent = "Проверить статус";
+        document.getElementById("reason-note").textContent = "Номер заказа " + order;
+      }
+      if (reason && Object.hasOwn(notes,reason)) {
         document.getElementById("reason-note").textContent = notes[reason];
       }
     })();

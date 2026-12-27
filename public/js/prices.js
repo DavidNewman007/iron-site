@@ -4183,7 +4183,7 @@
     const count = cart.length;
     // Допгарантия — отдельная услуга, но платит клиент одной суммой, поэтому
     // в итог входит наравне с товарами.
-    const total = cart.reduce((s, p) => s + p.price + (p.extraWarranty ? EXTRA_WARRANTY_PRICE : 0), 0);
+    const total = cart.reduce((s, p) => s + (p.price + (p.extraWarranty ? EXTRA_WARRANTY_PRICE : 0)) * (p.orderQty || 1), 0);
 
     const totalLabel = count ? formatPrice(total) : "—";
     if (els.cartCount) els.cartCount.textContent = String(count);
@@ -4333,7 +4333,7 @@
    * адреса, а без телефона СДЭК не оформляет накладную.
    */
   function openPayment(method) {
-    if (!payBase() || !cart.length || cart.some(item=>item.бу)) return;
+    if (!payBase() || !cart.length) return;
     window.location.assign("oformlenie.html?method=" + encodeURIComponent(method === "sbp" ? "sbp" : "card"));
   }
 

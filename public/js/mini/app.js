@@ -197,7 +197,7 @@ async function showCart(){
   if(!cart.size){el.append(node('p','muted','Добавьте товар из магазина.'),btn('Перейти в магазин','primary wide',close));return}
   const items=[];
   for(const [id,{item:i,qty}] of cart){
-    const r=node('div','row'),text=node('div','',i.name),count=node('div','count');
+    const r=node('div','row'),text=node('div','',(i.used?'Б/у · ':'')+i.name),count=node('div','count');
     text.append(node('div','muted',money(i.price*qty)));
     const del=btn(qty>1?'−':'×','',()=>change(id,-1));del.setAttribute('aria-label','Убрать '+i.name);count.append(del);
     if(!i.used){
@@ -217,11 +217,25 @@ async function showCart(){
     if(!Number.isSafeInteger(quote.total)||quote.total<=0)throw Error('Проверьте стоимость.');
     payload.expectedTotal=quote.total;
     msg.textContent=[quote.discount?.amount?'Скидка '+money(quote.discount.amount):'',quote.fee?'Доплата '+money(quote.fee):'', 'Итого '+money(quote.total)].filter(Boolean).join(' · ');
-    const go=btn(channel==='tg'?'Оформить заказ':'Продолжить в боте','primary wide',async()=>{
+    const online=btn('Оплатить онлайн · карта или СБП','primary wide',()=>{
+      if(busy||seq!==quoteRun)return;
+      try{
+        const lines=items.map((item,n)=>({...item,id:item.бу?'used-'+item.бу:'mini-'+n,
+          ...(item.бу?{used:true,orderQty:1}:{})}));
+        sessionStorage.setItem('iron_payment_cart',JSON.stringify({lines,sessionKey,at:Date.now()}));
+        location.assign('/oformlenie.html?from=mini');
+      }catch{msg.textContent='Не удалось открыть оплату. Продолжите в боте.'}
+    });
+    if(method!=='invoice'){
+      if(items.some(item=>item.бу))el.append(node('p','muted','Б/у товар в одном экземпляре. Зарезервируем его при переходе к оплате.'));
+      el.append(online);
+    }
+    const go=btn(channel==='tg'?'Оформить через менеджера':'Продолжить в боте',method==='invoice'?'primary wide':'sub wide',async()=>{
       if(busy)return;busy=true;go.disabled=true;select.disabled=true;$('close').disabled=true;go.textContent='Подтверждаем…';
       try{
         const url=await checkout(payload);
         if(url){
+          online.disabled=true;
           go.textContent='Открыть заказ в боте';go.disabled=false;go.onclick=()=>jump(url);
           msg.textContent='Откройте чат для завершения заказа. Ссылка действует 15 минут.';jump(url);
         }else{cart.clear();paintCart();renderShop();show('Заказ отправлен');$('body').append(node('p','','Подтверждение придёт в чат бота.'))}

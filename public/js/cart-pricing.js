@@ -3,7 +3,7 @@
   'use strict';
   var KEY='iron_cart', METHOD='iron_payment_method', endpoint=(window.IRON_CONFIG||{}).cartQuoteUrl||'https://order-bot.4489530.workers.dev/cart-quote';
   var current=null, signature='', requestId=0, timer, pendingResolve;
-  if(!document.querySelector('link[data-cart-pricing]')){var css=document.createElement('link');css.rel='stylesheet';css.href='/css/cart-pricing.css?v=2712a';css.dataset.cartPricing='1';document.head.appendChild(css);}
+  if(!document.querySelector('link[data-cart-pricing]')){var css=document.createElement('link');css.rel='stylesheet';css.href='/css/cart-pricing.css?v=2712b';css.dataset.cartPricing='1';document.head.appendChild(css);}
   var en=/\/en\//.test(location.pathname);
   var money=function(n){return Number(n||0).toLocaleString(en?'en-US':'ru-RU')+' ₽';};
   function items(){try {var a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[];}catch(_){return [];}}
@@ -20,16 +20,16 @@
   function disable(on){document.querySelectorAll('#cart-telegram,#hybrid-cart-telegram,#offerCheckoutTelegram,#offer-cart-telegram,#cart-pay-card,#cart-pay-sbp,#hybrid-cart-pay-card,#hybrid-cart-pay-sbp').forEach(function(b){b.disabled=on;});}
   function render(q,error){
     var hasUsed=items().some(function(item){return Boolean(item&&item.бу);});
-    document.documentElement.classList.toggle('cart-has-used',hasUsed);
+
     roots().forEach(function(root){
       var box=boxFor(root);box.hidden=!items().length;
       box.replaceChildren();
       var note=document.createElement('p');note.className='bundle-quote__deal';
       note.textContent=error||(q?(q.discount.amount?(en?'You save ':'🎉 Ваша скидка: −')+money(q.discount.amount):(en?'Automatic savings from 2 devices over ₽50,000 each':'🎁 Автоскидка от 2 устройств дороже 50 000 ₽ каждое')):(en?'Calculating…':'Считаем скидку…'));
       box.appendChild(note);
-      if(hasUsed){
+      if(hasUsed&&!error){
         var info=document.createElement("small");
-        info.textContent="Б/у товар в одном экземпляре. Забронируйте в Telegram или MAX, чтобы подтвердить наличие до оплаты.";
+        info.textContent="Каждый б/у товар в одном экземпляре. Резерв начнётся при переходе к оплате.";
         box.appendChild(info);
       }
       if(!q)return;
@@ -49,12 +49,12 @@
       document.querySelectorAll('#cart-pay-breakdown').forEach(function(e){e.hidden=true;});
       document.querySelectorAll('#cart-pay-sbp,#hybrid-cart-pay-sbp').forEach(function(e){e.hidden=true;});
       var payUrl=String((window.IRON_CONFIG||{}).payApiUrl||'');
-      if(payUrl&&window.IRON_PAY)Promise.all([window.IRON_PAY.load(),fetch(payUrl+'?action=modes').then(function(r){return r.json();}).catch(function(){return {};})]).then(function(v){if(!v[1].sbp_direct)return;document.querySelectorAll('#cart-pay-sbp,#hybrid-cart-pay-sbp').forEach(function(e){e.hidden=false;e.textContent=(en?'SBP · ':'СБП · ')+money(window.IRON_PAY.gross(q.cashTotal,'сбп',v[0]));});});
+      if(payUrl&&window.IRON_PAY)Promise.all([window.IRON_PAY.load(),fetch(payUrl+'?action=modes').then(function(r){return r.json();}).catch(function(){return {};})]).then(function(v){if(current!==q||!v[1].sbp_direct)return;document.querySelectorAll('#cart-pay-sbp,#hybrid-cart-pay-sbp').forEach(function(e){e.hidden=false;e.textContent=(en?'SBP · ':'СБП · ')+money(window.IRON_PAY.gross(q.cashTotal,'сбп',v[0]));});});
     }
   }
   function update(cart,force){
     cart=cart||items();var sig=JSON.stringify([cart,method()]);
-    if(!force&&sig===signature){if(current)render(current);return Promise.resolve(current);}
+    if(!force&&sig===signature&&current){render(current);return Promise.resolve(current);}
     signature=sig;current=null;disable(!!cart.length);render(null);
     var id=++requestId;clearTimeout(timer);if(pendingResolve){pendingResolve(null);pendingResolve=null;}
     if(!cart.length){disable(true);return Promise.resolve(null);}
@@ -66,6 +66,7 @@
   }
   window.IRON_CART_PRICE={update:update,getMethod:method,getQuote:function(){return current;},quantity:qty,
     payload:function(cart){return {items:cart,paymentMethod:method(),pricingVersion:'bundle-v1',expectedTotal:current&&current.total};}};
+  if(document.getElementById('checkout-items'))return; // checkout.js owns its snapshot, including mini-app orders
   window.addEventListener('storage',function(){update(items(),true);});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){update();});else update();
 })();

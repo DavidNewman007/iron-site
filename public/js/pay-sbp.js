@@ -78,7 +78,6 @@
     запрос("check=" + encodeURIComponent(order))
       .then(function (d) {
         if (d && d.оплачен === true) {
-          try { localStorage.setItem("iron_cart", "[]"); } catch (e) { /* не страшно */ }
           location.replace("pay-success.html?order=" + encodeURIComponent(order));
           return;
         }

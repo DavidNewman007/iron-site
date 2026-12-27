@@ -18,7 +18,7 @@
   const T = (key, ru) => (window.IRON_I18N ? window.IRON_I18N.t(key, ru) : ru);
   const CART_KEY = "iron_cart";
   if (!window.IRON_CART_PRICE && !document.querySelector("script[data-cart-pricing]")) {
-    const script = document.createElement("script"); script.src = "/js/cart-pricing.js?v=2712a";
+    const script = document.createElement("script"); script.src = "/js/cart-pricing.js?v=2712b";
     script.dataset.cartPricing = "1"; script.onload = () => window.IRON_CART_PRICE?.update(readCart()); document.head.appendChild(script);
   }
   const PID_PARAM = "pid";
@@ -548,7 +548,6 @@
   // Онлайн-оплата. Провайдер-агностично: см. комментарий в prices.js.
   // Ключ конфига payApiUrl (до 11.09.2026 был yandexPayApiUrl).
   function openPayment(method) {
-    if(readCart().some(item=>item.бу))return;
     const cart = readCart();
     if (!cart.length) {
       window.location.href = "../../magazin.html";
