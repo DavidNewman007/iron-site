@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-26T14:05:32.775Z",
-  "count": 3044,
+  "generated_at": "2026-12-27T14:23:20.746Z",
+  "count": 3047,
   "byId": {
     "xiaomi-15-5g-12-256-green-европа-s3-53000": {
       "url": "hybrid-products/xiaomi/xiaomi-15-5g-12-256-green-s3-53000.html",
@@ -24353,6 +24353,30 @@
       "name": "Xiaomi 17T Pro 12/1TB Black",
       "warehouse": "(S3)",
       "price": 72900
+    },
+    "xiaomi-17-ultra-16-512-black-европа-s3-96600": {
+      "url": "hybrid-products/xiaomi/xiaomi-17-ultra-16-512-black-s3-96600.html",
+      "url_en": "en/hybrid-products/xiaomi/xiaomi-17-ultra-16-512-black-s3-96600.html",
+      "cover": "assets/product-images/ea2dc194429ef6ddaeb2689a.jpg",
+      "name": "Xiaomi 17 Ultra 16/512 Black",
+      "warehouse": "(S3)",
+      "price": 96600
+    },
+    "poco-f8-ultra-16-512-black-европа-s3-66800": {
+      "url": "hybrid-products/xiaomi/poco-f8-ultra-16-512-black-s3-66800.html",
+      "url_en": "en/hybrid-products/xiaomi/poco-f8-ultra-16-512-black-s3-66800.html",
+      "cover": "assets/product-images/fdc788f9e51763ab5c679de5.jpg",
+      "name": "Poco F8 Ultra 16/512 Black",
+      "warehouse": "(S3)",
+      "price": 66800
+    },
+    "poco-f8-ultra-16-512-blue-европа-s3-66800": {
+      "url": "hybrid-products/xiaomi/poco-f8-ultra-16-512-blue-s3-66800.html",
+      "url_en": "en/hybrid-products/xiaomi/poco-f8-ultra-16-512-blue-s3-66800.html",
+      "cover": "assets/product-images/7f27790bf666a1844c2b4d8e.jpg",
+      "name": "Poco F8 Ultra 16/512 Blue",
+      "warehouse": "(S3)",
+      "price": 66800
     }
   }
 }
