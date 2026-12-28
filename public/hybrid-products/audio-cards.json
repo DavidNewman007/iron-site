@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-27T14:23:20.309Z",
-  "count": 399,
+  "generated_at": "2026-12-28T17:43:21.478Z",
+  "count": 403,
   "byId": {
     "samsung-galaxy-buds-3-silver-оаэ-s2-9400": {
       "url": "hybrid-products/audio/samsung-galaxy-buds-3-silver-s2-9400.html",
@@ -3193,6 +3193,38 @@
       "name": "Яндекс Станция Стрит Черный",
       "warehouse": "(S2)",
       "price": 11200
+    },
+    "buds-4-black-оаэ-s2-14000": {
+      "url": "hybrid-products/audio/buds-4-black-s2-14000.html",
+      "url_en": "en/hybrid-products/audio/buds-4-black-s2-14000.html",
+      "cover": "assets/product-images/933de988484624a6bcf6220b.jpg",
+      "name": "Buds 4 Black",
+      "warehouse": "(S2)",
+      "price": 14000
+    },
+    "buds-4-pro-pink-gold-оаэ-s2-18500": {
+      "url": "hybrid-products/audio/buds-4-pro-pink-gold-s2-18500.html",
+      "url_en": "en/hybrid-products/audio/buds-4-pro-pink-gold-s2-18500.html",
+      "cover": "assets/product-images/9c24473bcf3b07c8103dfb49.jpg",
+      "name": "Buds 4 Pro Pink Gold",
+      "warehouse": "(S2)",
+      "price": 18500
+    },
+    "buds-4-pro-black-оаэ-s2-18500": {
+      "url": "hybrid-products/audio/buds-4-pro-black-s2-18500.html",
+      "url_en": "en/hybrid-products/audio/buds-4-pro-black-s2-18500.html",
+      "cover": "assets/product-images/0b9239fcfeaf320a424faecf.jpg",
+      "name": "Buds 4 Pro Black",
+      "warehouse": "(S2)",
+      "price": 18500
+    },
+    "buds-4-pro-white-оаэ-s2-18500": {
+      "url": "hybrid-products/audio/buds-4-pro-white-s2-18500.html",
+      "url_en": "en/hybrid-products/audio/buds-4-pro-white-s2-18500.html",
+      "cover": "assets/product-images/d7e14946e6986e9c91310868.jpg",
+      "name": "Buds 4 Pro White",
+      "warehouse": "(S2)",
+      "price": 18500
     }
   }
 }

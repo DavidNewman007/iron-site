@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-27T14:23:20.329Z",
-  "count": 339,
+  "generated_at": "2026-12-28T17:43:21.502Z",
+  "count": 346,
   "byId": {
     "-ps5-slim-digital-825gb-s2-61700": {
       "url": "hybrid-products/gaming/ps5-slim-digital-825gb-s2-61700.html",
@@ -2713,6 +2713,62 @@
       "name": "🎮GamePad PS5 Red",
       "warehouse": "(S2)",
       "price": 8300
+    },
+    "sony-playstation-vr-2-s2-40000": {
+      "url": "hybrid-products/gaming/sony-playstation-vr-2-s2-40000.html",
+      "url_en": "en/hybrid-products/gaming/sony-playstation-vr-2-s2-40000.html",
+      "cover": "assets/product-images/0b784eb1ce58dce5f48fae98.jpg",
+      "name": "Sony PlayStation VR 2",
+      "warehouse": "(S2)",
+      "price": 40000
+    },
+    "-gamepad-ps5-white-s2-8400": {
+      "url": "hybrid-products/gaming/gamepad-ps5-white-s2-8400.html",
+      "url_en": "en/hybrid-products/gaming/gamepad-ps5-white-s2-8400.html",
+      "cover": "assets/product-images/44bf9e4cf263624c6e295998.jpg",
+      "name": "🎮GamePad PS5 White",
+      "warehouse": "(S2)",
+      "price": 8400
+    },
+    "-gamepad-ps5-silver-s2-8300": {
+      "url": "hybrid-products/gaming/gamepad-ps5-silver-s2-8300.html",
+      "url_en": "en/hybrid-products/gaming/gamepad-ps5-silver-s2-8300.html",
+      "cover": "assets/product-images/cce6b8a3ffe169a9529db48d.jpg",
+      "name": "🎮GamePad PS5 Silver",
+      "warehouse": "(S2)",
+      "price": 8300
+    },
+    "-gamepad-ps5-camouflage-s2-8200": {
+      "url": "hybrid-products/gaming/gamepad-ps5-camouflage-s2-8200.html",
+      "url_en": "en/hybrid-products/gaming/gamepad-ps5-camouflage-s2-8200.html",
+      "cover": "assets/product-images/627bd94cba9e9bc334f6e71b.jpg",
+      "name": "🎮GamePad PS5 Camouflage",
+      "warehouse": "(S2)",
+      "price": 8200
+    },
+    "-gamepad-ps5-blue-s2-8000": {
+      "url": "hybrid-products/gaming/gamepad-ps5-blue-s2-8000.html",
+      "url_en": "en/hybrid-products/gaming/gamepad-ps5-blue-s2-8000.html",
+      "cover": "assets/product-images/4ef1d100ab2bc3f8b814e758.jpg",
+      "name": "🎮GamePad PS5 Blue",
+      "warehouse": "(S2)",
+      "price": 8000
+    },
+    "-gamepad-ps5-black-s2-8400": {
+      "url": "hybrid-products/gaming/gamepad-ps5-black-s2-8400.html",
+      "url_en": "en/hybrid-products/gaming/gamepad-ps5-black-s2-8400.html",
+      "cover": "assets/product-images/c36248458fe2e350df682200.jpg",
+      "name": "🎮GamePad PS5 Black",
+      "warehouse": "(S2)",
+      "price": 8400
+    },
+    "-gamepad-ps5-edge-white-s2-22200": {
+      "url": "hybrid-products/gaming/gamepad-ps5-edge-white-s2-22200.html",
+      "url_en": "en/hybrid-products/gaming/gamepad-ps5-edge-white-s2-22200.html",
+      "cover": "assets/product-images/01cdd1471475c7fd8900934e.jpg",
+      "name": "🎮GamePad PS5 EDGE White",
+      "warehouse": "(S2)",
+      "price": 22200
     }
   }
 }

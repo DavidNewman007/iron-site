@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-27T14:23:20.417Z",
-  "count": 141,
+  "generated_at": "2026-12-28T17:43:21.589Z",
+  "count": 142,
   "byId": {
     "-whoop-5-0-life-годовая-подписка-s2-34500": {
       "url": "hybrid-products/gadgets/whoop-5-0-life-годовая-подписка-s2-34500.html",
@@ -1129,6 +1129,14 @@
       "name": "📸Canon PowerShot G7 X Mark III Silver",
       "warehouse": "(S2)",
       "price": 107700
+    },
+    "gopro-13-creator-edition-s2-50400": {
+      "url": "hybrid-products/gadgets/gopro-13-creator-edition-s2-50400.html",
+      "url_en": "en/hybrid-products/gadgets/gopro-13-creator-edition-s2-50400.html",
+      "cover": "assets/product-images/ab5a15caa67aea99633334a3.jpg",
+      "name": "GoPro 13 Creator Edition",
+      "warehouse": "(S2)",
+      "price": 50400
     }
   }
 }
