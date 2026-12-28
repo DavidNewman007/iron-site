@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { filterItems, money } from '../../public/js/mini/filters.js';
+globalThis.window=globalThis;
+await import('../../public/js/search-dictionary.js');
+const {filterItems,money}=await import('../../public/js/mini/filters.js');
 
 const view = (overrides = {}) => ({
   query: '',
@@ -218,4 +220,31 @@ test('money для нуля, отрицательных, неконечных и
   for (const value of [0, -1, NaN, Infinity, -Infinity, undefined, null, '100', {}, true]) {
     assert.equal(money(value), 'Уточнить цену', String(value));
   }
+});
+
+test('словарь с сайта учитывает все слова, цвет, память, состояние и транслит',()=>{
+  const models=[
+    {name:'iPhone 17 Pro Max 256GB Deep Blue',used:true,specs:[{key:'Комплект',value:'Коробка'}]},
+    {name:'iPhone 17 Pro Max 512 ГБ Black'},
+    {name:'iPhone 17 256GB Blue'},
+    {name:'Galaxy S25 Ultra Samsung Silver'},
+    {name:'Xiaomi Redmi Note 14'},
+    {name:'AirPods Pro 3'},
+    {name:'Dyson Airwrap'},
+    {name:'Чехол прозрачный'}
+  ];
+  const cases=[['айфон17 промакс 256 гб синий',0],['айфон 17 про макс 512гб чёрный',1],
+    ['самсунг галакси с25 ультра',3],['сяоми редми',4],['эйр подс про 3',5],
+    ['дайсон',6],['chehol',7],['айфон коробка',0],['ayfon 17 pro 512gb',1]];
+  for(const [query,n] of cases)assert.deepEqual(filterItems(models,view({query})),[models[n]],query);
+  assert.deepEqual(filterItems(models,view({query:'iphone pro 1024 гб'})),[]);
+  assert.deepEqual(filterItems(models,view({query:'айфон чёрный',filter:'used'})),[]);
+});
+
+test('для магазинов сайта и мини-приложения загружается одна и та же версия словаря',async()=>{
+  const {readFileSync}=await import('node:fs');
+  const pages=['magazin.html','en/shop.html','mini.html'].map(path=>readFileSync(new URL('../../public/'+path,import.meta.url),'utf8'));
+  const keys=pages.map(html=>html.match(/search-dictionary\.js\?v=[^"]+/)[0]);
+  assert.equal(new Set(keys).size,1);
+  for(const page of pages.slice(0,2))assert.ok(page.indexOf('catalog-search.js')>0&&page.indexOf('catalog-search.js')<page.indexOf('js/prices.js'));
 });

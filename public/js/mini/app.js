@@ -1,5 +1,5 @@
 import {createMiniState} from './state.js?v=164a';
-import {filterItems,money} from './filters.js?v=164a';
+import {filterItems,money} from './filters.js?v=2812a';
 import {start,channel,cartScope,syncBack,jump,post,checkout,openCabinet} from './bridge.js?v=164a';
 
 const $=id=>document.getElementById(id);
@@ -50,7 +50,7 @@ function renderApps(){
 }
 categories($('appTypes'),apps,appView,renderApps);
 $('findApp').oninput=e=>{appView.query=e.target.value;renderApps()};
-const cat=k=>/^iphone/.test(k)?'iPhone':({ipad:'iPad',macbook:'MacBook',mac:'Mac',watch:'Watch',airpods:'AirPods',samsung:'Samsung',android:'Android',xiaomi:'Xiaomi',gaming:'Игры',accessories:'Аксессуары',dyson:'Dyson',audio:'Аудио',galaxy_watch:'Часы',laptops:'Ноутбуки',gadget:'Гаджеты',gadgets:'Гаджеты'})[k]||'Другое';
+const cat=k=>/^iphone/.test(k)?'iPhone':({ipad:'iPad',macbook:'MacBook',mac:'Mac',watch:'Apple Watch',airpods:'AirPods',samsung:'Samsung',android:'Android',xiaomi:'Xiaomi',gaming:'Игры',accessories:'Аксессуары',dyson:'Dyson',audio:'Аудио',galaxy_watch:'Часы',laptops:'Ноутбуки',gadget:'Гаджеты',gadgets:'Гаджеты'})[k]||'Другое';
 const normalize=s=>s.toLowerCase().replaceAll('ё','е').replace(/[^0-9a-zа-я]+/g,' ').trim();
 const key=i=>i.used?'u:'+i.usedId:JSON.stringify([i.name,i.country,i.warehouse,i.price]);
 let products=[],covers={},loading=false,loaded=false,error='',partial=false;

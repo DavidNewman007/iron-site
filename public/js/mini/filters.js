@@ -1,16 +1,15 @@
+import '../catalog-search.js?v=2812a';
 const priceFormat = new Intl.NumberFormat('ru-RU');
+const search=globalThis.createIronCatalogSearch(globalThis.IRON_SEARCH_DICT);
+const index=new WeakMap();
 
-function normalize(value) {
-  return String(value ?? '')
-    .toLowerCase()
-    .replaceAll('ё', 'е')
-    .replaceAll('айфон', 'iphone')
-    .replaceAll('айпад', 'ipad')
-    .replaceAll('макбук', 'macbook')
-    .replaceAll('эйрподс', 'airpods')
-    .replaceAll('самсунг', 'samsung')
-    .replaceAll('гб', 'gb')
-    .replace(/(\d+)\s*gb/g, '$1gb');
+function searchEntry(item){
+  if(!index.has(item)){
+    const info=[item.category,item.details,item.condition,item.kit,
+      ...(item.specs||[]).map(spec=>spec.key+' '+spec.value)].filter(Boolean).join(' ');
+    index.set(item,{searchText:search.buildSearchText(item.name,item.country,info,item.warranty)});
+  }
+  return index.get(item);
 }
 
 function hasPrice(price) {
@@ -19,8 +18,7 @@ function hasPrice(price) {
 
 export function filterItems(rows, view) {
   const { query = '', filter = 'all', category = 'all', sort = 'default' } = view ?? {};
-  // Нормализуем запрос целиком до разбиения на слова: «128 гб» должно стать одним токеном «128gb».
-  const words = normalize(query).trim().split(/\s+/).filter(Boolean);
+  const plan=search.prepareQueryPlan(query);
 
   const filtered = [];
   for (const item of rows) {
@@ -28,12 +26,7 @@ export function filterItems(rows, view) {
     if (filter === 'used' && item.used !== true) continue;
     if (filter === 'stock' && item.stock !== true) continue;
     if (category !== 'all' && item.category !== category) continue;
-    if (words.length > 0) {
-      const haystack = normalize(
-        [item.name, item.category, item.country, item.details].filter(Boolean).join(' '),
-      );
-      if (!words.every((word) => haystack.includes(word))) continue;
-    }
+    if (!plan.matchAll && !search.matchesSearch(searchEntry(item),plan)) continue;
     filtered.push(item);
   }
 
