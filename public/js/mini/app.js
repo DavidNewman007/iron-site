@@ -146,6 +146,21 @@ function detail(i){
   if(i.price)el.append(btn(cart.has(key(i))?'Открыть корзину':'В корзину','primary wide',()=>add(i)));
   if(i.used)el.append(btn('Карточка в боте','sub wide',()=>jump((channel==='max'?'https://max.ru/id231708534609_bot?start=':'https://t.me/IRON_SERVICE_ORDER_bot?start=')+'u_'+i.usedId)));
 }
+// Keep at most the first screen. Reuse the image nodes even in WebViews with no HTTP cache.
+const readyCovers=new Map();
+function prepareUsed(){
+  readyCovers.clear();
+  const link=navigator.connection;
+  if(state.active!=='shop'||view.filter!=='all'||link?.saveData||['slow-2g','2g'].includes(link?.effectiveType))return;
+  for(const item of products.filter(i=>i.used).slice(0,4)){
+    const src=photos(item)[0]?.cover[0];
+    if(!src?.startsWith('/assets/mini/used/'))continue;
+    const im=new Image();
+    im.fetchPriority='low';im.decoding='async';im.alt='';
+    im.onerror=()=>readyCovers.delete(item);
+    readyCovers.set(item,im);im.src=src;
+  }
+}
 function card(i,index){
   const tile=node('article','card'),item=btn('','item',()=>detail(i)),wrap=node('span','pic'+(i.used?' used':''));
   wrap.append(node('span','',i.category));
@@ -153,8 +168,18 @@ function card(i,index){
   if(files.length){
     const placeholder=wrap.firstChild;
     const sources=files.slice(0,2).flatMap(f=>f.cover);
-    wrap.append(image(sources,'',index<6,()=>placeholder.hidden=true,
-      i.used?()=>placeholder.textContent='Фото в карточке':null));
+    const cached=readyCovers.get(i);
+    const loaded=()=>placeholder.hidden=true;
+    const failed=i.used?()=>placeholder.textContent='Фото в карточке':null;
+    if(cached){
+      cached.onload=loaded;
+      cached.onerror=()=>{
+        readyCovers.delete(i);
+        cached.replaceWith(image(sources.slice(1),'',true,loaded,failed));
+      };
+      wrap.append(cached);
+      if(cached.naturalWidth)loaded();
+    }else wrap.append(image(sources,'',index<6,loaded,failed));
   }
   if(i.used)wrap.append(node('em','','Б/у'));
   item.append(wrap,node('span','name',i.name),node('span','meta',availability(i)));
@@ -198,7 +223,7 @@ async function load(){
     partial=!data.newOk||!data.usedOk;
     if(partial)error=!data.usedOk?'Б/у временно не загрузились':'Новые товары временно не загрузились';
     products=data.rows.map(i=>({...i,category:cat(i.category)}));
-    loaded=true;restoreCart();setupShop();
+    loaded=true;restoreCart();setupShop();prepareUsed();
     if(!Object.keys(covers).length)fetch('/assets/mini/photos.json').then(r=>r.json()).then(map=>{covers=map;if(view.filter!=='used')renderShop()}).catch(()=>{});
   }catch{error='Нет связи с каталогом. Проверьте подключение.'}
   finally{loading=false;renderShop()}

@@ -33,3 +33,22 @@ test('bounded retry across same-item images, then show retry control',()=>{
   }
   assert.equal(im.onerror,null);assert.equal(empty,1);
 });
+
+test('warm only the first screen of light same-origin covers in the active shop',async()=>{
+  const {readFileSync}=await import('node:fs');
+  const {runInNewContext}=await import('node:vm');
+  const src=readFileSync(new URL('../../public/js/mini/app.js',import.meta.url),'utf8');
+  const calls=[];
+  const scope={state:{active:'shop'},view:{filter:'all'},navigator:{connection:{}},
+    products:[{used:false},...Array.from({length:8},(_,n)=>({used:true,n}))],
+    photos:i=>[{cover:[i.n===0?original:preview+i.n+'.webp']}],
+    Image:class {set src(v){calls.push([v,this.fetchPriority])}}};
+  const prepare=runInNewContext(src.slice(src.indexOf('const readyCovers='),src.indexOf('function card('))+';prepareUsed',scope);
+  scope.navigator.connection.saveData=true;prepare();
+  scope.navigator.connection={effectiveType:'2g'};prepare();
+  scope.navigator.connection={};scope.state.active='apps';prepare();
+  scope.state.active='shop';scope.view.filter='new';prepare();
+  assert.equal(calls.length,0);
+  scope.view.filter='all';prepare();
+  assert.deepEqual(calls,[1,2,3].map(n=>[preview+n+'.webp','low']));
+});
