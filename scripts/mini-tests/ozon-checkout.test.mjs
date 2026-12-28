@@ -61,26 +61,66 @@ test('без подтверждения пары или поставщика п�
   }
 });
 
-test('СБП открывает банк на телефоне, показывает QR на компьютере, скрывает просроченный код',async()=>{
-  for (const mode of ['phone','desktop','expired','paid']) {
-    const rendered=[], els={};
-    const get=id=>els[id]??={hidden:true,appendChild:img=>rendered.push(img),replaceChildren(){rendered.length=0},removeAttribute(){}};
-    const url='https://qr.nspk.ru/QA00000000001?type=02&sum=200&cur=RUB';
+test('СБП остаётся на сайте. Доступ к выбору банка только после успешной проверки TLS',async()=>{
+  for (const mode of ['phone','desktop','expired','paid','refunded','ssl-error','wrong-host','inactive','late-probe']) {
+    const rendered=[], els={},requests=[],timers=[];
+    const get=id=>els[id]??={hidden:true,appendChild:img=>rendered.push(img),replaceChildren(){rendered.length=0},removeAttribute(n){delete this[n]}};
+    const url=mode==='wrong-host'?'https://qr.nspk.ru.evil.invalid/QA00000000001':'https://qr.nspk.ru/'+'A'.repeat(32);
+    let resolveProbe;
     const ctx={document:{getElementById:get},location:{search:'?order=shop-test',replace(v){this.next=v}},
-      navigator:{userAgent:mode==='phone'?'iPhone':'Desktop'},URLSearchParams,Image:class {},setTimeout(){},
+      navigator:{userAgent:mode==='desktop'?'Desktop':'iPhone'},URLSearchParams,URL,AbortSignal,
+      Image:class {},setTimeout(fn,delay){timers.push({fn,delay})},
       IRON_CONFIG:{payApiUrl:'https://mock.invalid/'},
-      fetch:async u=>({json:async()=>u.includes('sbpinfo=')?
-        {payload:url,image:'PNG',сумма:2,expiresAt:Date.now()/1000+(mode==='expired'?-30:600)}:
-        {provider:'ozon',оплачен:mode==='paid'}})};
+      fetch:async (u,o)=>{
+        requests.push({u,o});
+        if(u==='https://qr.nspk.ru/'){
+          if(mode==='ssl-error')throw Error('ERR_CERT_AUTHORITY_INVALID');
+          if(mode==='late-probe')return new Promise(resolve=>{resolveProbe=resolve});
+          return {type:'opaque'};
+        }
+        if(u.includes('sbpinfo='))return {json:async()=>({payload:url,image:'UE5H',сумма:2,
+          inactive:mode==='inactive',expiresAt:Date.now()/1000+(mode==='expired'?-30:600)})};
+        return {json:async()=>({provider:'ozon',оплачен:mode==='paid',
+          статус:mode==='refunded'?'STATUS_REFUNDED':'STATUS_PAYMENT_PENDING'})};
+      }
+    };
     ctx.window=ctx;
     runInNewContext(js('pay-sbp.js'),ctx);
     await wait();
-    if(mode==='paid')assert.equal(ctx.location.next,'pay-success.html?order=shop-test');
-    else if(mode==='expired'){assert.equal(get('sbp-open').hidden,true);assert.equal(rendered.length,0)}
-    else{
-      assert.equal(rendered.length,1);
-      assert.equal(get('sbp-open').href,url);
-      assert.equal(ctx.location.href,mode==='phone'?url:undefined);
+    assert.equal(ctx.location.href,undefined,mode);
+    assert.ok(!requests.some(r=>r.u===url));
+    const probe=requests.find(r=>r.u==='https://qr.nspk.ru/');
+    if(probe){
+      assert.equal(probe.o.method,'HEAD');
+      assert.equal(probe.o.credentials,'omit');
+      assert.equal(probe.o.referrerPolicy,'no-referrer');
+    }
+    if(['paid','refunded'].includes(mode))assert.equal(ctx.location.next,'pay-success.html?order=shop-test');
+    if(['expired','inactive','paid','refunded'].includes(mode)){
+      assert.equal(get('sbp-open').hidden,true);assert.equal(rendered.length,0);
+      assert.equal(get('sbp-save').hidden,true);continue;
+    }
+    assert.equal(rendered.length,1,mode);
+    if(mode==='desktop'){
+      assert.equal(probe,undefined);
+      assert.equal(get('sbp-open').hidden,true);
+      assert.equal(get('sbp-save').hidden,true);
+    }else{
+      assert.equal(get('sbp-save').href,rendered[0].src);
+      assert.equal(get('sbp-guide').hidden,false);
+      if(mode==='phone'){
+        assert.equal(get('sbp-open').hidden,false);
+        assert.equal(get('sbp-open').href,url);
+      }else{
+        assert.equal(get('sbp-open').hidden,true);
+        assert.equal(get('sbp-open').href,undefined);
+      }
+    }
+    if(mode==='late-probe'){
+      timers.find(t=>t.delay>500000).fn();
+      resolveProbe({type:'opaque'});await wait();
+      assert.equal(get('sbp-open').hidden,true);
+      assert.equal(get('sbp-save').href,undefined);
     }
   }
 });

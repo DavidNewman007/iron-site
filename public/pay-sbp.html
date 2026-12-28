@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; object-src 'none'; upgrade-insecure-requests; style-src 'self' https://fonts.bunny.net 'unsafe-inline'; font-src https://fonts.bunny.net; img-src 'self' data:; script-src 'self' 'unsafe-inline'; frame-src 'none'; connect-src 'self' https://functions.yandexcloud.net">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; object-src 'none'; upgrade-insecure-requests; style-src 'self' https://fonts.bunny.net 'unsafe-inline'; font-src https://fonts.bunny.net; img-src 'self' data:; script-src 'self' 'unsafe-inline'; frame-src 'none'; connect-src 'self' https://functions.yandexcloud.net https://qr.nspk.ru">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="robots" content="noindex">
   <title>Оплата по СБП — IRON SERVICE</title>
@@ -12,6 +12,23 @@
   <link href="https://fonts.bunny.net/css?family=oswald:400,600,700|pt-sans-narrow:400,700" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css?v=2026-08-19-3">
   <link rel="stylesheet" href="css/shop.css?v=2026-09-18-5">
+  <style>
+    .sbp [hidden] {display:none!important}
+    .sbp .btn {min-height:46px;white-space:normal;line-height:1.35;text-align:center}
+    .sbp__actions {display:grid;gap:12px;max-width:350px;margin:auto}
+    .sbp__qr img {width:min(280px,100%);height:auto;box-sizing:border-box;image-rendering:pixelated}
+    .sbp__guide {margin:14px auto;max-width:350px;text-align:left;font-size:1rem;line-height:1.5}
+    .sbp__hint {font-size:1rem;line-height:1.4;margin-bottom:16px}
+    .sbp__return {display:inline-block;margin-top:16px;text-decoration:underline}
+    @media(max-width:600px){
+      .page-hero {padding-block:14px}
+      .page-hero h1 {font-size:1.45rem;margin:0 0 .4rem}
+      .page-hero p {font-size:1rem;margin:0}
+      .sbp {padding:12px 16px 26px}
+      .sbp__sum {margin-bottom:10px}
+      .sbp__qr img {width:min(70vw,250px);margin-bottom:10px}
+    }
+  </style>
 </head>
 <body>
   <header class="site-header">
@@ -27,21 +44,21 @@
     <div class="page-hero">
       <div class="container">
         <h1 id="sbp-title">Оплата по СБП</h1>
-        <p id="sbp-lead">Отсканируйте код камерой телефона или в приложении банка.</p>
+        <p id="sbp-lead">Получаем QR-код от банка…</p>
       </div>
     </div>
 
     <div class="container sbp">
       <p class="sbp__sum" id="sbp-sum"></p>
       <div class="sbp__qr" id="sbp-qr"></div>
-      <p class="sbp__status" id="sbp-status">Ждём оплату…</p>
-      <p class="sbp__hint">
-        Страница сама определит, что платёж прошёл — закрывать её не нужно.
-      </p>
-      <p>
-        <a class="btn btn-secondary" id="sbp-open" href="#" hidden>Открыть приложение банка</a>
-        <a class="btn btn-secondary" href="magazin.html">Вернуться в магазин</a>
-      </p>
+      <p class="sbp__status" id="sbp-status" role="status">Ждём оплату…</p>
+      <div class="sbp__actions">
+        <a class="btn btn-primary" id="sbp-open" hidden rel="noopener noreferrer" target="_blank">Выбрать банк</a>
+        <a class="btn btn-secondary" id="sbp-save" hidden download="IRON-SBP.png">Сохранить QR-код</a>
+      </div>
+      <p class="sbp__guide" id="sbp-guide" hidden>Сохраните код в фото или сделайте снимок экрана. В приложении банка выберите «Оплата по QR» и откройте изображение из галереи. Сверьте получателя и сумму.</p>
+      <p class="sbp__hint">После оплаты вернитесь сюда. Статус обновится автоматически.</p>
+      <a class="sbp__return" href="magazin.html">Вернуться в магазин</a>
     </div>
   </main>
 
@@ -53,6 +70,6 @@
   </footer>
 
   <script src="js/config.js"></script>
-  <script src="js/pay-sbp.js?v=2812sbp2"></script>
+  <script src="js/pay-sbp.js?v=2812tls"></script>
 </body>
 </html>
