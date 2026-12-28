@@ -124,3 +124,62 @@ test('СБП остаётся на сайте. Доступ к выбору ба
     }
   }
 });
+
+async function retailPage({mini=false,method='card',retail=true,valid=true,mismatch=false}={}){
+  const events={}, post=[], nav=[], nodes=new Map();
+  const el=id=>{
+    if(!nodes.has(id))nodes.set(id,{value:'',addEventListener:(type,fn)=>{events[id+'_'+type]=fn},focus(){},checkValidity:()=>valid});
+    return nodes.get(id);
+  };
+  const basket=[{id:'item-a',name:'Товар',price:5001,orderQty:2},
+    {id:'used-b1',бу:'b1',name:'Телефон',price:6000,orderQty:1,used:true}];
+  const storage=new Map([['iron_cart',JSON.stringify(basket)],
+    ['iron_payment_cart',JSON.stringify({sessionKey:'iron-mini-cart-v1:web',lines:basket,at:Date.now()})]]);
+  const store={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
+  const ctx={
+    document:{body:{classList:{add(){}}},getElementById:el,querySelector:s=>({value:'self'}),querySelectorAll:()=>[]},
+    localStorage:store,sessionStorage:store,location:{search:mini?'?from=mini':'',hash:'',assign:p=>nav.push(p)},
+    crypto:webcrypto,URLSearchParams,addEventListener(){},
+    IRON_CONFIG:{payApiUrl:'https://pay.invalid/'},
+    IRON_CART_PRICE:{update:async()=>({cashTotal:16002,method:'cash',discount:{amount:0},
+      payments:{cash:16002,card:retail&&!mismatch?16002:17780},total:16002,lines:[10002,6000].map(n=>({subtotal:n,cash:n,total:n}))})},
+    async fetch(url,options){
+      if(url.endsWith('action=modes'))return {json:async()=>({provider:retail?'ozon':'alfa',sbp_direct:true})};
+      assert.ok(url.endsWith('?action=checkout'));
+      post.push(JSON.parse(options.body));
+      return {ok:true,json:async()=>({id:'checkout-id'})};
+    }
+  };
+  ctx.window=ctx;
+  runInNewContext(js('mini/checkout-lines.js'),ctx);
+  runInNewContext(js('checkout.js'),ctx);
+  await wait();
+  el('f-phone').value='70000000000';
+  el('f-receipt').value=valid?'buyer@example.org':'bad';
+  if(!el('pay-'+method).disabled)events['pay-'+method+'_click']();
+  await wait();
+  return {el,post,nav};
+}
+
+test('магазин и мини-приложение передают почту для чека, обе кнопки сходятся до рубля',async()=>{
+  for(const mini of [true,false])for(const method of ['card','sbp']){
+    const {el,post,nav}=await retailPage({mini,method});
+    assert.equal(el('receipt-field').hidden,false);
+    assert.equal(post.length,1);
+    assert.equal(post[0].expectedGross,16002);
+    assert.equal(post[0].paymentMethod,method);
+    assert.equal(post[0].recipient.email,'buyer@example.org');
+    assert.equal(post[0].delivery.mode,'self');
+    assert.equal(nav[0],'https://pay.invalid/?ids=checkout&method='+method+'&checkout=checkout-id');
+  }
+});
+test('оформление останавливается при некорректном email или старой цене по карте',async()=>{
+  for(const config of [{valid:false},{mismatch:true}]){
+    const {post,nav}=await retailPage(config);
+    assert.equal(post.length+nav.length,0);
+  }
+  const fallback=await retailPage({retail:false});
+  assert.equal(fallback.el('receipt-field').hidden,true);
+  assert.equal(fallback.post[0].recipient.email,undefined);
+  assert.equal(fallback.post[0].expectedGross,17780);
+});

@@ -104,6 +104,16 @@
       if (control && (!q.controlPair || q.cashTotal !== 2 || !q.lines.every(function(line){return line.cash === 1;}))) {
         throw Error("Состав тестовой пары не подтвердился.");
       }
+      var modes = await режимыОплаты();
+      if (current !== version) return;
+      var retail = !control && modes.provider === "ozon";
+      if (!control) {
+        $("receipt-field").hidden = !retail;
+        $("f-receipt").required = retail;
+      }
+      if (retail && q.payments.card !== q.cashTotal) {
+        throw Error("Обновите расчёт");
+      }
       var hasUsed = items.some(function (item) {return item.used;});
       $("checkout-items").innerHTML = items.map(function (p,n) {
         var label = (p.used && !control ? "Б/у · " : "") + p.name + (p.orderQty > 1 ? " × " + p.orderQty : "");
@@ -113,24 +123,23 @@
       $("checkout-goods").textContent = деньги(q.cashTotal);
       $("checkout-pay-note").textContent = (q.discount.amount ? "Скидка " + деньги(q.discount.amount) + " учтена. " : "") +
         (hasUsed ? "Б/у товар зарезервируем, когда вы перейдёте к оплате. " : "") +
-        "Картой к оплате " + деньги(q.payments.card) + ".";
+        (retail ? "Картой и по СБП одна цена. Чек придёт на электронную почту." :
+          "Картой к оплате " + деньги(q.payments.card) + ".");
       if (control) $("checkout-pay-note").textContent = "Проверяем доступность СБП…";
       $("pay-card").textContent = "Оплатить картой · " + деньги(q.payments.card);
-      view = {items: JSON.stringify(items), quote: q, sbp: 0};
+      view = {items: JSON.stringify(items), quote: q, sbp: 0, retail:retail};
       if (!состояние.занят) blockPay(false);
-      var modes = await режимыОплаты();
-      if (current !== version) return;
       if (control && modes.control_provider !== "ozon") {
         $("checkout-pay-note").textContent = "Проверка оплаты через Ozon Банк пока недоступна.";
         blockPay(true);
         return;
       }
-      if (control || (window.IRON_PAY && modes.sbp_direct)) {
-        var rates = control ? null : await window.IRON_PAY.load();
+      if (control || retail || (window.IRON_PAY && modes.sbp_direct)) {
+        var rates = control || retail ? null : await window.IRON_PAY.load();
         if (current !== version) return;
-        view.sbp = control ? 2 : window.IRON_PAY.gross(q.cashTotal, "сбп", rates);
+        view.sbp = control ? 2 : retail ? q.cashTotal : window.IRON_PAY.gross(q.cashTotal, "сбп", rates);
         if (control) $("checkout-pay-note").textContent = "Две позиции по 1 ₽, без доставки и выдачи. Откроется QR-код СБП. В приложении банка проверьте сумму перед подтверждением.";
-        else $("checkout-pay-note").textContent += " По СБП " + деньги(view.sbp) + ".";
+        else if (!retail) $("checkout-pay-note").textContent += " По СБП " + деньги(view.sbp) + ".";
         $("pay-sbp").textContent = (control ? "СБП через Ozon Банк · " : "Оплатить по СБП · ") + деньги(view.sbp);
         $("pay-sbp").hidden = false;
         $("pay-sbp").disabled = состояние.занят;
@@ -316,6 +325,15 @@
     if (phone.replace(/\D/g, "").length < 10) {
       return { ошибка: "Укажите телефон — без него заказ не оформить." };
     }
+    var receipt = null;
+    if (view && view.retail) {
+      var field = $("f-receipt");
+      receipt = field.value.trim();
+      if (!receipt || !field.checkValidity() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(receipt)) {
+        field.focus();
+        return {ошибка:"Проверьте электронную почту для чека."};
+      }
+    }
     var delivery = { mode: m };
     if (m === "pvz" || m === "door") {
       if (!состояние.город) return { ошибка: "Выберите город доставки." };
@@ -343,7 +361,7 @@
     }
     return {
       данные: {
-        recipient: { name: $("f-name").value.trim(), phone: phone },
+        recipient: { name: $("f-name").value.trim(), phone: phone, email: receipt || undefined },
         delivery: delivery,
         cartItems: корзина(),
         pricingVersion: "bundle-v1",
@@ -404,25 +422,6 @@
       отрисоватьЗаказ();
     }
   }
-
-  /**
-   * Контрольная покупка: ?test=test-1rub кладёт в корзину виртуальный товар за
-   * 1 ₽, которого нет в каталоге. Нужно, чтобы проверить всю цепочку — оплату,
-   * уведомление, накладную СДЭК — не покупая настоящий телефон.
-   *
-   * Подменить цену этим нельзя: сумму всё равно считает облачная функция, а
-   * товар с таким id она узнаёт по своей переменной PAY_TEST_ITEM_ID. Здесь
-   * задаётся только то, что человек видит на экране.
-   */
-  (function положитьТестовыйТовар() {
-    var id = new URLSearchParams(location.search).get("test") || "";
-    if (control || !/^test-[a-z0-9-]{1,30}$/i.test(id)) return;
-    try {
-      localStorage.setItem(CART_KEY, JSON.stringify([
-        { id: id, name: "Тестовый платёж IRON SERVICE", price: 1 },
-      ]));
-    } catch (e) { /* приватный режим — ничего не поделать */ }
-  })();
 
   if (control) {
     document.body.classList.add("checkout-mini", "checkout-control");

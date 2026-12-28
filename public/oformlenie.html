@@ -15,7 +15,7 @@
   <style>
     .checkout__items li span{overflow-wrap:anywhere;min-width:0}
     .checkout__items li b{white-space:nowrap}
-    .checkout .cart-actions [hidden]{display:none!important}
+    .checkout [hidden]{display:none!important}
     .checkout .cart-actions .btn{min-height:48px;white-space:normal;text-align:center}
     .checkout .cart-actions .btn:disabled{opacity:.55}
     .checkout__note{font-size:.96rem;line-height:1.55}
@@ -77,6 +77,10 @@
         <label class="checkout__field">
           <span>Телефон <em>— обязательно</em></span>
           <input type="tel" id="f-phone" autocomplete="tel" placeholder="+7 900 000-00-00" inputmode="tel">
+        </label>
+        <label class="checkout__field" id="receipt-field" hidden>
+          <span>Электронная почта для чека <em>— обязательно</em></span>
+          <input type="email" id="f-receipt" maxlength="254" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@example.ru">
         </label>
         <p class="checkout__hint">Телефон нужен курьеру и пункту выдачи — без него посылку не оформить.</p>
       </section>
@@ -152,8 +156,8 @@
   <script defer src="js/main.js"></script>
   <script src="js/config.js?v=2026-11-12"></script>
   <script src="js/pay-markup.js?v=2026-09-18-1"></script>
-  <script src="js/cart-pricing.js?v=2712b"></script>
+  <script src="js/cart-pricing.js?v=2812retail"></script>
   <script src="js/mini/checkout-lines.js?v=2712b"></script>
-  <script src="js/checkout.js?v=2812tls"></script>
+  <script src="js/checkout.js?v=2812retail"></script>
 </body>
 </html>

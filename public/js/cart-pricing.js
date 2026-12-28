@@ -49,7 +49,7 @@
       document.querySelectorAll('#cart-pay-breakdown').forEach(function(e){e.hidden=true;});
       document.querySelectorAll('#cart-pay-sbp,#hybrid-cart-pay-sbp').forEach(function(e){e.hidden=true;});
       var payUrl=String((window.IRON_CONFIG||{}).payApiUrl||'');
-      if(payUrl&&window.IRON_PAY)Promise.all([window.IRON_PAY.load(),fetch(payUrl+'?action=modes').then(function(r){return r.json();}).catch(function(){return {};})]).then(function(v){if(current!==q||!v[1].sbp_direct)return;document.querySelectorAll('#cart-pay-sbp,#hybrid-cart-pay-sbp').forEach(function(e){e.hidden=false;e.textContent=(en?'SBP · ':'СБП · ')+money(window.IRON_PAY.gross(q.cashTotal,'сбп',v[0]));});});
+      if(payUrl)Promise.all([window.IRON_PAY?window.IRON_PAY.load():null,fetch(payUrl+'?action=modes').then(function(r){return r.json();}).catch(function(){return {};})]).then(function(v){if(current!==q||!v[1].sbp_direct||(!v[0]&&v[1].provider!=='ozon'))return;document.querySelectorAll('#cart-pay-sbp,#hybrid-cart-pay-sbp').forEach(function(e){e.hidden=false;e.textContent=(en?'SBP · ':'СБП · ')+money(v[1].provider==='ozon'?q.cashTotal:window.IRON_PAY.gross(q.cashTotal,'сбп',v[0]));});});
     }
   }
   function update(cart,force){
