@@ -20,6 +20,10 @@
     .checkout .cart-actions .btn:disabled{opacity:.55}
     .checkout__note{font-size:.96rem;line-height:1.55}
     .checkout__block:has(.cart-actions){scroll-margin-bottom:32px}
+    .checkout-control .checkout__block:not(:first-child):not(:last-child),
+    .checkout-control #pay-card,.checkout-control #back-cart,.checkout-control .checkout__back{display:none!important}
+    .checkout-control .checkout__block{margin-bottom:12px;padding-block:12px}
+    .checkout-control .checkout__items li{font-size:1.04rem}
     .checkout-mini .site-header,.checkout-mini .site-footer{display:none}
     .checkout-mini .page-hero{padding-block:22px}
     .checkout-mini .checkout{padding-top:24px;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
@@ -150,6 +154,6 @@
   <script src="js/pay-markup.js?v=2026-09-18-1"></script>
   <script src="js/cart-pricing.js?v=2712b"></script>
   <script src="js/mini/checkout-lines.js?v=2712b"></script>
-  <script src="js/checkout.js?v=2712b"></script>
+  <script src="js/checkout.js?v=2812oz1"></script>
 </body>
 </html>

@@ -21,6 +21,8 @@
 
   var CART_KEY = "iron_cart";
   var mini = new URLSearchParams(location.search).get("from") === "mini";
+  var pair = new URLSearchParams(location.hash.slice(1)).get("pair");
+  var control = pair !== null;
   var view = null, version = 0;
   function miniBasket() {
     var saved = JSON.parse(sessionStorage.getItem("iron_payment_cart") || "null");
@@ -52,6 +54,14 @@
 
   // --- корзина -----------------------------------------------------------
   function корзина() {
+    // The test link has its own two fixed rows and no access to the regular cart.
+    if (control) {
+      if (!/^[a-f0-9]{32}$/.test(pair)) return [];
+      return [
+        {id:"pair-new", name:"Тестовый товар · новый", price:1, orderQty:1, warehouse:"(TEST)"},
+        {id:"used-control-"+pair, бу:"control-"+pair, used:true, name:"Тестовый товар · б/у", price:1, orderQty:1}
+      ];
+    }
     try {
       var items = mini ? (miniBasket() || {}).lines : JSON.parse(localStorage.getItem(CART_KEY) || "[]");
       return Array.isArray(items) ? items : [];
@@ -82,6 +92,7 @@
     blockPay(true);
     $("pay-sbp").hidden = true;
     if (!items.length) {
+      if (control) { $("checkout-pay-note").textContent = "Проверьте ссылку на тестовый заказ."; return; }
       location.replace(mini ? "/mini.html?tab=shop" : "/magazin.html#cart");
       return;
     }
@@ -90,9 +101,12 @@
       var q = await window.IRON_CART_PRICE.update(items, true);
       if (current !== version) return;
       window.IronCheckoutLines.prepare(items, q, "card");
+      if (control && (!q.controlPair || q.cashTotal !== 2 || !q.lines.every(function(line){return line.cash === 1;}))) {
+        throw Error("Состав тестовой пары не подтвердился.");
+      }
       var hasUsed = items.some(function (item) {return item.used;});
       $("checkout-items").innerHTML = items.map(function (p,n) {
-        var label = (p.used ? "Б/у · " : "") + p.name + (p.orderQty > 1 ? " × " + p.orderQty : "");
+        var label = (p.used && !control ? "Б/у · " : "") + p.name + (p.orderQty > 1 ? " × " + p.orderQty : "");
         if (p.extraWarranty) label += " + доп. гарантия";
         return "<li><span>" + экранировать(label) + "</span><b>" + деньги(q.lines[n].cash) + "</b></li>";
       }).join("");
@@ -100,20 +114,33 @@
       $("checkout-pay-note").textContent = (q.discount.amount ? "Скидка " + деньги(q.discount.amount) + " учтена. " : "") +
         (hasUsed ? "Б/у товар зарезервируем, когда вы перейдёте к оплате. " : "") +
         "Картой к оплате " + деньги(q.payments.card) + ".";
+      if (control) $("checkout-pay-note").textContent = "Проверяем доступность СБП…";
       $("pay-card").textContent = "Оплатить картой · " + деньги(q.payments.card);
       view = {items: JSON.stringify(items), quote: q, sbp: 0};
       if (!состояние.занят) blockPay(false);
-      if (window.IRON_PAY && (await режимыОплаты()).sbp_direct) {
-        var rates = await window.IRON_PAY.load();
+      var modes = await режимыОплаты();
+      if (current !== version) return;
+      if (control && modes.control_provider !== "ozon") {
+        $("checkout-pay-note").textContent = "Проверка оплаты через Ozon Банк пока недоступна.";
+        blockPay(true);
+        return;
+      }
+      if (control || (window.IRON_PAY && modes.sbp_direct)) {
+        var rates = control ? null : await window.IRON_PAY.load();
         if (current !== version) return;
-        view.sbp = window.IRON_PAY.gross(q.cashTotal, "сбп", rates);
-        $("checkout-pay-note").textContent += " По СБП " + деньги(view.sbp) + ".";
-        $("pay-sbp").textContent = "Оплатить по СБП · " + деньги(view.sbp);
+        view.sbp = control ? 2 : window.IRON_PAY.gross(q.cashTotal, "сбп", rates);
+        if (control) $("checkout-pay-note").textContent = "Две позиции по 1 ₽, без доставки и выдачи. На странице Ozon Банка выберите СБП и проверьте сумму перед подтверждением.";
+        else $("checkout-pay-note").textContent += " По СБП " + деньги(view.sbp) + ".";
+        $("pay-sbp").textContent = (control ? "Перейти в Ozon Банк · " : "Оплатить по СБП · ") + деньги(view.sbp);
         $("pay-sbp").hidden = false;
         $("pay-sbp").disabled = состояние.занят;
+      } else if (control) {
+        $("checkout-pay-note").textContent = "СБП временно недоступна. Обновите страницу позже.";
       }
     } catch (e) {
-      if (current === version && !view) {
+      if (control && current === version) {
+        $("checkout-pay-note").textContent = "Ссылка занята, уже использована или недоступна. Если вы оплатили заказ, повторно платить не нужно.";
+      } else if (current === version && !view) {
         $("checkout-pay-note").textContent = "Не удалось подтвердить все позиции. Вернитесь в корзину и проверьте наличие и цены.";
       }
     }
@@ -325,8 +352,9 @@
   }
 
   async function оплатить(способ) {
-    if (состояние.занят || !view) return;
-    var res = собратьДанные(), err = $("checkout-error");
+    if (состояние.занят || !view || (control && (способ !== "sbp" || view.sbp !== 2))) return;
+    var res = control ? {данные:{cartItems:корзина(), delivery:{mode:"self"},pricingVersion:"bundle-v1"}} : собратьДанные();
+    var err = $("checkout-error");
     if (res.ошибка || !PAY_URL) {
       err.textContent = res.ошибка || "Онлайн-оплата временно выключена.";
       err.hidden = false;
@@ -357,14 +385,16 @@
       var d = await response.json();
       if (!response.ok || !d || !d.id) throw Error(d && d.error || "Не удалось сохранить заказ.");
       if (JSON.stringify(корзина()) !== displayed.items) throw Error("Корзина изменилась. Проверьте заказ.");
-      try {
-        var key = mini ? miniBasket().sessionKey : CART_KEY;
-        var storage = mini ? sessionStorage : localStorage;
-        sessionStorage.setItem("iron_paid_" + ref, JSON.stringify({
-          key:key, mini:mini, value:key && storage.getItem(key), basket:mini && sessionStorage.getItem("iron_payment_cart")
-        }));
-      } catch (_) {}
-      забытьЧерновик();
+      if (!control) {
+        try {
+          var key = mini ? miniBasket().sessionKey : CART_KEY;
+          var storage = mini ? sessionStorage : localStorage;
+          sessionStorage.setItem("iron_paid_" + ref, JSON.stringify({
+            key:key, mini:mini, value:key && storage.getItem(key), basket:mini && sessionStorage.getItem("iron_payment_cart")
+          }));
+        } catch (_) {}
+        забытьЧерновик();
+      }
       location.assign(base + "ids=checkout" +
         "&method=" + encodeURIComponent(способ) + "&checkout=" + encodeURIComponent(d.id));
     } catch (e) {
@@ -386,7 +416,7 @@
    */
   (function положитьТестовыйТовар() {
     var id = new URLSearchParams(location.search).get("test") || "";
-    if (!/^test-[a-z0-9-]{1,30}$/i.test(id)) return;
+    if (control || !/^test-[a-z0-9-]{1,30}$/i.test(id)) return;
     try {
       localStorage.setItem(CART_KEY, JSON.stringify([
         { id: id, name: "Тестовый платёж IRON SERVICE", price: 1 },
@@ -394,6 +424,17 @@
     } catch (e) { /* приватный режим — ничего не поделать */ }
   })();
 
+  if (control) {
+    document.body.classList.add("checkout-mini", "checkout-control");
+    document.querySelector(".page-hero h1").textContent = "Проверка оплаты";
+    document.querySelector(".page-hero p").textContent = "Проверка СБП · реальный платёж в Ozon Банке";
+    $("pay-sbp").addEventListener("click", function () { оплатить("sbp"); });
+    window.addEventListener("pageshow", function(e) {
+      if (e.persisted) { состояние.занят = false; отрисоватьЗаказ(); }
+    });
+    отрисоватьЗаказ();
+    return;
+  }
   if (mini) {
     document.body.classList.add("checkout-mini");
     document.querySelectorAll(".checkout__back,#back-cart").forEach(function(link){
