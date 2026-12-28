@@ -1,3 +1,4 @@
+import {usedPhotos,loadPhoto} from './used-photos.js?v=2812img1';
 import {createMiniState} from './state.js?v=164a';
 import {filterItems,money} from './filters.js?v=2812a';
 import {start,channel,cartScope,syncBack,jump,post,checkout,openCabinet} from './bridge.js?v=164a';
@@ -17,8 +18,11 @@ function node(tag,cls='',text){
 function btn(label,cls,action){
   const b=node('button',cls,label);b.type='button';b.onclick=action;return b;
 }
-function image(src,alt){
-  const im=new Image();im.alt=alt;im.loading='lazy';im.decoding='async';im.onerror=()=>im.remove();im.src=src;return im;
+function image(sources,alt,eager=false,loaded=null,failed=null){
+  const im=new Image();im.alt=alt;im.loading=eager?'eager':'lazy';im.decoding='async';
+  im.onload=loaded;
+  loadPhoto(im,Array.isArray(sources)?sources:[sources],()=>{im.remove();failed?.()});
+  return im;
 }
 function tabs(host,entries,selected,change){
   host.replaceChildren(...entries.map(([value,label])=>{
@@ -97,10 +101,13 @@ function add(i){
 }
 let hide;
 function toast(text){$('toast').hidden=false;$('toast').textContent=text;clearTimeout(hide);hide=setTimeout(()=>$('toast').hidden=true,3200)}
+const previews=JSON.parse($('usedPhotos')?.textContent||'{}');
 function photos(i){
-  if(i.used)return i.photos.map(k=>'https://channel-bot.4489530.workers.dev/r2/'+k.split('/').map(encodeURIComponent).join('/'));
+  if(i.used)return usedPhotos(i,previews);
   const cover=covers[normalize(i.name)];
-  return typeof cover==='string'?['/assets/product-images/'+cover]:[];
+  if(typeof cover!=='string')return [];
+  const urls=['/assets/product-images/'+cover];
+  return [{cover:urls,gallery:urls}];
 }
 function availability(i){return [i.used?'Б/у':i.country,i.stock?'В наличии':(i.eta?'Под заказ · '+i.eta:'Под заказ')].filter(Boolean).join(' · ')}
 function detail(i){
@@ -108,7 +115,15 @@ function detail(i){
   const el=$('body'),files=photos(i);
   if(files.length){
     const gallery=node('div','gallery');
-    for(const src of files)gallery.append(image(src,i.name));
+    for(const [index,file] of files.entries()){
+      const slot=node('div','slide');
+      function display(){
+        slot.replaceChildren(image(file.gallery,i.name,index===0,null,()=>{
+          slot.replaceChildren(btn('Загрузить фото ещё раз','sub',display));
+        }));
+      }
+      display();gallery.append(slot);
+    }
     el.append(gallery);
   }
   el.append(node('p','muted',availability(i)),node('h2','',money(i.price)));
@@ -134,8 +149,13 @@ function detail(i){
 function card(i,index){
   const tile=node('article','card'),item=btn('','item',()=>detail(i)),wrap=node('span','pic'+(i.used?' used':''));
   wrap.append(node('span','',i.category));
-  const photo=photos(i)[0];
-  if(photo){const im=image(photo,'');if(index<6){im.loading='eager';im.decoding='sync'}im.onload=()=>wrap.firstChild.hidden=true;wrap.append(im)}
+  const files=photos(i);
+  if(files.length){
+    const placeholder=wrap.firstChild;
+    const sources=files.slice(0,2).flatMap(f=>f.cover);
+    wrap.append(image(sources,'',index<6,()=>placeholder.hidden=true,
+      i.used?()=>placeholder.textContent='Фото в карточке':null));
+  }
   if(i.used)wrap.append(node('em','','Б/у'));
   item.append(wrap,node('span','name',i.name),node('span','meta',availability(i)));
   const footer=node('div','foot'),added=cart.has(key(i));
@@ -179,7 +199,7 @@ async function load(){
     if(partial)error=!data.usedOk?'Б/у временно не загрузились':'Новые товары временно не загрузились';
     products=data.rows.map(i=>({...i,category:cat(i.category)}));
     loaded=true;restoreCart();setupShop();
-    if(!Object.keys(covers).length)fetch('/assets/mini/photos.json').then(r=>r.json()).then(map=>{covers=map;renderShop()}).catch(()=>{});
+    if(!Object.keys(covers).length)fetch('/assets/mini/photos.json').then(r=>r.json()).then(map=>{covers=map;if(view.filter!=='used')renderShop()}).catch(()=>{});
   }catch{error='Нет связи с каталогом. Проверьте подключение.'}
   finally{loading=false;renderShop()}
 }

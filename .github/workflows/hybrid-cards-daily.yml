@@ -78,6 +78,13 @@ jobs:
       - name: Prepare site config
         run: cp public/js/config.example.js public/js/config.js
 
+      # Generate after Git sync. A failed preview must never block the live shop.
+      - name: Prepare lightweight used photos
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          npm install --prefix "$RUNNER_TEMP/preview" --ignore-scripts --no-audit --no-fund --fetch-retries=1 sharp@0.35.5
+          NODE_PATH="$RUNNER_TEMP/preview/node_modules" node scripts/mini-used-images.cjs
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public
