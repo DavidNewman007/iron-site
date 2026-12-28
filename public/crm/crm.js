@@ -519,8 +519,14 @@
       });
     } finally { db.close(); }
   }
+  // Хвост листа для быстрой первой порции (v156). Номера проставлены на сотни строк
+  // вперёд пустыми заготовками, поэтому берём с запасом — последние реальные заказы
+  // попадают в хвост гарантированно.
+  const TAIL_ROWS = 400;
   async function load() {
     S.loading = true; S.error = ""; S.jr = null; S.hist = new Map(); render();
+    const run = S.loadRun = (S.loadRun || 0) + 1;
+    let cacheShown = false;
     if (!DEMO) {
       try {
         const c = await idbGet("rows");
@@ -528,6 +534,7 @@
           S.gid = c.gid || 0;
           setRows(c.rows);
           S.loadedAt = c.at;
+          cacheShown = true;
           render();
           toast(`Показываем прошлую загрузку (${Math.max(1, Math.round((Date.now() - c.at) / 1000))} с назад) — свежие данные уже подгружаются`, null, true);
         }
@@ -537,14 +544,18 @@
       if (DEMO) {
         const rows = await fetch("demo.json?v=3").then(r => r.json());
         S.email = "демо"; S.gid = 0; setRows(rows.map((cells, i) => ({ row: i + 2, cells })));
+        for (const r of S.rows) r.fresh = true;
         demoOptions();
       } else {
-        // v129: метаданные, адрес и весь лист идут ОДНИМ заходом. Range без номера
-        // строки Sheets сам обрезает до конца листа; раньше данные ждали meta.
-        const [metaR, whoR, dataR] = await Promise.allSettled([
+        // v156 (владелец 28.12): сначала живые последние заказы, остальные — в фоне.
+        // Весь лист стартует сразу параллельно с meta; как только meta даёт число строк,
+        // тянем хвост листа и заменяем им соответствующие строки кэша. Кэш v129 остаётся
+        // подложкой для старых заказов, пока весь лист не пришёл.
+        const fullP = api(`/values/${encodeURIComponent(`'${CFG.sheet}'!A2:${CFG.lastCol}`)}?valueRenderOption=FORMATTED_VALUE`);
+        fullP.catch(() => {}); // при сбое meta ошибка листа не должна стать необработанным отказом
+        const [metaR, whoR] = await Promise.allSettled([
           api("?fields=sheets(properties(sheetId,title,gridProperties(rowCount)))"),
           fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: "Bearer " + S.token } }).then(r => r.ok ? r.json() : {}),
-          api(`/values/${encodeURIComponent(`'${CFG.sheet}'!A2:${CFG.lastCol}`)}?valueRenderOption=FORMATTED_VALUE`),
         ]);
         S.email = whoR.value?.email || lastEmail(); // v92: адрес не ответил (сеть) — почта с прошлого входа, иначе «Кто» в журнале пустой
         if (metaR.status === "rejected") {
@@ -552,13 +563,29 @@
           if (e?.code === 403 && S.email && !e.message.includes(S.email)) e.message = e.message.replace("нет доступа к базе.", `нет доступа к базе. Вы вошли как ${S.email}.`);
           throw e;
         }
-        if (dataR.status === "rejected") throw dataR.reason;
         const meta = metaR.value;
         if (S.email) store.set("crm.who", S.email);
         const sh = meta.sheets.find(s => s.properties.title === CFG.sheet);
         if (!sh) throw new Error("В таблице нет листа «" + CFG.sheet + "»");
         S.gid = sh.properties.sheetId;
-        const raw = (dataR.value.values || []).map((cells, i) => ({ row: i + 2, cells }));
+        const rowCount = sh.properties.gridProperties?.rowCount || 0;
+        const tailStart = Math.max(2, rowCount - TAIL_ROWS + 1);
+        if (rowCount >= tailStart && S.loadRun === run) {
+          try {
+            const t = await api(`/values/${encodeURIComponent(`'${CFG.sheet}'!A${tailStart}:${CFG.lastCol}${rowCount}`)}?valueRenderOption=FORMATTED_VALUE`);
+            if (S.loadRun === run) {
+              const tail = (t.values || []).map((cells, i) => ({ row: tailStart + i, cells }));
+              for (const r of tail) r.fresh = true;
+              setRows([...S.rows.filter(r => r.row < tailStart), ...tail]);
+              render();
+              toast(cacheShown ? "Последние заказы — свежие, остальные догружаются в фоне" : "Последние заказы загружены, остальные догружаются в фоне", null, true);
+            }
+          } catch (e) { console.warn("хвост заказов:", e); } // хвост — ускорение, не обязательный шаг: весь лист всё равно придёт
+        }
+        const dataR = await fullP;
+        if (S.loadRun !== run) return;
+        const raw = (dataR.values || []).map((cells, i) => ({ row: i + 2, cells }));
+        for (const r of raw) r.fresh = true;
         setRows(raw);
         idbPut("rows", { at: Date.now(), gid: S.gid, rows: raw }).catch(() => {});
         await loadOptions().catch(e => console.warn("списки:", e));
@@ -566,10 +593,32 @@
       }
       S.loadedAt = Date.now();
     } catch (e) {
+      if (S.loadRun !== run) return;
       S.error = e.message;
       if (e.code === 401) S.token = null;
     }
+    if (S.loadRun !== run) return;
     S.loading = false; render();
+  }
+  // v156: карточка, открытая из кэша, перечитывается вживую (одна строка — дёшево).
+  // Старый статус не должен вести к действию; сама запись уже защищена сверкой клеток в save().
+  const rowReadAt = new Map();
+  async function readRowLive(r) {
+    if (DEMO || !S.token || r.fresh) return;
+    const last = rowReadAt.get(r.row);
+    if (last && Date.now() - last < 15e3) return; // сбой сети не должен порождать запрос на каждую перерисовку
+    rowReadAt.set(r.row, Date.now());
+    try {
+      const j = await api(`/values/${encodeURIComponent(`'${CFG.sheet}'!A${r.row}:${CFG.lastCol}${r.row}`)}?valueRenderOption=FORMATTED_VALUE`);
+      const cells = j.values?.[0];
+      if (!cells || String(cells[C.num] ?? "").trim() !== String(r.cells[C.num] ?? "").trim()) return; // строка сдвинулась — починит полная загрузка
+      r.cells = cells; r.fresh = true; index(r);
+      if (![...S.dirty.keys()].some(k => k.startsWith(r.row + ":")) && !(S.parts.get(r.row) || []).some(p => p.stock && !p.stockRestored)) {
+        S.parts.delete(r.row); if (S.svcLog) delete S.svcLog[r.row]; if (S.partsSum) delete S.partsSum[r.row];
+      }
+      S.clients = null;
+      if (location.hash === "#/" + String(cell(r, C.num)).trim()) { const y = window.scrollY; render(); window.scrollTo(0, y); }
+    } catch {} // нет сети — карточка остаётся как была, повтор при следующем открытии
   }
   function setRows(list) {
     S.quoteStats = null;
@@ -4343,6 +4392,7 @@
   function renderCard(num) {
     const r = S.byNum.get(num);
     if (!r) return renderShell(`<div class="empty">Сделка №${esc(num)} не найдена<div class="row" style="justify-content:center"><a class="btn" href="#">К списку</a></div></div>`, { search: false });
+    readRowLive(r); // строка из кэша — перечитать вживую до действий (v156)
     const st = cell(r, C.status), dk = dealKey(cell(r, C.type));
     // Шапка: номер, когда принят и сколько дней, тип (если не ремонт), статус с датой смены.
     const accepted = String(cell(r, C.date)).slice(0, 10), age = daysSince(cell(r, C.date)), since = statusSince(r);
