@@ -111,9 +111,6 @@
         $("receipt-field").hidden = !retail;
         $("f-receipt").required = retail;
       }
-      if (retail && q.payments.card !== q.cashTotal) {
-        throw Error("Обновите расчёт");
-      }
       var hasUsed = items.some(function (item) {return item.used;});
       $("checkout-items").innerHTML = items.map(function (p,n) {
         var label = (p.used && !control ? "Б/у · " : "") + p.name + (p.orderQty > 1 ? " × " + p.orderQty : "");
@@ -123,8 +120,8 @@
       $("checkout-goods").textContent = деньги(q.cashTotal);
       $("checkout-pay-note").textContent = (q.discount.amount ? "Скидка " + деньги(q.discount.amount) + " учтена. " : "") +
         (hasUsed ? "Б/у товар зарезервируем, когда вы перейдёте к оплате. " : "") +
-        (retail ? "Картой и по СБП одна цена. Чек придёт на электронную почту." :
-          "Картой к оплате " + деньги(q.payments.card) + ".");
+        (retail ? "Чек придёт на электронную почту. " : "") +
+        "Картой к оплате " + деньги(q.payments.card) + ".";
       if (control) $("checkout-pay-note").textContent = "Проверяем доступность СБП…";
       $("pay-card").textContent = "Оплатить картой · " + деньги(q.payments.card);
       view = {items: JSON.stringify(items), quote: q, sbp: 0, retail:retail};
@@ -134,12 +131,12 @@
         blockPay(true);
         return;
       }
-      if (control || retail || (window.IRON_PAY && modes.sbp_direct)) {
-        var rates = control || retail ? null : await window.IRON_PAY.load();
+      if (control || (window.IRON_PAY && modes.sbp_direct)) {
+        var rates = control ? null : await window.IRON_PAY.load();
         if (current !== version) return;
-        view.sbp = control ? 2 : retail ? q.cashTotal : window.IRON_PAY.gross(q.cashTotal, "сбп", rates);
+        view.sbp = control ? 2 : window.IRON_PAY.gross(q.cashTotal, "сбп", rates);
         if (control) $("checkout-pay-note").textContent = "Две позиции по 1 ₽, без доставки и выдачи. Откроется QR-код СБП. В приложении банка проверьте сумму перед подтверждением.";
-        else if (!retail) $("checkout-pay-note").textContent += " По СБП " + деньги(view.sbp) + ".";
+        else $("checkout-pay-note").textContent += " По СБП " + деньги(view.sbp) + ".";
         $("pay-sbp").textContent = (control ? "СБП через Ozon Банк · " : "Оплатить по СБП · ") + деньги(view.sbp);
         $("pay-sbp").hidden = false;
         $("pay-sbp").disabled = состояние.занят;

@@ -141,8 +141,9 @@ async function retailPage({mini=false,method='card',retail=true,valid=true,misma
     localStorage:store,sessionStorage:store,location:{search:mini?'?from=mini':'',hash:'',assign:p=>nav.push(p)},
     crypto:webcrypto,URLSearchParams,addEventListener(){},
     IRON_CONFIG:{payApiUrl:'https://pay.invalid/'},
+    IRON_PAY:{load:async()=>({}),gross:net=>Math.ceil(net/.923)},
     IRON_CART_PRICE:{update:async()=>({cashTotal:16002,method:'cash',discount:{amount:0},
-      payments:{cash:16002,card:retail&&!mismatch?16002:17780},total:16002,lines:[10002,6000].map(n=>({subtotal:n,cash:n,total:n}))})},
+      payments:{cash:16002,card:mismatch?1:17780},total:16002,lines:[10002,6000].map(n=>({subtotal:n,cash:n,total:n}))})},
     async fetch(url,options){
       if(url.endsWith('action=modes'))return {json:async()=>({provider:retail?'ozon':'alfa',sbp_direct:true})};
       assert.ok(url.endsWith('?action=checkout'));
@@ -161,19 +162,20 @@ async function retailPage({mini=false,method='card',retail=true,valid=true,misma
   return {el,post,nav};
 }
 
-test('магазин и мини-приложение передают почту для чека, обе кнопки сходятся до рубля',async()=>{
+test('магазин и мини-приложение передают почту для чека и сохраняют итог выбранного способа',async()=>{
   for(const mini of [true,false])for(const method of ['card','sbp']){
     const {el,post,nav}=await retailPage({mini,method});
     assert.equal(el('receipt-field').hidden,false);
     assert.equal(post.length,1);
-    assert.equal(post[0].expectedGross,16002);
+    assert.equal(post[0].expectedGross,method==='card'?17780:Math.ceil(16002/.923));
+    assert.equal(post[0].expectedCash,16002);
     assert.equal(post[0].paymentMethod,method);
     assert.equal(post[0].recipient.email,'buyer@example.org');
     assert.equal(post[0].delivery.mode,'self');
     assert.equal(nav[0],'https://pay.invalid/?ids=checkout&method='+method+'&checkout=checkout-id');
   }
 });
-test('оформление останавливается при некорректном email или старой цене по карте',async()=>{
+test('оформление останавливается при некорректном email или некорректном расчёте карты',async()=>{
   for(const config of [{valid:false},{mismatch:true}]){
     const {post,nav}=await retailPage(config);
     assert.equal(post.length+nav.length,0);
@@ -182,4 +184,13 @@ test('оформление останавливается при некорре�
   assert.equal(fallback.el('receipt-field').hidden,true);
   assert.equal(fallback.post[0].recipient.email,undefined);
   assert.equal(fallback.post[0].expectedGross,17780);
+});
+
+test('смена эквайринга сама по себе не меняет цены и скидки',async()=>{
+  for (const method of ['card','sbp']) {
+    const oldOrder=await retailPage({retail:false,method});
+    const newOrder=await retailPage({retail:true,method});
+    for (const key of ['expectedGross','expectedCash','expectedCard','expectedLines','paymentMethod'])
+      assert.deepEqual(newOrder.post[0][key],oldOrder.post[0][key]);
+  }
 });

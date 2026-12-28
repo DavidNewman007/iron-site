@@ -18,7 +18,7 @@
   const T = (key, ru) => (window.IRON_I18N ? window.IRON_I18N.t(key, ru) : ru);
   const CART_KEY = "iron_cart";
   if (!window.IRON_CART_PRICE && !document.querySelector("script[data-cart-pricing]")) {
-    const script = document.createElement("script"); script.src = "/js/cart-pricing.js?v=2812retail";
+    const script = document.createElement("script"); script.src = "/js/cart-pricing.js?v=2812gateway";
     script.dataset.cartPricing = "1"; script.onload = () => window.IRON_CART_PRICE?.update(readCart()); document.head.appendChild(script);
   }
   const PID_PARAM = "pid";
@@ -601,12 +601,6 @@
           .then((r) => r.json())
           .catch(() => ({ sbp_direct: false }))
           .then((modes) => {
-            if (modes && modes.provider==="ozon") {
-              if (window.IRON_CART_PRICE) return window.IRON_CART_PRICE.update(readCart(),true);
-              set("#hybrid-cart-pay-sbp","Оплатить по СБП");
-              set("#hybrid-cart-pay-card","Оплатить картой");
-              return;
-            }
             if (modes && modes.sbp_direct) {
               set("#hybrid-cart-pay-sbp", `СБП · ${pay.формат(b.способы.сбп.итог)}`);
               set("#hybrid-cart-pay-card", `Картой · ${pay.формат(b.способы.карта.итог)}`);
