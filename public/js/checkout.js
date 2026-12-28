@@ -129,9 +129,9 @@
         var rates = control ? null : await window.IRON_PAY.load();
         if (current !== version) return;
         view.sbp = control ? 2 : window.IRON_PAY.gross(q.cashTotal, "сбп", rates);
-        if (control) $("checkout-pay-note").textContent = "Две позиции по 1 ₽, без доставки и выдачи. На странице Ozon Банка выберите СБП и проверьте сумму перед подтверждением.";
+        if (control) $("checkout-pay-note").textContent = "Две позиции по 1 ₽, без доставки и выдачи. На телефоне откроется выбор банка, на компьютере — QR-код. Проверьте сумму перед подтверждением.";
         else $("checkout-pay-note").textContent += " По СБП " + деньги(view.sbp) + ".";
-        $("pay-sbp").textContent = (control ? "Перейти в Ozon Банк · " : "Оплатить по СБП · ") + деньги(view.sbp);
+        $("pay-sbp").textContent = (control ? "СБП через Ozon Банк · " : "Оплатить по СБП · ") + деньги(view.sbp);
         $("pay-sbp").hidden = false;
         $("pay-sbp").disabled = состояние.занят;
       } else if (control) {

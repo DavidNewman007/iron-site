@@ -6,7 +6,7 @@
  * страница статическая: человек платит с телефона, а перед ним так и висит QR,
  * и понять, прошёл платёж или нет, невозможно (поймал владелец в первый же день).
  *
- * Здесь тот же QR (картинку рисует банк, поэтому никаких сторонних библиотек),
+ * Здесь тот же QR от банка либо созданный сервером из ссылки СБП,
  * но страница сама спрашивает у функции статус заказа и, как только деньги
  * пришли, уходит на «Оплата прошла». На телефоне сразу открывает приложение
  * банка, не заставляя сканировать собственный экран.
@@ -35,12 +35,27 @@
       .then(function (r) { return r.json(); });
   }
 
+  var done = false;
+  function hideCode() {
+    $("sbp-qr").replaceChildren();
+    $("sbp-open").hidden = true;
+    $("sbp-open").removeAttribute("href");
+    $("sbp-lead").textContent = "Этот код больше не доступен для оплаты.";
+    $("sbp-status").textContent = "Проверяем статус в банке. Если деньги списались, не платите повторно.";
+  }
   запрос("sbpinfo=" + encodeURIComponent(order))
     .then(function (d) {
+      if (done) return;
+      if (d.inactive) { hideCode(); return; }
+      if (d.expiresAt) {
+        var remain = Number(d.expiresAt) * 1000 - Date.now();
+        if (!Number.isFinite(remain) || remain <= 0) { hideCode(); return; }
+        setTimeout(hideCode, remain);
+      }
       if (d.сумма) $("sbp-sum").textContent = "К оплате " + деньги(d.сумма);
       if (d.image) {
         var img = new Image();
-        // Картинка приходит от банка в base64 — подставляем как есть, внешних
+        // Картинка передаётся в base64, внешних
         // запросов не делаем, поэтому CSP трогать не пришлось.
         img.src = d.image.indexOf("data:") === 0 ? d.image : "data:image/png;base64," + d.image;
         img.alt = "QR-код для оплаты по СБП";
@@ -77,7 +92,9 @@
     }
     запрос("check=" + encodeURIComponent(order))
       .then(function (d) {
-        if (d && d.оплачен === true) {
+        if (d && (d.оплачен === true || (d.provider === "ozon" &&
+            ["STATUS_REFUNDED","STATUS_PARTITIONAL_REFUND","STATUS_CANCELED","STATUS_EXPIRED"].includes(d.статус)))) {
+          done = true;
           location.replace("pay-success.html?order=" + encodeURIComponent(order));
           return;
         }

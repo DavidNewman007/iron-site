@@ -60,3 +60,27 @@ test('без подтверждения пары или поставщика п�
     assert.equal(post.length+nav.length,0);
   }
 });
+
+test('СБП открывает банк на телефоне, показывает QR на компьютере, скрывает просроченный код',async()=>{
+  for (const mode of ['phone','desktop','expired','paid']) {
+    const rendered=[], els={};
+    const get=id=>els[id]??={hidden:true,appendChild:img=>rendered.push(img),replaceChildren(){rendered.length=0},removeAttribute(){}};
+    const url='https://qr.nspk.ru/QA00000000001?type=02&sum=200&cur=RUB';
+    const ctx={document:{getElementById:get},location:{search:'?order=shop-test',replace(v){this.next=v}},
+      navigator:{userAgent:mode==='phone'?'iPhone':'Desktop'},URLSearchParams,Image:class {},setTimeout(){},
+      IRON_CONFIG:{payApiUrl:'https://mock.invalid/'},
+      fetch:async u=>({json:async()=>u.includes('sbpinfo=')?
+        {payload:url,image:'PNG',сумма:2,expiresAt:Date.now()/1000+(mode==='expired'?-30:600)}:
+        {provider:'ozon',оплачен:mode==='paid'}})};
+    ctx.window=ctx;
+    runInNewContext(js('pay-sbp.js'),ctx);
+    await wait();
+    if(mode==='paid')assert.equal(ctx.location.next,'pay-success.html?order=shop-test');
+    else if(mode==='expired'){assert.equal(get('sbp-open').hidden,true);assert.equal(rendered.length,0)}
+    else{
+      assert.equal(rendered.length,1);
+      assert.equal(get('sbp-open').href,url);
+      assert.equal(ctx.location.href,mode==='phone'?url:undefined);
+    }
+  }
+});
