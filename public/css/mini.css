@@ -72,3 +72,4 @@ dialog{background:var(--raised);color:var(--ink);border:none;margin:auto auto 0;
 @media(min-width:590px){
   #types .pick,.values .pick,[data-group] .values .pick{min-width:0;flex:0 0 auto;padding-inline:14px}
 }
+.foot b.estimate{font-size:13px;font-weight:550;color:var(--muted);letter-spacing:0}

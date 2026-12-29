@@ -37,7 +37,7 @@ function display(registry, id, value) {
 
 // Rows already match the current search and all active choices. Never suggest
 // a dead end. A single option still matters if some rows lack that attribute.
-export function optionsFor(rows, view) {
+export function optionsFor(rows, view, pendingPrices=false) {
   const groups = [];
   if (view.category && view.category !== 'all' && rows.length) {
     const registry = globalThis.IRON_SHOP_FILTERS?.[rows[0].family];
@@ -56,7 +56,7 @@ export function optionsFor(rows, view) {
   }
   if (!view.budget) {
     const prices=rows.map(i=>i.price).filter(p=>Number.isFinite(p)&&p>0);
-    const options=ceilings.filter(n=>prices.some(p=>p<=n)&&prices.some(p=>p>n))
+    const options=ceilings.filter(n=>pendingPrices||prices.some(p=>p<=n)&&prices.some(p=>p>n))
       .map(n=>[n,'до '+n/1000+' тыс.']);
     if(options.length) groups.push({id:'budget',label:'Цена, ₽',options});
   }

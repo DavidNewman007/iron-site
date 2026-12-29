@@ -24,6 +24,11 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/preview" --ignore-scripts --no-audit --no-fund --fetch-retries=1 sharp@0.35.5
           NODE_PATH="$RUNNER_TEMP/preview/node_modules" node scripts/mini-used-images.cjs
+      - name: Bundle instant mini shop
+        timeout-minutes: 2
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mini" --ignore-scripts --no-audit --no-fund --fetch-retries=2 sharp@0.35.5 esbuild@0.28.2
+          NODE_PATH="$RUNNER_TEMP/mini/node_modules" node scripts/mini-fast.cjs
       - uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: public
