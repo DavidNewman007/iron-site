@@ -3,8 +3,8 @@ import {usedPhotos,loadPhoto} from './used-photos.js?v=2812img1';
 import {createMiniState} from './state.js?v=164a';
 import {filterItems,money} from './filters.js?v=2912shop1';
 import {prepareProduct,categoriesFor,optionsFor,selected} from './quick-pick.js?v=2912resume1';
-import {start,channel,onActivated,cartScope,syncBack,jump,post,checkout,openCabinet,ownerInstallations,openInstallation} from './bridge.js?v=2912check1';
-import {privatePanel} from './owner-installations.js?v=2912check1';
+import {start,channel,onActivated,cartScope,syncBack,jump,post,checkout,openCabinet,ownerInstallations,openInstallation} from './bridge.js?v=2912direct1';
+import {privatePanel} from './owner-installations.js?v=2912direct1';
 
 const $=id=>document.getElementById(id);
 const state=createMiniState(start);

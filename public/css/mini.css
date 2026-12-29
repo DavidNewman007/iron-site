@@ -89,3 +89,6 @@ dialog{background:var(--raised);color:var(--ink);border:none;margin:auto auto 0;
 .reviewGo{color:#191713;background:var(--gold);font-size:13px;font-weight:650;min-height:44px;padding:0 12px;border-radius:14px}
 .reviewRenew{color:var(--gold);font-size:13px;min-height:38px;padding:2px 6px}
 @media(max-width:365px){#appReview{padding:12px}.reviewRow{gap:7px}.reviewRow img{width:34px;height:34px}.reviewGo{font-size:12px;padding:0 9px}.reviewHead{font-size:16px}}
+.reviewGo{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-width:84px;white-space:nowrap;box-sizing:border-box}
+.reviewHelp{font-size:13px;color:#c5c8cf;padding:0 0 9px;line-height:1.45}
+.reviewSafari{display:block;color:var(--gold);font-size:14px;font-weight:600;min-height:44px}

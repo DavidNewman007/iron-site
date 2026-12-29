@@ -1,3 +1,4 @@
+import {isSafariPage} from './install-link.js?v=2912direct1';
 const source=new URL(location.href);
 const frag=new URLSearchParams(location.hash.slice(1));
 const maxInit=frag.get('WebAppData')||source.searchParams.get('WebAppData');
@@ -165,8 +166,7 @@ export async function ownerInstallations(refresh=false){
 }
 
 export function openInstallation(url){
-  if(typeof url!=='string'||!url.startsWith(api+'/apps-pilot/owner-check/install?ticket=')||
-    !/^[A-Za-z0-9_-]+\.[a-f0-9]{64}$/.test(url.slice(url.indexOf('=')+1)))return false;
+  if(!isSafariPage(url))return false;
   const sdk=channel==='tg'?window.Telegram?.WebApp:window.WebApp;
   if(sdk?.openLink)sdk.openLink(url,{try_instant_view:false});
   else window.open(url,'_blank','noopener,noreferrer');
