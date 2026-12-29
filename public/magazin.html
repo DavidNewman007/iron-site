@@ -10,16 +10,15 @@
        @IRON_SERVICE_ORDER_bot) и прячет лишнее для мини-приложения. Не
        влияет на обычный визит в браузере. -->
   <script src="js/telegram-miniapp.js?v=20261220b"></script>
-  <title>Купить iPhone, MacBook в Сочи — прайс IRON SERVICE</title>
-  <meta name="description" content="Купить iPhone, iPad, MacBook в Сочи. Актуальный прайс Apple, б/у техника, trade-in. IRON SERVICE — Московская 5.">
-  <meta name="keywords" content="купить айфон сочи, купить iphone сочи, купить macbook сочи, apple сочи, техника apple сочи">
+  <title>Купить iPhone и MacBook в Сочи — новые и б/у | IRON SERVICE</title>
+  <meta name="description" content="Сравните цены на технику в Сочи. В каталоге есть фильтры по модели, памяти, состоянию и сроку поставки. Самовывоз на Московской, 5 или доставка.">
   <link rel="canonical" href="https://1iron.ru/magazin.html">
   <link rel="alternate" hreflang="ru" href="https://1iron.ru/magazin.html">
   <link rel="alternate" hreflang="en" href="https://1iron.ru/en/shop.html">
   <link rel="alternate" hreflang="x-default" href="https://1iron.ru/magazin.html">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Магазин Apple — IRON SERVICE Сочи">
-  <meta property="og:description" content="Актуальный прайс iPhone, MacBook, iPad. Выберите и забронируйте в Telegram.">
+  <meta property="og:title" content="Купить iPhone и MacBook в Сочи — новые и б/у | IRON SERVICE">
+  <meta property="og:description" content="Сравните цены на технику в Сочи. В каталоге есть фильтры по модели, памяти, состоянию и сроку поставки. Самовывоз на Московской, 5 или доставка.">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:image" content="https://1iron.ru/assets/logo-horizontal.png">
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
@@ -33,6 +32,8 @@
   <link rel="stylesheet" href="css/shop.css?v=2026-12-20-2">
   <link rel="stylesheet" href="css/parts.css?v=2026-12-21-3">
   <link rel="stylesheet" href="/css/used.css?v=2712b">
+  <link rel="stylesheet" href="/css/guide.css?v=2912a">
+  <meta property="og:url" content="https://1iron.ru/magazin.html">
 </head>
 <body>
   <header class="site-header">
@@ -109,7 +110,7 @@
       <img class="shop-hero__photo" src="assets/hero-magazin.jpg" alt="" width="1600" height="800" fetchpriority="high" decoding="async">
       <div class="container shop-hero__inner">
         <div class="shop-hero__head">
-          <h1>Магазин</h1>
+          <h1>Магазин техники в Сочи</h1>
           <p class="shop-hero__lead">Техника, запчасти и ремонт — на одной странице</p>
         </div>
         <div class="shop-tabs" role="tablist" aria-label="Разделы магазина">
@@ -123,7 +124,7 @@
           </button>
           <a class="shop-tab" href="uslugi.html">
             <svg class="shop-tab__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5l4 4L8 20H4v-4z"></path><path d="M13 7l4 4"></path></svg>
-            <span class="shop-tab__text"><span class="shop-tab__name">Услуги ремонта</span><span class="shop-tab__note">960 услуг · 100 дней гарантии</span></span>
+            <span class="shop-tab__text"><span class="shop-tab__name">Услуги ремонта</span><span class="shop-tab__note">Цены по моделям</span></span>
           </a>
           <!-- Четвёртая кнопка — не вкладка: это якорь на секцию #dostavka
                ниже на этой же странице. Оформлена как вкладка намеренно, по
@@ -147,6 +148,7 @@
           Отправляем по России — <a href="#dostavka">условия доставки</a>.
         </p>
 
+        <nav class="guide-links" aria-label="По устройствам"><a href="/kupit-iphone-sochi.html">Новые iPhone</a><a href="/kupit-iphone-bu-sochi.html">Б/у iPhone</a><a href="/kupit-macbook-sochi.html">Купить MacBook</a><a href="/zapchasti.html">Запчасти</a></nav>
         <aside class="bundle-deal-banner" role="note"><span class="bundle-cook" aria-hidden="true"><img src="assets/bundle-cook-v2.webp" alt="" width="710" height="560"><canvas data-bundle-fire></canvas></span><div><strong>Выгоднее вместе — скидки от 2 устройств!</strong><p>Каждое устройство дороже 50 000 ₽. Самая выгодная скидка применяется автоматически в корзине.</p></div></aside>
 
         <div class="stock-condition" id="stock-condition" role="group" aria-label="Состояние товара">
@@ -251,6 +253,7 @@
       действие: Trade-in — в чат, б/у — раздел «♻️ Б/у» в боте заказов
       (?start=bu, worker.js), запчасти — вкладка на этой же странице.
     -->
+    <!-- shop-directory -->
     <section style="padding-top:0" id="promo-cards-section">
       <div class="container">
         <div class="cards">

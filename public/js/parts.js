@@ -595,6 +595,11 @@
       });
     }
 
+    // Прямые ссылки из таблицы ведут в отдельную витрину, не в поиск техники.
+    if (location.pathname.endsWith("/zapchasti.html")) {
+      const q = new URLSearchParams(location.search).get("q");
+      if (q) filters.поиск = els.search.value = q.slice(0, 100);
+    }
     запуститьКогдаВидно();
   }
 

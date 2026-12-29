@@ -17,13 +17,13 @@
         ? items.filter((i) => EN ? i.url_en && i.title_en : i.url && i.title)
         : [];
       if (!список.length) {
-        if (empty) empty.style.display = "";
+        if (empty && !grid.childElementCount) empty.style.display = "";
         return;
       }
       grid.innerHTML = список.map(renderCard).join("");
     })
     .catch(() => {
-      if (empty) empty.style.display = "";
+      if (empty && !grid.childElementCount) empty.style.display = "";
     });
 
   function renderCard(item) {

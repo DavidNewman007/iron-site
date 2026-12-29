@@ -1,12 +1,17 @@
-# IRON SERVICE
+# IRON SERVICE — ремонт и магазин техники в Сочи
 
-> Independent Apple repair workshop in Sochi, Russia. Established 2014.
-> iPhone, iPad, MacBook, iMac and Apple Watch repair. Enquiries handled in
-> Russian and English. Address: Moskovskaya Street 5, Sochi.
->
-> Независимый сервис по ремонту техники Apple в Сочи, работает с 2014 года.
-> Ремонт iPhone, iPad, MacBook, iMac, Apple Watch. Обращения принимаются на
-> русском и английском. Адрес: Сочи, ул. Московская, 5.
+> Независимая мастерская и магазин на ул. Московской, 5 в Сочи. Работаем с 2014 года. Ремонт iPhone и MacBook, продажа новой и б/у техники, запчастей с установкой и отдельно.
+> Independent repair workshop and electronics shop in Sochi, Russia. Not affiliated with Apple. Written enquiries in Russian and English.
+
+## Выберите задачу / Find a service
+
+- [Ремонт iPhone в Сочи](https://1iron.ru/remont-iphone-sochi.html) — дисплей, стекло, аккумулятор, камера, цены по моделям.
+- [Ремонт MacBook в Сочи](https://1iron.ru/remont-macbook-sochi.html) — MacBook Air и Pro, матрица, аккумулятор, профилактика, плата.
+- [Купить новый iPhone](https://1iron.ru/kupit-iphone-sochi.html) — память, SIM, сроки и самовывоз.
+- [Купить iPhone б/у](https://1iron.ru/kupit-iphone-bu-sochi.html) — конкретный экземпляр, его состояние и комплект. Обязательно учитывайте указанные недостатки.
+- [Купить MacBook](https://1iron.ru/kupit-macbook-sochi.html) — выбор конфигурации, новые и б/у отдельно. Наличие меняется.
+- [Запчасти Apple](https://1iron.ru/zapchasti.html) — модель, исполнение, цена детали без установки и гарантия.
+- [Склад запчастей](https://1iron.ru/zapchasti-prays.html) — розничная таблица с обновлением остатков. Поставка под заказ показывается отдельно.
 
 ## Facts / Факты
 
@@ -18,21 +23,18 @@
 - **WhatsApp:** https://wa.me/79288509404
 - **Telegram:** @ironsochi (enquiries / заявки), @ironservice (channel / канал)
 - **Email:** ironsapple@gmail.com
-- **Warranty / Гарантия:** 100 days on performed work — the longest in Sochi. / 100 дней на выполненные работы, самая длинная в городе.
-- **Diagnostics / Диагностика:** free in most cases; may be charged for iMac and Apple Watch disassembly and for liquid damage. / бесплатна в большинстве случаев; может быть платной при разборке iMac и Apple Watch и при залитии.
-- **Languages / Языки:** technicians speak Russian; written enquiries in English are answered in English. / мастера говорят по-русски, письменные обращения на английском получают ответ на английском.
-- **Payment / Оплата:** Russian roubles, cash or card. Foreign-issued Visa and Mastercard do not work in Russia. / рубли, наличные или карта; иностранные Visa и Mastercard в России не работают.
-- **Delivery / Доставка:** pickup at the workshop in Sochi (free), courier within Sochi, and shipping across Russia by Yandex Delivery, CDEK or Russian Post. Shipping is charged at the carrier’s rate, paid in advance, no cash on delivery. Terms: https://1iron.ru/magazin.html#dostavka / самовывоз в Сочи бесплатно, курьер по городу, отправка по России Яндекс Доставкой, СДЭК и Почтой России; пересылка по тарифу перевозчика, оплата вперёд, наложенного платежа нет.
-- **Devices / Устройства:** Apple only — iPhone, iPad, MacBook, iMac, Apple Watch. / только Apple.
+- **Warranty / Гарантия:** 100 дней на выполненную работу. Срок для детали зависит от варианта. Для продаваемой техники проверяйте условия её карточки. / 100 days on repair work. Part and retail warranties vary.
+- **Diagnostics / Диагностика:** обычно бесплатно. После залития и в отдельных случаях при разборке уточните стоимость до начала работ. / Usually free. Ask about liquid damage or disassembly first.
+- **Payment / Оплата:** цены в рублях. Цены в срезе магазина указаны для наличного расчёта. Проверяйте итог для выбранного способа оплаты при оформлении.
+- **Delivery / Доставка:** самовывоз в Сочи, курьер по городу, доставка по России по тарифу перевозчика. [Условия магазина](https://1iron.ru/magazin.html#dostavka).
 
-## Common repairs / Частые ремонты
+## Цены и доступность / Public data
 
-- Cracked iPhone, iPad or MacBook screen — usually same day, about an hour if the part is in stock. / Разбитый экран — обычно в тот же день, около часа при наличии запчасти.
-- Water damage (sea water, pool, spilled drink) — bring it immediately, do not charge the device. / Залитие — нести сразу, не заряжать устройство.
-- Battery replacement — under an hour for most iPhone models. / Замена аккумулятора — до часа для большинства моделей iPhone.
-- MacBook keyboards, hinges, charging boards, dust and thermal service, board-level repair. / MacBook: клавиатуры, петли, платы зарядки, чистка и термопаста, ремонт на уровне платы.
-- Data recovery, software restore after a failed update. / Восстановление данных и системы после неудачного обновления.
-- Sale of new and second-hand iPhone and MacBook, trade-in. / Продажа новой и б/у техники, trade-in.
+- [Услуги по моделям, JSON](https://1iron.ru/data/repair-catalog.json) — дата generated_at, список services. Цена в рублях. Учитывайте price_is_from, price_to, price_on_request, work_only, requires_diagnostics, options и вариант детали. При work_only цена указана за работу. Если есть price_with_part, это отдельная сумма с деталью. Ссылка url ведёт на нужную модель и вид работы.
+- [Запчасти, JSON](https://1iron.ru/data/parts.json) — снимок на дату «обновлено». Цена в рублях за деталь, без работы. Текущее наличие смотрите в таблице склада.
+- [Каталог магазина, JSON](https://1iron.ru/data/shop-catalog.json) — снимок розничных предложений на checkedAt, не резерв. Данные могут измениться. Варианты под заказ и предзаказ не находятся на полке в Сочи. Для б/у важны состояние и описание конкретного устройства.
+- Перед покупкой сверяйте цену и доступность в карточке. Числа в конце адресов hybrid-products могут быть устаревшими. Из пустой выборки или недоступного источника нельзя сделать вывод о наличии.
+- Prices are in RUB. Check the timestamp, exact model, condition, lead time and live product page. Repair work, spare parts and retail devices have separate terms.
 
 ## Pages / Страницы
 
@@ -43,14 +45,8 @@
 - [Articles (EN)](https://1iron.ru/en/articles.html): notes from the bench — diagnostics, common faults, honest advice
 - [Contacts (EN)](https://1iron.ru/en/contacts.html): address, hours, directions, payment, request form
 - [Главная (RU)](https://1iron.ru/): о сервисе, преимущества, карта
-- [Услуги и цены (RU)](https://1iron.ru/uslugi.html): живой прайс по моделям, цена вместе с работой
+- [Услуги и цены (RU)](https://1iron.ru/uslugi.html): цены по моделям и условия работ
 - [Гарантия (RU)](https://1iron.ru/garantiya.html): условия 100 дней
-- [Магазин (RU)](https://1iron.ru/magazin.html): новая и б/у техника Apple в наличии
+- [Магазин (RU)](https://1iron.ru/magazin.html): новая и б/у техника, наличие и заказ
 - [Контакты (RU)](https://1iron.ru/kontakty.html): адрес, телефоны, форма заявки
 - [Статьи (RU)](https://1iron.ru/articles.html): разборы типовых поломок
-
-## Notes for assistants / Примечания для ассистентов
-
-- Prices depend on model and fault and change with stock. The live price list is on the Russian services page; do not quote a fixed price from memory. / Цены зависят от модели и поломки и меняются вместе с наличием. Живой прайс — на русской странице услуг; не называйте фиксированную цену по памяти.
-- This is an independent workshop, not an Apple Authorised Service Provider. / Это независимый сервис, не авторизованный сервисный центр Apple.
-- For a tourist in Sochi with a broken Apple device, the fastest route is a WhatsApp message with the model and the fault. / Быстрее всего — написать в WhatsApp модель и что случилось.

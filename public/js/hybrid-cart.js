@@ -457,12 +457,16 @@
       el.textContent = label;
     });
 
+    document.getElementById("retail-snapshot")?.remove();
+    document.getElementById("retail-offer")?.remove();
     pickBtn.dataset.price = label;
     pickBtn.dataset.id = product.id;
     setPriceState("ready");
   }
 
   function markPriceError() {
+    document.getElementById("retail-snapshot")?.remove();
+    document.getElementById("retail-offer")?.remove();
     setPriceState("error");
   }
 
@@ -902,6 +906,31 @@
     return true;
   }
 
+  // A filename can contain yesterday's price. Use only a successfully
+  // resolved variant, never a partial-name match or a stale number in a URL.
+  function productSchema(pickBtn, product) {
+    document.getElementById("retail-offer")?.remove();
+    if (!product || !["name", "country", "warehouse"].every(k =>
+        normalizeText(product[k] || "") === normalizeText(pickBtn.dataset[k] || ""))) return;
+    const price = parsePrice(product.price);
+    const url = document.querySelector('link[rel="canonical"]')?.href;
+    const name = document.querySelector("h1")?.textContent.trim();
+    if (!url || !name || !Number.isSafeInteger(price) || price <= 0) return;
+    const offer = {"@type": "Offer", url, price, priceCurrency: "RUB",
+      itemCondition: "https://schema.org/NewCondition",
+      seller: {"@type": "Organization", "@id": "https://1iron.ru/#business", name: "IRON SERVICE"}};
+    // Do not infer in-store availability from a price. S3 and S4 are orders.
+    if (product.warehouse === "(S4)") offer.availability = "https://schema.org/PreOrder";
+    else if (product.warehouse === "(S3)") offer.availability = "https://schema.org/BackOrder";
+    else if (product.inStock === true) offer.availability = "https://schema.org/InStock";
+    const schema = document.createElement("script");
+    schema.type = "application/ld+json";
+    schema.id = "retail-offer";
+    schema.textContent = JSON.stringify({"@context": "https://schema.org", "@type": "Product",
+      name, url, image: document.getElementById("mainImg")?.src, offers: offer});
+    document.head.append(schema);
+  }
+
   async function syncLivePrice(pickBtn) {
     setPriceState("pending");
 
@@ -926,6 +955,7 @@
 
       applyLivePrice(pickBtn, product);
       syncPickBtn(pickBtn);
+      productSchema(pickBtn, product);
     } catch (err) {
       console.warn("[hybrid-cart] price sync failed:", err);
       if (getDetailWrap()?.dataset.priceState !== "ready") markPriceError();

@@ -1,0 +1,91 @@
+/* Shared by the model guides and the plain HTML versions of the catalogues. */
+.guide-links,
+.guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem 1.25rem;
+  margin: 1.1rem 0;
+}
+.guide-links a, .guide-trail a, .guide-prices a, .guide-visit a:not(.btn), .guide-index a, .guide-actions a:not(.btn) {
+  color: #f2c65c;
+  text-decoration: underline;
+  text-underline-offset: .19em;
+  text-decoration-color: #b98f427a;
+}
+.guide-links a:hover, .guide a:not(.btn):hover, .guide-index a:hover { color: #fff3d4; }
+.guide-links a { font-size: 1.09rem; font-weight: 700; padding-block: .22rem; }
+.guide { background: #1d1b19; padding: 0 0 2.8rem; }
+.guide-trail { padding: 1.1rem 0; font-size: 1rem; color: #d3c7b6; }
+.guide-cover {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: center;
+  background: #302c27;
+  border-bottom: 3px solid var(--red);
+  overflow: hidden;
+}
+.guide-cover > div { padding: clamp(1.35rem, 3vw, 2.8rem); }
+.guide-cover > img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.guide h1, .guide h2, .guide h3 {
+  color: var(--cream);
+  font-family: var(--font-display);
+  line-height: 1.14;
+  text-wrap: balance;
+  margin: 0;
+}
+.guide h1 { font-size: clamp(2.4rem, 4.1vw, 3.65rem); max-width: 17ch; }
+.guide h2 { font-size: clamp(1.65rem, 2.35vw, 2.15rem); }
+.guide h3 { font-size: 1.32rem; font-weight: 400; }
+.guide p { margin: .85rem 0; font-size: 1.18rem; line-height: 1.46; color: #e3dace; }
+.guide .guide-address { font: 500 .94rem var(--font-display); color: #e7b958; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 1rem; }
+.guide-actions { margin: 1.5rem 0 0; }
+.guide-actions .btn { padding-inline: 1.15rem; min-height: 48px; letter-spacing: .055em; text-align: center; }
+.guide-actions .btn-primary { background: #b52d29; color: white; }
+.guide-layout { display: grid; grid-template-columns: 1.17fr 1fr; gap: clamp(2rem, 6vw, 5.3rem); }
+.guide-layout section { min-width: 0; padding: 2.5rem 0; }
+.guide-advice article { margin-top: 1.55rem; }
+.guide-advice article p { margin: .55rem 0 0; }
+.guide-visit { border-top: 1px solid #54493b; padding: 1.7rem 0; }
+.guide-prices h2:not(:first-child) { margin-top: 1.8rem; }
+.guide-index { margin-block: 1.25rem 2rem; }
+.guide-prices details, .guide-index details { border-top: 1px solid #564d43; }
+.guide-prices summary, .guide-index summary {
+  padding: .8rem 0;
+  color: var(--cream);
+  font: 400 1.15rem/1.35 var(--font-display);
+  cursor: pointer;
+}
+.guide-prices summary::marker, .guide-index summary::marker { color: #edb842; }
+.guide-rows { margin: .45rem 0 1.1rem; padding: 0; list-style: none; }
+.guide-rows li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  padding: .78rem 0;
+  column-gap: .85rem;
+  line-height: 1.3;
+  border-bottom: 1px solid #524839;
+}
+.guide-rows li:last-child { border-bottom: none; }
+.guide-rows b { color: var(--cream); font-variant-numeric: tabular-nums; }
+.guide-rows small { grid-column: 1 / -1; color: #d5c9b9; font-size: 1rem; padding-top: .35rem; }
+.guide-rows a, .guide-rows small { overflow-wrap: anywhere; }
+#price-examples, #parts-board, .guide details { scroll-margin-top: calc(var(--header-h) + 1.5rem); }
+@media(max-width: 800px) {
+  .guide-cover, .guide-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .guide-cover > img { aspect-ratio: 2.55; height: auto; max-height: 270px; }
+  .guide-trail { font-size: .95rem; }
+  .guide-layout section { padding: 1.65rem 0; }
+  .guide-layout .guide-advice { padding-top: .65rem; }
+  .guide-links { gap: .3rem 1rem; }
+  .guide-actions { gap: 1rem; }
+}
+@media(max-width: 460px) {
+  .guide-cover > div { padding: 1.25rem 1rem; }
+  .guide h1 { font-size: 2.2rem; }
+  .guide p { font-size: 1.12rem; }
+  .guide-actions .btn { width: 100%; }
+  .guide-rows b { max-width: 8.5rem; text-align: right; }
+}
+.tg-miniapp .guide-links, .tg-miniapp .guide-index, .max-miniapp .guide-links, .max-miniapp .guide-index { display: none; }
