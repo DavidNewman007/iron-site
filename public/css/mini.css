@@ -92,3 +92,10 @@ dialog{background:var(--raised);color:var(--ink);border:none;margin:auto auto 0;
 .reviewGo{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-width:84px;white-space:nowrap;box-sizing:border-box}
 .reviewHelp{font-size:13px;color:#c5c8cf;padding:0 0 9px;line-height:1.45}
 .reviewSafari{display:block;color:var(--gold);font-size:14px;font-weight:600;min-height:44px}
+.reviewTools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.reviewTools button{min-height:44px}
+.reviewManage,.reviewToggle{border:1px solid #474950;border-radius:13px;font-size:13px;font-weight:600;padding:0 12px;min-height:44px}
+.reviewManage{color:#e3e5e9;background:#25262b}
+.reviewToggle{color:var(--gold);min-width:106px}
+.reviewToggle[data-paused="true"]{color:#96e0b0;border-color:#487958}
+@media(max-width:365px){.reviewToggle,.reviewManage{min-width:0;font-size:12px;padding:0 8px}}

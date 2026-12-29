@@ -1,4 +1,4 @@
-import {isSafariPage} from './install-link.js?v=2912direct1';
+import {isSafariPage} from './install-link.js?v=2912guard1';
 const source=new URL(location.href);
 const frag=new URLSearchParams(location.hash.slice(1));
 const maxInit=frag.get('WebAppData')||source.searchParams.get('WebAppData');
@@ -142,7 +142,7 @@ export async function openCabinet(){
 // Private installations are separate from the public catalogue and CONNECT.
 // Keep the signed launch and the retry secret in this webview's memory only.
 let reviewNonce;
-export async function ownerInstallations(refresh=false){
+export async function ownerInstallations(refresh=false,control=null){
   if(channel==='web'||(channel==='max'&&launch!=='apps')||(channel==='tg'&&!tgInit))return null;
   const call=(url,body)=>fetch(url,{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
     referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(14000),
@@ -156,7 +156,12 @@ export async function ownerInstallations(refresh=false){
     if(!proof.ok)throw Error();
     const data=await proof.json();payload.proof=data.proof;payload.mac=data.mac;
   }else payload.initData=tgInit;
+  if(control&&refresh)payload.control=control;
   const res=await call(api+'/apps-pilot/owner-check',payload);
+  if(control&&res.status===409){
+    const current=await ownerInstallations(true);
+    return current?{...current,stale:true}:null;
+  }
   if(res.status===403||res.status===404)return null;
   if(!res.ok)throw Error();
   const data=await res.json();
