@@ -7,21 +7,25 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org https://st.max.ru; style-src 'self' 'unsafe-inline'; img-src 'self' https://channel-bot.4489530.workers.dev data:; connect-src 'self' https://order-bot.4489530.workers.dev https://functions.yandexcloud.net; frame-src https://connect.1iron.ru; base-uri 'none'; form-action 'none'">
 <title>IRON SERVICE</title>
 <link rel="icon" href="/assets/logo-icon.png">
-<link rel="stylesheet" href="/css/mini.css?v=2812img1">
+<link rel="stylesheet" href="/css/mini.css?v=2912shop1">
 <script src="/js/search-dictionary.js?v=2812a"></script>
+<script src="/js/shop-filters.js?v=2026-10-25-1"></script>
 <script type="application/json" id="usedPhotos">{}</script>
-<script type="module" src="/js/mini/app.js?v=2812img2"></script>
+<script type="module" src="/js/mini/app.js?v=2912shop1"></script>
 </head>
 <body>
 <div class="shell">
 <header><div class="brand"><img src="/assets/logo-icon.png" alt="">IRON <b>SERVICE</b></div><button id="bag" aria-label="Корзина"><svg viewBox="0 0 24 24"><path d="M4 8h16l1 13H3L4 8Z M8 10V6a4 4 0 0 1 8 0v4"/></svg><span id="badge">0</span></button></header>
 <main id="shop" hidden>
-<h1>Магазин</h1>
-<div class="switch" id="condition"></div>
-<div class="tools"><label class="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="find" type="search" aria-label="Поиск товаров" placeholder="Модель, память или цвет" maxlength="80"></label>
-<label class="sort"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h14"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg><select id="sort" aria-label="Сортировка"><option value="default">По умолчанию</option><option value="asc">Сначала дешевле</option><option value="desc">Сначала дороже</option></select></label></div>
-<div class="chips" id="types"></div>
-<div id="shopStatus" role="status"></div>
+<div class="shopHeading"><h1>Магазин</h1><button id="reset" hidden>Сбросить всё</button></div>
+<label class="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="find" type="search" aria-label="Поиск товаров" placeholder="Модель, память или цвет" maxlength="80"></label>
+<div class="conditions"><div class="switch" id="condition"></div><button id="stock" aria-pressed="false">В наличии</button></div>
+<div id="choices" aria-label="Выбрано"></div>
+<div id="types" aria-label="Категории"></div>
+<div id="facets"></div>
+<div class="resultLine"><div id="shopStatus" role="status"></div>
+<label class="sort"><svg viewBox="0 0 24 24"><path d="M7 20V4m-4 4 4-4 4 4m6-4v16m-4-4 4 4 4-4"/></svg><span id="sortText">Сортировка</span><select id="sort" aria-label="Сортировка"><option value="default">По умолчанию</option><option value="asc">Сначала дешевле</option><option value="desc">Сначала дороже</option></select></label></div>
+<div id="shopAction"></div>
 <div class="grid" id="goods"></div>
 <button class="sub wide" id="more" hidden>Показать ещё</button>
 </main>

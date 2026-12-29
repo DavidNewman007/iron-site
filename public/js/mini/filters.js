@@ -20,11 +20,14 @@ export function filterItems(rows, view) {
   const { query = '', filter = 'all', category = 'all', sort = 'default' } = view ?? {};
   const plan=search.prepareQueryPlan(query);
 
+  const traits=Object.entries(view?.traits || {}).filter(([,value])=>value);
   const filtered = [];
   for (const item of rows) {
     if (filter === 'new' && item.used === true) continue;
     if (filter === 'used' && item.used !== true) continue;
-    if (filter === 'stock' && item.stock !== true) continue;
+    if ((filter === 'stock' || view?.inStock) && item.stock !== true) continue;
+    if (view?.budget && (!hasPrice(item.price) || item.price > view.budget)) continue;
+    if (traits.some(([id,value])=>item._shopTraits?.[id] !== value)) continue;
     if (category !== 'all' && item.category !== category) continue;
     if (!plan.matchAll && !search.matchesSearch(searchEntry(item),plan)) continue;
     filtered.push(item);
