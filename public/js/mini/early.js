@@ -1,4 +1,4 @@
-import {fetchPart} from './catalog.js?v=2912fast1';
+import {fetchPart} from './catalog.js?v=2912resume1';
 // In the Pages build this small script runs as soon as the head arrives.
 // Never send launch data to the catalog, or prefetch it for other tabs.
 (() => {

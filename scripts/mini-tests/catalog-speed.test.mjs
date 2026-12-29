@@ -62,3 +62,23 @@ test('Pages includes distinct model names and existing covers only, never invent
   assert(!safeJson(str).includes('<'));assert.equal(JSON.parse(safeJson(str)),str);
   assert.equal(hash(str),"'sha256-"+createHash('sha256').update(str).digest('base64')+"'");
 });
+test('one malformed new row does not hide the rest, null optional fields are safe',()=>{
+ const data=make();
+ for(const a of Object.values(data.columns))a.push(a[0]);
+ data.columns.price[0]=0;data.columns.warranty[1]=null;
+ assert.deepEqual(decodeNew(data),[{...row,warranty:''}]);
+ data.columns.price[1]=0;assert.throws(()=>decodeNew(data));
+});
+test('failed early part retries once, a live empty list never resurrects sold offers',async()=>{
+ const {recoverPart}=await import('../../public/js/mini/catalog.js');
+ let calls=0;
+ const retry=async()=>{calls++;return response({ok:true,usedOk:true,rows:[used]})};
+ assert.deepEqual(await recoverPart(true,Promise.resolve([]),retry,1),[]);
+ assert.equal(calls,0);
+ assert.deepEqual(await recoverPart(true,Promise.resolve(null),retry,1),[used]);
+ assert.equal(calls,1);
+});
+test('invalid used ID is not a successful empty catalog, timeout works on hung transport',async()=>{
+ assert.equal(await fetchPart(true,async()=>response({ok:true,usedOk:true,rows:[{...used,usedId:''}]})),null);
+ assert.equal(await fetchPart(true,()=>new Promise(()=>{}),1,15),null);
+});

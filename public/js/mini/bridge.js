@@ -28,6 +28,12 @@ const sdkReady=new Promise(resolve=>{
   script.onload=script.onerror=()=>{clearTimeout(timer);clean()};
   document.head.append(script);
 });
+export function onActivated(callback){
+  if(channel!=='tg')return;
+  sdkReady.then(()=>{
+    try{window.Telegram?.WebApp?.onEvent?.('activated',callback)}catch{}
+  });
+}
 export function syncBack(visible,onBack){
   sdkReady.then(()=>{
     const key=(channel==='tg'?window.Telegram?.WebApp:window.WebApp)?.BackButton;

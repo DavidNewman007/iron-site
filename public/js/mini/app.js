@@ -1,9 +1,9 @@
-import {fetchPart,readPreview,savePreview} from './catalog.js?v=2912fast1';
+import {fetchPart,recoverPart,readPreview,savePreview} from './catalog.js?v=2912resume1';
 import {usedPhotos,loadPhoto} from './used-photos.js?v=2812img1';
 import {createMiniState} from './state.js?v=164a';
 import {filterItems,money} from './filters.js?v=2912shop1';
-import {prepareProduct,categoriesFor,optionsFor,selected} from './quick-pick.js?v=2912fast1';
-import {start,channel,cartScope,syncBack,jump,post,checkout,openCabinet} from './bridge.js?v=164a';
+import {prepareProduct,categoriesFor,optionsFor,selected} from './quick-pick.js?v=2912resume1';
+import {start,channel,onActivated,cartScope,syncBack,jump,post,checkout,openCabinet} from './bridge.js?v=2912resume1';
 
 const $=id=>document.getElementById(id);
 const state=createMiniState(start);
@@ -253,7 +253,7 @@ function optionButtons(id,options){
   return options.map(([value,label])=>{
     const button=btn(label,'pick',()=>pick(id,value));
     button.dataset.facet=id;
-    if(id==='color'&&Object.hasOwn(colors,label.toLowerCase())){
+    if(id==='color'&&Object.prototype.hasOwnProperty.call(colors,label.toLowerCase())){
       const swatch=node('span','swatch');
       swatch.style.backgroundColor=colors[label.toLowerCase()];
       button.prepend(swatch);
@@ -294,7 +294,8 @@ function renderShop(){
   const items=filterItems(products,view);
   renderPicks(items);
   const status=$('shopStatus');
-  status.textContent=loading?(fresh?'Загружаем б/у…':'Сверяем цены и наличие…'):error||(items.length?'Найдено · '+items.length:'Ничего не найдено');
+  const waitingUsed=view.filter==='used'&&!secondhand;
+  status.textContent=loading?(waitingUsed||fresh?'Загружаем б/у…':'Сверяем цены и наличие…'):error||(items.length?'Найдено · '+items.length:'Ничего не найдено');
   $('shopAction').replaceChildren();
   if(!loading&&(partial||error))$('shopAction').append(btn('Обновить','sub wide',load));
   $('goods').replaceChildren(...items.slice(0,view.limit).map(card));
@@ -304,6 +305,7 @@ function renderShop(){
 function setupShop(){
   tabs($('condition'),[['all','Все'],['new','Новые'],['used','Б/у']],view.filter,x=>{
     view.filter=x;
+    if(partial&&!loading&&(x==='all'||(x==='used'?!secondhand:!fresh)))load();
     changed();
   });
 }
@@ -350,30 +352,31 @@ async function load(){
   if(loading)return;
   loading=true;error='';partial=false;
   const early=started?null:initialRequests;
-  if(!started){started=true;readCart();setupShop();preview=previewRows()}
-  const jobs=[];
-  for(const used of [false,true]){
-    if(used?secondhand:fresh)continue;
-    jobs.push((early?.[+used]||fetchPart(used)).then(rows=>{
-      if(!rows)return;
-      const prepared=rows.map(prepareProduct);
-      if(used)secondhand=prepared;
-      else{
-        fresh=prepared;
-        try{savePreview(localStorage,rows)}catch{}
-        preview=[];
-      }
-      products=[...(fresh||preview),...(secondhand||[])];
-      restoreCart(used,prepared);
-      if(used)prepareUsed();
-      else{syncPreviewDetail();loadMissingCovers()}
-      if(!fresh||!secondhand)renderShop();
-    }));
-  }
-  products=[...(fresh||preview),...(secondhand||[])];
-  renderShop();
-  await Promise.allSettled(jobs);
-  loading=false;
+  try{
+    if(!started){started=true;readCart();setupShop();preview=previewRows()}
+    const jobs=[];
+    for(const used of [false,true]){
+      if(used?secondhand:fresh)continue;
+      jobs.push(recoverPart(used,early?.[+used]||fetchPart(used)).then(rows=>{
+        if(!rows)return;
+        const prepared=rows.map(prepareProduct);
+        if(used)secondhand=prepared;
+        else{
+          fresh=prepared;
+          try{savePreview(localStorage,rows)}catch{}
+          preview=[];
+        }
+        products=[...(fresh||preview),...(secondhand||[])];
+        restoreCart(used,prepared);
+        if(used)prepareUsed();
+        else{syncPreviewDetail();loadMissingCovers()}
+        if(!fresh||!secondhand)renderShop();
+      }));
+    }
+    products=[...(fresh||preview),...(secondhand||[])];
+    renderShop();
+    await Promise.allSettled(jobs);
+  }finally{loading=false}
   partial=!fresh||!secondhand;
   loaded=!!(fresh||secondhand);
   if(partial){
@@ -468,13 +471,28 @@ function switchTo(id){
     if(tab===id)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current');
   }
   $('bag').hidden=id!=='shop';paintCart();
-  if(id==='shop'&&!loaded)load();
+  if(id==='shop'&&(!loaded||partial))load();
   if(id==='apps')renderApps();
   if(id==='connect')openCabinet();
   updateBack();
 }
 for(const button of document.querySelectorAll('[data-tab]'))button.onclick=()=>{
-  if(button.dataset.tab===state.active)$(state.active).scrollTo({top:0,behavior:'smooth'});
+  if(button.dataset.tab===state.active){
+    $(state.active).scrollTo({top:0,behavior:'smooth'});
+    if(state.active==='shop'&&partial)load();
+  }
   else switchTo(button.dataset.tab);
 };
+let recoveryTimer;
+function resumeCatalog(){
+  if(!started||state.active!=='shop'||document.hidden)return;
+  clearTimeout(recoveryTimer);
+  recoveryTimer=setTimeout(()=>{
+    if(!loading&&partial&&!document.hidden&&state.active==='shop')load();
+  },300);
+}
+window.addEventListener('online',resumeCatalog);
+window.addEventListener('pageshow',resumeCatalog);
+document.addEventListener('visibilitychange',resumeCatalog);
+onActivated(resumeCatalog);
 switchTo(state.active);
