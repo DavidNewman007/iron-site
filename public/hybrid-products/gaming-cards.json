@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-28T17:43:21.502Z",
-  "count": 346,
+  "generated_at": "2026-12-29T15:42:13.893Z",
+  "count": 348,
   "byId": {
     "-ps5-slim-digital-825gb-s2-61700": {
       "url": "hybrid-products/gaming/ps5-slim-digital-825gb-s2-61700.html",
@@ -2769,6 +2769,22 @@
       "name": "🎮GamePad PS5 EDGE White",
       "warehouse": "(S2)",
       "price": 22200
+    },
+    "-gamepad-ps5-white-s2-8500": {
+      "url": "hybrid-products/gaming/gamepad-ps5-white-s2-8500.html",
+      "url_en": "en/hybrid-products/gaming/gamepad-ps5-white-s2-8500.html",
+      "cover": "assets/product-images/44bf9e4cf263624c6e295998.jpg",
+      "name": "🎮GamePad PS5 White",
+      "warehouse": "(S2)",
+      "price": 8500
+    },
+    "-gamepad-ps5-silver-s2-8500": {
+      "url": "hybrid-products/gaming/gamepad-ps5-silver-s2-8500.html",
+      "url_en": "en/hybrid-products/gaming/gamepad-ps5-silver-s2-8500.html",
+      "cover": "assets/product-images/cce6b8a3ffe169a9529db48d.jpg",
+      "name": "🎮GamePad PS5 Silver",
+      "warehouse": "(S2)",
+      "price": 8500
     }
   }
 }

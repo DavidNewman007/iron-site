@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-28T17:43:21.688Z",
-  "count": 644,
+  "generated_at": "2026-12-29T15:42:14.024Z",
+  "count": 645,
   "byId": {
     "-oakley-hstn-black-prizm-black-polarized-145-51-size-c-s1-39100": {
       "url": "hybrid-products/meta/oakley-hstn-black-prizm-black-polarized-145-51-size-c-s1-39100.html",
@@ -5153,6 +5153,14 @@
       "name": "👓 Wayfarer (Gen 2) Matte Black Gradient Graphite 155 - 53 Size C 601ST353",
       "warehouse": "(S1)",
       "price": 34900
+    },
+    "-skyler-gen-2-shiny-black-g15-green-150-52-size-c-601-s1-36000": {
+      "url": "hybrid-products/meta/skyler-gen-2-shiny-black-g15-green-150-52-size-c-601-s1-36000.html",
+      "url_en": "en/hybrid-products/meta/skyler-gen-2-shiny-black-g15-green-150-52-size-c-601-s1-36000.html",
+      "cover": "assets/product-images/aadad7db98276a988d3a73b3.jpg",
+      "name": "👓 Skyler (Gen 2) Shiny Black G15 Green 150 - 52 Size C 601/",
+      "warehouse": "(S1)",
+      "price": 36000
     }
   }
 }

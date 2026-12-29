@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-28T17:43:21.195Z",
-  "count": 817,
+  "generated_at": "2026-12-29T15:42:13.674Z",
+  "count": 820,
   "byId": {
     "-airpods-4-mxp63-s1-10800": {
       "url": "hybrid-products/airpods/airpods-4-mxp63-s1-10800.html",
@@ -6537,6 +6537,30 @@
       "name": "🔈AirPods Max 2 2026 Purple",
       "warehouse": "(S2)",
       "price": 55100
+    },
+    "airpods-5-s5-15700": {
+      "url": "hybrid-products/airpods/airpods-5-s5-15700.html",
+      "url_en": "en/hybrid-products/airpods/airpods-5-s5-15700.html",
+      "cover": "assets/product-images/b971cee99de17a92f4f0ca43.jpg",
+      "name": "AirPods 5",
+      "warehouse": "(S5)",
+      "price": 15700
+    },
+    "airpods-5-wireless-s5-17900": {
+      "url": "hybrid-products/airpods/airpods-5-wireless-s5-17900.html",
+      "url_en": "en/hybrid-products/airpods/airpods-5-wireless-s5-17900.html",
+      "cover": "assets/product-images/b971cee99de17a92f4f0ca43.jpg",
+      "name": "AirPods 5 Wireless",
+      "warehouse": "(S5)",
+      "price": 17900
+    },
+    "airpods-pro-3-s5-22200": {
+      "url": "hybrid-products/airpods/airpods-pro-3-s5-22200.html",
+      "url_en": "en/hybrid-products/airpods/airpods-pro-3-s5-22200.html",
+      "cover": "assets/product-images/eb7b97539c279270915a05a4.jpg",
+      "name": "AirPods Pro 3",
+      "warehouse": "(S5)",
+      "price": 22200
     }
   }
 }
