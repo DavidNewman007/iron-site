@@ -1449,6 +1449,18 @@
     }
     return "";
   }
+  // v157 (29.12.2026): позиция полки может покрывать несколько поколений сразу —
+  // «LCD Матрица MacBook Air 13 A2681 / A3113 / A3240 Оригинал» это M2/M3/M4. macDevice возвращает
+  // модель первого номера (A2681 → M2), и заказ M4 такую позицию не видел (заказ 8020, 2 шт на полке).
+  // Здесь — все модели прайса, чьи номера есть в строке, плюс обычное распознавание.
+  function macModelsOf(text) {
+    const t = " " + String(text || "").toLowerCase().replace(/[”″“"']/g, '" ').replace(/ё/g, "е").replace(/(^|[^a-zа-я])а(?=\s?-?\d{4}\b)/g, "$1a") + " ";
+    const out = new Set();
+    for (const m of t.matchAll(/\ba\s?-?([123]\d{3})\b/g)) { const d = MAC_BY_A.get("a" + m[1]); if (d) out.add(d); }
+    for (const n of t.match(/\b[123]\d{3}\b/g) || []) if ((+n < 2000 || +n > 2030) && MAC_BY_A.has("a" + n)) out.add(MAC_BY_A.get("a" + n));
+    const one = macDevice(text); if (one) out.add(one);
+    return out;
+  }
   function matchDevice(text) {
     // Mac — по номеру модели, чипу, диагонали и году (v59); неоднозначный Mac не угадываем словами названия.
     if (/mac|мак|imac|аймак/i.test(String(text || ""))) { const m = macDevice(text); return m && (S.svc?.devices || []).includes(m) ? m : ""; }
@@ -1541,8 +1553,31 @@
       if(words.length&&!words.every(w=>(PP_SYN.find(([re])=>re.test(w))?.[1]||[w,w.length>=5?w.slice(0,-1):w]).some(t=>text.includes(t))))continue;
       const id=x.device+'|'+x.operation;if(!groups.has(id))groups.set(id,{id,device:x.device,operation:x.operation,indices:[]});groups.get(id).indices.push(i);
     }
+    // v157 (29.12.2026, владелец, заказ 8020): матрица и дисплей в сборе — одна услуга «Замена дисплея»
+    // с подвариантами внутри. Раньше это были две группы: под «Заменой дисплея» не было ни матрицы,
+    // ни её остатка на полке, а группа матрицы стояла ниже по неисправности и её не находили.
+    for(const g of [...groups.values()]){
+      if(g.operation!=='замена дисплея')continue;
+      const m=groups.get(g.device+'|замена матрицы без крышки');
+      if(m){g.operations=['замена дисплея','замена матрицы без крышки'];g.indices.push(...m.indices);groups.delete(m.id);}
+    }
     const rk=issueRank(issue,dev),pop=opPopularity(familyOf(dev)),rank=o=>rk?.get(norm(o))??Infinity;
     return [...groups.values()].sort((a,b)=>(rank(a.operation)-rank(b.operation))||(pop.get(b.operation)||0)-(pop.get(a.operation)||0));
+  }
+  // Группа прайса для работы: у Mac дисплей/матрица объединены (v157), если обе работы есть у модели.
+  function ppGroupFor(dev, op) {
+    const both=['замена дисплея','замена матрицы без крышки'];
+    if(both.includes(op)&&both.every(o=>(S.svc?.list||[]).some(x=>x.device===dev&&x.operation===o)))
+      return {device:dev,operation:'замена дисплея',operations:both};
+    return {device:dev,operation:op};
+  }
+  // Вид дисплейной запчасти объединённой группы: матрица или дисплей в сборе. «Дисплей / матрица
+  // в сборе» (WePro) — в сборе, хотя слово «матрица» в названии есть.
+  function displayOpOf(text, fallback) {
+    const t=norm(text);
+    if(/в сборе|в сборк|assembly/.test(t))return 'замена дисплея';
+    if(/матриц/.test(t))return 'замена матрицы без крышки';
+    return fallback;
   }
   function ppChoices(key, r, group) {
     const {device:dev,operation:op,enter:want}=group, hasParts=!!OP_PART[norm(op)], rows=[];
@@ -1553,12 +1588,13 @@
     // ниже «если!offer continue» (найдено 09.12.2026: на iPhone 12 Pro «замена аккумулятора»
     // выходила пустой, хотя 9 предложений в индексе есть). Теперь неопределённый остаток показан
     // с честной пометкой, а отсутствует — по-прежнему скрыт (просьба владельца 05.12).
-    const offers=hasParts?suppList(dev,op).filter(o=>!o.absent&&enterFit(want,o.f||o.t)):[];
+    const offers=hasParts?(group.operations||[op]).flatMap(o=>suppList(dev,o)).filter((o,i,a)=>a.indexOf(o)===i).filter(o=>!o.absent&&enterFit(want,o.f||o.t)):[];
     const used=new Set();
     const same=(o,x,source)=>!used.has(o)&&o.c===x.part_cost&&ppSource(o.s)===source;
     for(const [index,x] of ppServices(group)){
       const laborOnly=!hasParts||x.work_only||x.part_cost==null||Number.isFinite(x.work)&&x.work===x.price;
-      const title=x.variant||cap(op);
+      // v157: подвариант матрицы в объединённой группе подписан явно — «Матрица · OEM».
+      const title=x.operation==='замена матрицы без крышки'?(x.variant?'Матрица · '+x.variant:'Матрица без крышки'):(x.variant||cap(x.operation));
       if(laborOnly){
         const quote=hasParts?{...x,part_cost:undefined,part_price:undefined,part_source:undefined,part_item:undefined,work_only:false,opt:true}:x;
         rows.push({kind:'service',index,title,source:'Работа без запчасти',price:x.price,work:x.work,service:x,quote});
@@ -1585,13 +1621,14 @@
     }
     if(!hasParts)return rows;
     for(const offer of offers)if(!used.has(offer))rows.push(ppSupplierRow(offer));
-    const context=curDevText(),nodes=OP_STOCK[norm(op)],models=skModelsFor(context&&matchDevice(context)===dev?context:dev,dev),taken=new Map();
+    // v157: объединённая группа дисплея берёт узлы обеих работ и не разводит матрицу/в сборе фильтром.
+    const context=curDevText(),nodes=group.operations?[...new Set(group.operations.flatMap(o=>OP_STOCK[norm(o)]||[]))]:OP_STOCK[norm(op)],models=skModelsFor(context&&matchDevice(context)===dev?context:dev,dev),taken=new Map();
     for(const p of partsOf(key,r))if(p.stock&&!p.stockRestored&&(!S.pp?.replacement||p.svcId!==S.pp.replacement.id))taken.set(p.stock,(taken.get(p.stock)||0)+1);
     if(nodes&&S.stock?.rows?.length){
       const reserved=skReserve(key);
       for(const x of S.stock.rows){
         const free=x.qty-(taken.get(x.key)||0)-(reserved.get(String(x.key).trim())||0);
-        if(free>0&&x.cost!=null&&models.includes(x.model)&&nodes.includes(norm(x.node))&&!skMacMismatch(dev,op,x)&&enterFit(want,x.variant))
+        if(free>0&&x.cost!=null&&models.includes(x.model)&&nodes.includes(norm(x.node))&&(group.operations||!skMacMismatch(dev,op,x))&&enterFit(want,x.variant))
           rows.push({kind:'stock',source:x.src||'Наша полка',title:skShort(x),cost:x.cost,where:'На нашей полке · '+free+' шт',stock:x.key,free});
       }
     }
@@ -1606,7 +1643,8 @@
       where:offer.stock?(location.here?location.a:'В наличии у поставщика'):location.a,offer};
   }
   function ppServices(group){
-    return (S.svc?.list||[]).map((x,i)=>[i,x]).filter(([,x])=>x.device===group.device&&x.operation===group.operation&&enterFit(group.enter||'',x.variant));
+    const ops=group.operations||[group.operation];
+    return (S.svc?.list||[]).map((x,i)=>[i,x]).filter(([,x])=>x.device===group.device&&ops.includes(x.operation)&&enterFit(group.enter||'',x.variant));
   }
   function ppTariff(group, selected) {
     const list=ppServices(group).filter(([,x])=>Number.isFinite(x.work));
@@ -1618,7 +1656,10 @@
     if(!tariff)return null;
     const part_price=/^MacBook/.test(group.device)&&group.operation==='замена аккумулятора'?Math.ceil(row.cost/500)*500:row.cost;
     const price=part_price!==row.cost?tariff.work+part_price:Math.ceil((tariff.work+row.cost)/100)*100;
-    return {device:group.device,operation:group.operation,variant:ppShort(row.title,group.device),work:tariff.work,part_cost:row.cost,part_price,
+    // v157: в объединённой группе дисплея запчасть-матрица остаётся работой «замена матрицы без крышки»
+    // (своя ставка и деталь «Матрица»), в сборе — «замена дисплея».
+    const op=group.operations?displayOpOf(row.title+' '+(row.offer?.f||row.offer?.t||'')+' '+(row.stock?(S.stock?.byKey?.get(row.stock)?.model||''):''),group.operation):group.operation;
+    return {device:group.device,operation:op,variant:ppShort(row.title,group.device),work:tariff.work,part_cost:row.cost,part_price,
       price,price_free:price===0,warranty_days:tariff.warranty_days};
   }
   const ppOfferKey = o => [o.kind,o.source,o.cost,o.title,o.stock||'',o.index??'',o.offer?.a||'',o.offer?.u||''].join('|');
@@ -1626,7 +1667,7 @@
     const chosen=ppTariff(group,selected);if(chosen||selected!==''&&selected!=null)return chosen;
     if(row.kind==='service')return row.service;
     const quality=t=>{const s=norm(t).replace(/[^a-zа-я0-9]/g,'');return /softoled/.test(s)?'soft':/hardoled/.test(s)?'hard':/incell|tft|ltps/.test(s)?'incell':/original|оригинал|origlcd/.test(s)?'original':'';};
-    const kind=quality(row.title),matches=(S.svc?.list||[]).filter(x=>x.device===group.device&&x.operation===group.operation&&Number.isFinite(x.work)&&enterFit(group.enter||'',x.variant)&&x.part_cost===row.cost&&norm(x.part_source).replace(/[^a-zа-я0-9]/g,'')===norm(row.source).replace(/[^a-zа-я0-9]/g,'')&&(!kind||!quality(x.variant)||kind===quality(x.variant)));
+    const kind=quality(row.title),matches=(S.svc?.list||[]).filter(x=>x.device===group.device&&(group.operations||[group.operation]).includes(x.operation)&&Number.isFinite(x.work)&&enterFit(group.enter||'',x.variant)&&x.part_cost===row.cost&&norm(x.part_source).replace(/[^a-zа-я0-9]/g,'')===norm(row.source).replace(/[^a-zа-я0-9]/g,'')&&(!kind||!quality(x.variant)||kind===quality(x.variant)));
     return matches.length&&new Set(matches.map(x=>x.work)).size===1?matches[0]:null;
   }
   function ppPendingHtml(P, group) {
@@ -1646,7 +1687,9 @@
     // Предложение протухло, если его больше нет в индексе или склад перевёл его в «нет» (J=0).
     // `stock:false` само по себе больше не причина отказать: у MOS-LCD и Витали признак наличия
     // отсутствует всегда (CRM146, 09.12.2026 — раньше клик по такой детали давал «Предложение обновилось»).
-    if(row.offer&&(row.offer.absent||!suppList(P.group.device,P.group.operation).includes(row.offer)))return toast('Предложение обновилось. Выберите запчасть заново',null,true);
+    // v157: объединённая группа дисплея проверяет предложение по всем своим работам (матрица приходит
+    // из списка «замена матрицы без крышки», а не из «замена дисплея»).
+    if(row.offer&&(row.offer.absent||!(P.group.operations||[P.group.operation]).some(o=>suppList(P.group.device,o).includes(row.offer))))return toast('Предложение обновилось. Выберите запчасть заново',null,true);
     if(row.kind==='stock'&&!ppChoices(key,r,P.group).some(y=>y.stock===row.stock))return toast('Этой позиции уже нет в свободном остатке',null,true);
     P.pending=null;
     if(P.replacement){const old=P.replacement;P.replacement=null;removeService(key,r,old);}
@@ -1669,7 +1712,7 @@
   function beginPartReplacement(key,r,i,source) {
     const p=partsOf(key,r)[i],svc=p?.svcId&&(S.svcLog?.[key]||[]).find(s=>s.id===p.svcId);
     if(!svc||!p.dev||!p.op)return false;
-    S.pp={key,open:true,dev:p.dev,group:{device:p.dev,operation:p.op},q:source||'',tariff:'',replacement:svc};S.cmp=null;
+    S.pp={key,open:true,dev:p.dev,group:ppGroupFor(p.dev,p.op),q:source||'',tariff:'',replacement:svc};S.cmp=null;
     rerenderKeep();document.querySelector('.pp')?.scrollIntoView({block:'center',behavior:'smooth'});return true;
   }
   function serviceActionsHtml(key, open) {
@@ -1803,12 +1846,12 @@
     let body;
     if(!P.group){
       const groups=P.groups=ppGroups(dev,P.q,issueText),limit=P.limit||60;
-      body=`<p class="pp__step"><b>1. Выберите работу</b> → 2. Выберите запчасть и источник</p>${search}<div class="pp__list">${groups.slice(0,limit).map((g,i)=>`<button type="button" class="pp__item" data-act="ppgroup" data-i="${i}"><b>${esc(cap(g.operation))}${dev?'':' · '+esc(g.device)}</b><span>${g.indices.length} вариант(ов) в прайсе</span><i>→</i></button>`).join('')}</div><p class="note">${groups.length?'Показано '+Math.min(groups.length,limit)+' из '+groups.length+' работ.':dev?'Для этой модели по запросу работ не найдено. Измените запрос.':norm(P.q||'').length>=2?'По запросу работ не найдено.':'Выберите модель или введите хотя бы два символа для поиска по всем устройствам.'}</p>${groups.length>limit?'<button type="button" class="linkbtn" data-act="ppmore">Показать ещё 60 работ</button>':''}`;
+      body=`<p class="pp__step"><b>1. Выберите работу</b> → 2. Выберите запчасть и источник</p>${search}<div class="pp__list">${groups.slice(0,limit).map((g,i)=>`<button type="button" class="pp__item" data-act="ppgroup" data-i="${i}"><b>${esc(cap(g.operation))}${dev?'':' · '+esc(g.device)}</b><span>${g.operations?'матрица и дисплей в сборе · ':''}${g.indices.length} вариант(ов) в прайсе</span><i>→</i></button>`).join('')}</div><p class="note">${groups.length?'Показано '+Math.min(groups.length,limit)+' из '+groups.length+' работ.':dev?'Для этой модели по запросу работ не найдено. Измените запрос.':norm(P.q||'').length>=2?'По запросу работ не найдено.':'Выберите модель или введите хотя бы два символа для поиска по всем устройствам.'}</p>${groups.length>limit?'<button type="button" class="linkbtn" data-act="ppmore">Показать ещё 60 работ</button>':''}`;
     }else{
       const g=P.group,all=ppChoices(key,r,g),hasParts=!!OP_PART[norm(g.operation)],tariff=ppTariff(g,P.tariff);
       const labor=ppServices(g).filter(([,x])=>Number.isFinite(x.work));
       const rateOptions=[{v:'',t:tariff&&P.tariff===''?'Единый тариф · '+money(tariff.work):'Автоматически по варианту'},...labor.map(([i,x])=>({v:String(i),t:(x.variant||cap(x.operation))+' · работа '+money(x.work)}))];
-      body=`<p class="pp__step"><button type="button" class="linkbtn" data-act="ppback">← К работам</button><b>2. ${esc(cap(g.operation))} · ${esc(g.device)}</b></p>${all.some(o=>o.service?.year_from||o.service?.year_to)?'<p class="note">Тариф зависит от года выпуска устройства. Выберите подходящий вариант ниже.</p>':''}${P.replacement?`<p class="note">Выбор заменит добавленную услугу «${esc(P.replacement.work)}» вместе с её запчастью и пересчитает итог.</p>`:""}${/клавиатур|топкейс/i.test(g.operation)?`<label class="field"><span>Клавиатура: форма Enter</span>${selHtml('data-act="ppenter"',g.enter||'',[{v:'',t:'Любой — выбрать по названию'},{v:'h',t:'Горизонтальный (US)'},{v:'v',t:'Вертикальный (UK / EU)'}])}</label><p class="note">У вариантов без пометки Enter раскладку нужно уточнить.</p>`:''}${search}${ppOfferListHtml(P,g,all)}${hasParts&&labor.length?`<details class="pp__tariff"><summary>Указать тариф работы вручную</summary><label class="field"><span>Стоимость работы для других запчастей</span>${selHtml('data-act="pptariff"',P.tariff||'',rateOptions)}</label></details>`:''}`;
+      body=`<p class="pp__step"><button type="button" class="linkbtn" data-act="ppback">← К работам</button><b>2. ${esc(cap(g.operation))} · ${esc(g.device)}</b></p>${g.operations?'<p class="note">Внутри — матрица без крышки и дисплей в сборе. Выберите подвариант; 📦 — то, что лежит на нашей полке.</p>':''}${all.some(o=>o.service?.year_from||o.service?.year_to)?'<p class="note">Тариф зависит от года выпуска устройства. Выберите подходящий вариант ниже.</p>':''}${P.replacement?`<p class="note">Выбор заменит добавленную услугу «${esc(P.replacement.work)}» вместе с её запчастью и пересчитает итог.</p>`:""}${/клавиатур|топкейс/i.test(g.operation)?`<label class="field"><span>Клавиатура: форма Enter</span>${selHtml('data-act="ppenter"',g.enter||'',[{v:'',t:'Любой — выбрать по названию'},{v:'h',t:'Горизонтальный (US)'},{v:'v',t:'Вертикальный (UK / EU)'}])}</label><p class="note">У вариантов без пометки Enter раскладку нужно уточнить.</p>`:''}${search}${ppOfferListHtml(P,g,all)}${hasParts&&labor.length?`<details class="pp__tariff"><summary>Указать тариф работы вручную</summary><label class="field"><span>Стоимость работы для других запчастей</span>${selHtml('data-act="pptariff"',P.tariff||'',rateOptions)}</label></details>`:''}`;
     }
     return serviceActionsHtml(key,true)+`<div class="pp">${head}${body}${status}</div>${svcLogHtml(key)}`;
   }
@@ -2856,7 +2899,7 @@
     // по словам их не сопоставить, по номеру A2337 — да. Так же и название прайса («MacBook Pro 13" Intel
     // (2016–2020)») сводится само к себе.
     const md = /mac|мак/i.test(String(text || "")) ? macDevice(hint && /mac|мак/i.test(hint) ? hint : text) : "";
-    if (md) return models.filter(m => /mac|мак/i.test(m) && macDevice(m) === md);
+    if (md) return models.filter(m => /mac|мак/i.test(m) && macModelsOf(m).has(md));
     let best = hint && models.includes(hint) ? hint : null;
     if (!best) {
       const s = " " + skWords(text) + " "; let len = 0;
