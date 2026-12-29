@@ -137,3 +137,38 @@ export async function openCabinet(){
   document.getElementById('connect').append(frame);
   slow=setTimeout(()=>notice('Кабинет долго не отвечает.','Попробовать снова',reload),16000);
 }
+
+// Private installations are separate from the public catalogue and CONNECT.
+// Keep the signed launch and the retry secret in this webview's memory only.
+let reviewNonce;
+export async function ownerInstallations(refresh=false){
+  if(channel==='web'||(channel==='max'&&launch!=='apps')||(channel==='tg'&&!tgInit))return null;
+  const call=(url,body)=>fetch(url,{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
+    referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(14000),
+    body:JSON.stringify(body)});
+  reviewNonce ||= Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');
+  let payload={nonce:reviewNonce};
+  if(refresh)payload.refresh=true;
+  else if(channel==='max'){
+    const proof=await call('https://functions.yandexcloud.net/d4etdogrrq9ersodqqpl',{action:'mini_login',scope:'apps',init:maxInit});
+    if(proof.status===403)return null;
+    if(!proof.ok)throw Error();
+    const data=await proof.json();payload.proof=data.proof;payload.mac=data.mac;
+  }else payload.initData=tgInit;
+  const res=await call(api+'/apps-pilot/owner-check',payload);
+  if(res.status===403||res.status===404)return null;
+  if(!res.ok)throw Error();
+  const data=await res.json();
+  if(!data.ok||!Array.isArray(data.items)||data.items.length!==3||!Number.isInteger(data.ttl)||data.ttl<=0||data.ttl>600)throw Error();
+  await sdkReady;
+  return data;
+}
+
+export function openInstallation(url){
+  if(typeof url!=='string'||!url.startsWith(api+'/apps-pilot/owner-check/install?ticket=')||
+    !/^[A-Za-z0-9_-]+\.[a-f0-9]{64}$/.test(url.slice(url.indexOf('=')+1)))return false;
+  const sdk=channel==='tg'?window.Telegram?.WebApp:window.WebApp;
+  if(sdk?.openLink)sdk.openLink(url,{try_instant_view:false});
+  else window.open(url,'_blank','noopener,noreferrer');
+  return true;
+}

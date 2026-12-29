@@ -3,7 +3,8 @@ import {usedPhotos,loadPhoto} from './used-photos.js?v=2812img1';
 import {createMiniState} from './state.js?v=164a';
 import {filterItems,money} from './filters.js?v=2912shop1';
 import {prepareProduct,categoriesFor,optionsFor,selected} from './quick-pick.js?v=2912resume1';
-import {start,channel,onActivated,cartScope,syncBack,jump,post,checkout,openCabinet} from './bridge.js?v=2912resume1';
+import {start,channel,onActivated,cartScope,syncBack,jump,post,checkout,openCabinet,ownerInstallations,openInstallation} from './bridge.js?v=2912check1';
+import {privatePanel} from './owner-installations.js?v=2912check1';
 
 const $=id=>document.getElementById(id);
 const state=createMiniState(start);
@@ -42,9 +43,11 @@ function categories(host,list,model,render){
     model.category=value;model.limit=24;render();
   });
 }
+const reviewPanel=privatePanel({host:$('appReview'),banner:document.querySelector('#apps .banner'),
+  load:ownerInstallations,open:openInstallation,onChange:renderApps});
 function renderApps(){
   const target=$('appsList');target.replaceChildren();
-  const matches=filterItems(apps,appView);
+  const matches=filterItems(apps.filter(a=>!reviewPanel.includes(a.id)),appView);
   for(const a of matches){
     const tile=btn('','appIcon',()=>{
       show(a.name);
@@ -472,7 +475,7 @@ function switchTo(id){
   }
   $('bag').hidden=id!=='shop';paintCart();
   if(id==='shop'&&(!loaded||partial))load();
-  if(id==='apps')renderApps();
+  if(id==='apps'){renderApps();reviewPanel.refresh()}
   if(id==='connect')openCabinet();
   updateBack();
 }
@@ -480,6 +483,7 @@ for(const button of document.querySelectorAll('[data-tab]'))button.onclick=()=>{
   if(button.dataset.tab===state.active){
     $(state.active).scrollTo({top:0,behavior:'smooth'});
     if(state.active==='shop'&&partial)load();
+    if(state.active==='apps')reviewPanel.refresh();
   }
   else switchTo(button.dataset.tab);
 };
@@ -495,4 +499,10 @@ window.addEventListener('online',resumeCatalog);
 window.addEventListener('pageshow',resumeCatalog);
 document.addEventListener('visibilitychange',resumeCatalog);
 onActivated(resumeCatalog);
+function resumeApps(){
+  if(!document.hidden&&state.active==='apps')reviewPanel.refresh();
+}
+window.addEventListener('online',resumeApps);
+document.addEventListener('visibilitychange',resumeApps);
+onActivated(resumeApps);
 switchTo(state.active);
