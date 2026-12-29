@@ -220,9 +220,23 @@ def enrich(web, catalog, parts):
         file.write_text(put(html, "</head>", "  " + schema + "\n</head>"))
 
 
+def sitemap_index(web):
+    # The historic URL is still registered in Webmaster. Keep it valid even
+    # when the retail API is down and there is no product sitemap this time.
+    root = ET.Element("sitemapindex", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+    for path in ("sitemap.xml", "sitemap-products.xml"):
+        if (web / path).is_file():
+            ET.SubElement(ET.SubElement(root, "sitemap"), "loc").text = url(path)
+    ET.ElementTree(root).write(web / "sitemap_index.xml", encoding="utf-8", xml_declaration=True)
+
+
 def verify(web):
     urls = set()
-    for path in web.glob("sitemap*.xml"):
+    maps = ET.parse(web / "sitemap_index.xml").findall(".//{*}loc")
+    if not maps or maps[0].text != url("sitemap.xml"):
+        raise ValueError("Missing primary sitemap")
+    for entry in maps:
+        path = web / urlsplit(entry.text).path[1:]
         for n in ET.parse(path).findall(".//{*}loc"):
             target = n.text
             u = urlsplit(target)
@@ -248,6 +262,7 @@ def build(web, data=None):
     cards = consolidate(web)
     catalog = project(get_retail() if data is None else data, cards)
     publish(web, catalog)
+    sitemap_index(web)
     add_product_snapshots(web, catalog)
     for path, info in GUIDES.items():
         (web / path).write_text(guide(template, path, info, prices, catalog))

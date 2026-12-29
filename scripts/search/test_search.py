@@ -4,8 +4,9 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 
-from build import PUBLIC, guide, read, repair_catalog, article_links
+from build import PUBLIC, guide, read, repair_catalog, article_links, sitemap_index
 from cards import card_key, consolidate, ld, url
 from guides import GUIDES, repair_list
 from retail import add_product_snapshots, project, rows_html
@@ -33,6 +34,19 @@ def card(region="IN"):
 
 
 class TestSearch(unittest.TestCase):
+    def test_legacy_index_lists_only_available_maps(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            web = Path(tmp)
+            for name in ("sitemap.xml", "sitemap-products.xml"):
+                (web / name).touch()
+                sitemap_index(web)
+                index = ET.parse(web / "sitemap_index.xml")
+                self.assertEqual(index.getroot().tag, "{http://www.sitemaps.org/schemas/sitemap/0.9}sitemapindex")
+                entries = [n.text for n in index.findall(".//{*}loc")]
+                self.assertEqual(entries[0], url("sitemap.xml"))
+                self.assertEqual(entries[-1], url(name))
+                self.assertEqual(len(entries), 1 if name == "sitemap.xml" else 2)
+
     def test_exact_variant_and_price(self):
         items = snapshot(NEW, dict(NEW, price=55000), dict(NEW, country="HK"))["items"]
         self.assertEqual(len(items), 2)
