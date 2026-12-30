@@ -291,7 +291,7 @@
   const S = { token: null, email: "", rows: [], byNum: new Map(), gid: 0, loadedAt: 0, loading: false,
     since: new Map(), hist: new Map(), jr: null, histOpen: null, tab: "all", q: "", limit: 60, dirty: new Map(), error: "", opts: {}, bools: new Set(), draft: null, boolVals: {}, multi: false, extra: [],
     parts: new Map(), svc: null, pp: null, view: null, // parts: ключ карточки → строки запчастей; svc — прайс сайта; pp — окно «работа из прайса»
-    stock: null, skDirty: new Map(), skFailed: null, sk: { q: "", grp: "", node: "", ser: "", cls: "", tier: "", src: "", only: null, limit: 150 }, skAdd: null, skSend: new Map(), skSent: null, tins: {} }; // склад Витали (v31); skSend/skSent — брак на возврат (v48)
+    stock: null, skDirty: new Map(), skFailed: null, sk: { q: "", grp: "", node: "", ser: "", cls: "", tier: "", src: "", mac: "", only: null, limit: 150 }, skAdd: null, skSend: new Map(), skSent: null, tins: {} }; // склад Витали (v31); skSend/skSent — брак на возврат (v48); mac — поколение MacBook (v159)
   S.bools.add(C.reminderStop);
   S.listFilters={master:'',device:''};
   const $app = document.getElementById("app");
@@ -1460,6 +1460,16 @@
     for (const n of t.match(/\b[123]\d{3}\b/g) || []) if ((+n < 2000 || +n > 2030) && MAC_BY_A.has("a" + n)) out.add(MAC_BY_A.get("a" + n));
     const one = macDevice(text); if (one) out.add(one);
     return out;
+  }
+  // Подпись и порядок кнопок поколений MacBook на складе (v159). Канонические имена — из MAC_A
+  // («MacBook Air 13" M1»); у Intel годы не нужны, у старых Pro без чипа — нужны.
+  const skMacLabel = m => m.replace(/^MacBook\s*/, "").replace(/"/g, "").replace(/\s*\(([^)]*)\)/, (_s, y) => /intel/i.test(m) ? "" : " " + y);
+  function skMacRank(m) {
+    const line = /air/i.test(m) ? 0 : /pro/i.test(m) ? 1 : 2;
+    const size = +(m.match(/(\d{2})"/) || [])[1] || 0;
+    const year = +(m.match(/\b(20\d\d)\b/) || [])[1] || 0;
+    const chip = +(m.match(/\bm(\d)/i) || [])[1] || 0;
+    return line * 100000 + size * 1000 + (year ? year - 2000 : chip ? 50 + chip : 99);
   }
   function matchDevice(text) {
     // Mac — по номеру модели, чипу, диагонали и году (v59); неоднозначный Mac не угадываем словами названия.
@@ -3160,10 +3170,11 @@
     if (f.tier && x.tier !== f.tier) { hid.push(f.tier); f.tier = ""; }
     if (f.src && skSrcKind(x.src) !== f.src) { hid.push(SK_SRC.find(c => c[0] === f.src)?.[1] || f.src); f.src = ""; }
     if (f.ser && skSeries(x.model) !== f.ser) { hid.push(f.ser); f.ser = ""; }
+    if (f.mac && !macModelsOf(x.model).has(f.mac)) { hid.push(skMacLabel(f.mac)); f.mac = ""; }
     if (f.q) { const t = skWords(`${x.node} ${x.model} ${x.variant} ${x.color} ${x.src} ${x.note}`); if (!skWords(f.q).split(" ").filter(Boolean).map(w => SK_SYN[w] || w).every(w => t.includes(w))) { hid.push("поиск"); f.q = ""; } }
     if (skOnly() && !(x.qty > 0)) { hid.push("только в наличии"); f.only = false; }
     f.limit = Math.max(f.limit, 150);
-    store.set("crm.sk", { grp: f.grp, node: f.node, ser: f.ser, cls: f.cls, tier: f.tier, src: f.src, only: f.only });
+    store.set("crm.sk", { grp: f.grp, node: f.node, ser: f.ser, cls: f.cls, tier: f.tier, src: f.src, mac: f.mac, only: f.only });
     return hid;
   }
   // Строка запчасти в заказе: со склада она или можно взять со склада.
@@ -3216,7 +3227,8 @@
   }
 
   // ── экран «Склад»: остатки по группам и с фильтрами ─────────────────────────────
-  // Группа → подгруппа (узел) → качество → поставщик → серия → модель. 923 позиции не помещаются
+  // Группа → подгруппа (узел) → качество → поставщик → серия → модель; у MacBook серия — линейка
+  // (Air/Pro), внутри — поколения кнопками (v159). 988 позиций не помещаются
   // одним списком, поэтому по умолчанию — «только в наличии» (если на полке что-то есть), а
   // остальное открывается фильтрами и поиском («13 про акб»). Правка — кнопками −/+ или числом,
   // запись одной кнопкой «Сохранить остатки», каждое изменение — строкой в журнал движения.
@@ -3235,15 +3247,35 @@
   const skNodeRank = node => { const g = SK_GROUPS.find(([, ns]) => ns.some(n => norm(n) === norm(node))); return g ? g[1].findIndex(n => norm(n) === norm(node)) : 99; };
   function skSeries(model) {
     const m = skWords(model); let x;
-    if (m.includes("watch")) return "Apple Watch";
-    if (m.includes("macbook")) return "MacBook";
-    if (!m.includes("iphone")) return "Другие устройства и аксессуары";
+    // v159 (30.12.2026, владелец): категории вместо одной кучи. MacBook делится на Air/Pro,
+    // внутри — поколения кнопками (фильтр mac); Watch — по сериям; iPad и аксессуары отдельно.
+    if (m.includes("watch")) {
+      if ((x = m.match(/watch s(\d+)/))) return "Apple Watch S" + x[1];
+      if (/watch.*\bse\b/.test(m)) return "Apple Watch SE";
+      if (/ultra/.test(m)) return "Apple Watch Ultra";
+      return "Apple Watch, другие";
+    }
+    if (m.includes("macbook")) {
+      if (/\bair\b|\balr\b|эйр|аир/.test(m)) return "MacBook Air"; // «Alr» — опечатка в прайсе Витали
+      if (/\bpro\b|про/.test(m)) return "MacBook Pro";
+      return "MacBook, другие";
+    }
+    if (m.includes("ipad")) return /\bair\b/.test(m) ? "iPad Air" : /\bpro\b/.test(m) ? "iPad Pro" : "iPad";
+    if (/сзу|зарядн|кабель|переходник|защитное стекло|адаптер/.test(m)) return "Аксессуары";
+    if (!m.includes("iphone")) return "Другие устройства";
     if ((x = m.match(/iphone (\d{1,2})(?:s|e)?\b/))) return "iPhone " + x[1];
     if (/iphone (x|xs|xr)\b/.test(m)) return "iPhone X / XS / XR";
     if (m.includes("iphone se")) return "iPhone SE";
     return "iPhone, другие";
   }
-  const skSerRank = s => { const n = s.match(/^iPhone (\d+)$/); return n ? -n[1] : { "iPhone X / XS / XR": -10.5, "iPhone SE": -7.5, "iPhone, другие": 0, "Apple Watch": 50, "MacBook": 60, "Другие устройства и аксессуары": 70 }[s] ?? 80; };
+  const skSerRank = s => {
+    const n = s.match(/^iPhone (\d+)$/); if (n) return -n[1];
+    const w = s.match(/^Apple Watch S(\d+)$/); if (w) return 50 + +w[1];
+    return { "iPhone X / XS / XR": -10.5, "iPhone SE": -7.5, "iPhone, другие": 0, "Apple Watch SE": 59, "Apple Watch Ultra": 59.5, "Apple Watch, другие": 59.7,
+      "MacBook Air": 60, "MacBook Pro": 61, "MacBook, другие": 62, "iPad": 65, "iPad Air": 66, "iPad Pro": 67, "Аксессуары": 68, "Другие устройства": 70,
+      // значения до v159 — для сохранённых на устройстве фильтров
+      "MacBook": 60, "Apple Watch": 50, "Другие устройства и аксессуары": 70 }[s] ?? 80;
+  };
   const SK_SYN = { "про": "pro", "макс": "max", "мини": "mini", "плюс": "plus", "эйр": "air", "аир": "air", "се": "se", "экран": "диспле", "дисплей": "диспле",
     "аккумулятор": "акб", "батарея": "акб", "крышка": "задн", "камера": "камер", "часы": "watch", "макбук": "macbook", "черный": "black", "белый": "white" };
   // Качество (v32, 02.10.2026, владелец: «добавь фильтр по типам качества»). У Витали 46 вариантов
@@ -3276,6 +3308,7 @@
       if (!skip.grp && f.grp && skGroup(x.node) !== f.grp) return false;
       if (!skip.node && f.node && x.node !== f.node) return false;
       if (!skip.ser && f.ser && skSeries(x.model) !== f.ser) return false;
+      if (!skip.mac && f.mac && !macModelsOf(x.model).has(f.mac)) return false;
       if (!skip.cls && f.cls && skClass(x.tier) !== f.cls) return false;
       if (!skip.tier && f.tier && x.tier !== f.tier) return false;
       if (!skip.src && f.src && skSrcKind(x.src) !== f.src) return false;
@@ -3287,7 +3320,7 @@
   // Какие фильтры сейчас сужают список — одной строкой, со сбросом. Фильтры помнятся на устройстве,
   // и без этой строки легко забыть, что вчерашний «iPhone 13 · Оригинал» прячет всё остальное.
   function skActiveHtml(list) {
-    const f = S.sk, on = [f.grp, f.node && cap(f.node), f.cls && SK_CLASSES.find(c => c[0] === f.cls)?.[1], f.tier, f.src && SK_SRC.find(c => c[0] === f.src)?.[1], f.ser, f.q && `«${f.q}»`].filter(Boolean);
+    const f = S.sk, on = [f.grp, f.node && cap(f.node), f.cls && SK_CLASSES.find(c => c[0] === f.cls)?.[1], f.tier, f.src && SK_SRC.find(c => c[0] === f.src)?.[1], f.ser, f.mac && skMacLabel(f.mac), f.q && `«${f.q}»`].filter(Boolean);
     if (f.bad) return `<div class="sk-active">Режим «Брак»${f.badOnly ? " · только с браком" : ""}: ${on.length ? `фильтры <b>${on.map(esc).join(" · ")}</b> — <b>${list.length}</b> поз.<button type="button" class="linkbtn" data-act="skreset">✕ сбросить фильтры</button>` : f.badOnly ? "весь брак склада." : "весь склад — выберите модель кнопками и нажмите «± брак» у запчасти."}<button type="button" class="linkbtn" data-act="skbad">✕ выйти из брака</button></div>`;
     if (!on.length) return "";
     const inStock = S.stock.rows.filter(x => x.qty > 0).length, shownIn = list.filter(x => x.qty > 0).length;
@@ -3543,23 +3576,35 @@
       const nodes = [...new Set(pool.filter(x => skGroup(x.node) === f.grp).map(x => x.node))].sort((a, b) => skNodeRank(a) - skNodeRank(b));
       if (nodes.length > 1) {
         const nC = by(skFilter({ node: 1 }), x => x.node);
-        body += `<div class="tchips sk-chips"><button type="button" class="tchip" data-act="sknode" data-v="" aria-pressed="${!f.node}">Все узлы</button>${nodes.map(n => `<button type="button" class="tchip" data-act="sknode" data-v="${esc(n)}" aria-pressed="${f.node === n}">${esc(cap(n))} <small>${nC.get(n) || 0}</small></button>`).join("")}</div>`;
+        body += `<div class="tchips sk-chips"><span class="sk-chips__label">Узел</span><button type="button" class="tchip" data-act="sknode" data-v="" aria-pressed="${!f.node}">Все узлы</button>${nodes.map(n => `<button type="button" class="tchip" data-act="sknode" data-v="${esc(n)}" aria-pressed="${f.node === n}">${esc(cap(n))} <small>${nC.get(n) || 0}</small></button>`).join("")}</div>`;
       }
     }
+    // v159: у рядов подписи, а ряд с единственным значением скрыт — меньше каши. Активный фильтр
+    // всегда виден, даже если значение осталось одно.
     const cC = by(skFilter({ cls: 1, tier: 1 }), x => skClass(x.tier));
-    body += `<div class="tchips sk-chips"><button type="button" class="tchip" data-act="skcls" data-v="" aria-pressed="${!f.cls}">Любое качество</button>${SK_CLASSES.map(([k, t]) => `<button type="button" class="tchip" data-act="skcls" data-v="${k}" aria-pressed="${f.cls === k}">${esc(t)} <small>${cC.get(k) || 0}</small></button>`).join("")}</div>`;
+    if (SK_CLASSES.some(([k]) => cC.get(k)) && (SK_CLASSES.filter(([k]) => cC.get(k)).length > 1 || f.cls))
+      body += `<div class="tchips sk-chips"><span class="sk-chips__label">Качество</span><button type="button" class="tchip" data-act="skcls" data-v="" aria-pressed="${!f.cls}">Любое качество</button>${SK_CLASSES.map(([k, t]) => `<button type="button" class="tchip" data-act="skcls" data-v="${k}" aria-pressed="${f.cls === k}">${esc(t)} <small>${cC.get(k) || 0}</small></button>`).join("")}</div>`;
     if (f.grp || f.cls || f.tier) { // все 46 вариантов разом — только шум, поэтому после выбора группы или класса
       const tC = by(skFilter({ tier: 1 }), x => x.tier);
       const tiers = [...tC.keys()].concat(f.tier && !tC.has(f.tier) ? [f.tier] : []).filter(Boolean).sort((a, b) => skClassRank(a) - skClassRank(b) || (tC.get(b) || 0) - (tC.get(a) || 0));
-      if (tiers.length > 1 || f.tier) body += `<div class="tchips sk-chips"><button type="button" class="tchip" data-act="sktier" data-v="" aria-pressed="${!f.tier}">Все варианты</button>${tiers.map(t => `<button type="button" class="tchip" data-act="sktier" data-v="${esc(t)}" aria-pressed="${f.tier === t}">${esc(t)} <small>${tC.get(t) || 0}</small></button>`).join("")}</div>`;
+      if (tiers.length > 1 || f.tier) body += `<div class="tchips sk-chips"><span class="sk-chips__label">Вариант</span><button type="button" class="tchip" data-act="sktier" data-v="" aria-pressed="${!f.tier}">Все варианты</button>${tiers.map(t => `<button type="button" class="tchip" data-act="sktier" data-v="${esc(t)}" aria-pressed="${f.tier === t}">${esc(t)} <small>${tC.get(t) || 0}</small></button>`).join("")}</div>`;
     }
     const oC = by(skFilter({ src: 1 }), x => skSrcKind(x.src));
     const list0 = skFilter();
-    body += `<div class="tchips sk-chips"><button type="button" class="tchip" data-act="skfrom" data-v="" aria-pressed="${!f.src}">Любой поставщик</button>${SK_SRC.map(([k, t]) => `<button type="button" class="tchip" data-act="skfrom" data-v="${k}" aria-pressed="${f.src === k}">${esc(t)} <small>${oC.get(k) || 0}</small></button>`).join("")}</div>`;
-    const sC = by(skFilter({ ser: 1 }), x => skSeries(x.model));
+    if (SK_SRC.filter(([k]) => oC.get(k)).length > 1 || f.src)
+      body += `<div class="tchips sk-chips"><span class="sk-chips__label">Поставщик</span><button type="button" class="tchip" data-act="skfrom" data-v="" aria-pressed="${!f.src}">Любой поставщик</button>${SK_SRC.map(([k, t]) => `<button type="button" class="tchip" data-act="skfrom" data-v="${k}" aria-pressed="${f.src === k}">${esc(t)} <small>${oC.get(k) || 0}</small></button>`).join("")}</div>`;
+    const sC = by(skFilter({ ser: 1, mac: 1 }), x => skSeries(x.model));
     const series = [...sC.keys()].concat(f.ser && !sC.has(f.ser) ? [f.ser] : []).sort((a, b) => skSerRank(a) - skSerRank(b));
-    body += `<div class="tchips sk-chips"><button type="button" class="tchip" data-act="skser" data-v="" aria-pressed="${!f.ser}">Все модели</button>${series.map(s => `<button type="button" class="tchip" data-act="skser" data-v="${esc(s)}" aria-pressed="${f.ser === s}">${esc(s)} <small>${sC.get(s) || 0}</small></button>`).join("")}</div>
-      ${skActiveHtml(list0)}
+    if (series.length > 1 || f.ser) body += `<div class="tchips sk-chips"><span class="sk-chips__label">Модель</span><button type="button" class="tchip" data-act="skser" data-v="" aria-pressed="${!f.ser}">Все модели</button>${series.map(s => `<button type="button" class="tchip" data-act="skser" data-v="${esc(s)}" aria-pressed="${f.ser === s}">${esc(s)} <small>${sC.get(s) || 0}</small></button>`).join("")}</div>`;
+    // Поколения MacBook — после выбора линейки (v159). Позиция с несколькими номерами попадает
+    // в каждую подходящую кнопку: «A2681 / A3113 / A3240» видна и под M2, и под M3, и под M4.
+    if (/^MacBook/.test(f.ser)) {
+      const mC = new Map();
+      for (const x of skFilter({ mac: 1 })) for (const mm of macModelsOf(x.model)) mC.set(mm, (mC.get(mm) || 0) + 1);
+      const macs = [...mC.keys()].concat(f.mac && !mC.has(f.mac) ? [f.mac] : []).sort((a, b) => skMacRank(a) - skMacRank(b));
+      if (macs.length > 1 || f.mac) body += `<div class="tchips sk-chips"><span class="sk-chips__label">Поколение</span><button type="button" class="tchip" data-act="skmac" data-v="" aria-pressed="${!f.mac}">Все поколения</button>${macs.map(mm => `<button type="button" class="tchip" data-act="skmac" data-v="${esc(mm)}" aria-pressed="${f.mac === mm}">${esc(skMacLabel(mm))} <small>${mC.get(mm) || 0}</small></button>`).join("")}</div>`;
+    }
+    body += `${skActiveHtml(list0)}
       <div class="row sk-opts">${f.bad ? `<button type="button" class="btn btn--toggle btn--sm sk-badmode" data-act="skbadonly" aria-pressed="${!!f.badOnly}">${f.badOnly ? "✓ " : ""}Только брак${badN ? ` (${badN} шт)` : ""}</button>` : `<button type="button" class="btn btn--toggle btn--sm" data-act="skonly" aria-pressed="${skOnly()}">${skOnly() ? "✓ " : ""}Только в наличии</button>`}<button type="button" class="btn btn--toggle btn--sm sk-badmode" data-act="skbad" aria-pressed="${!!f.bad}">${f.bad ? "✓ " : ""}🚫 Брак${badN ? ` (${badN} шт)` : ""}</button><button type="button" class="btn btn--ghost btn--sm" data-act="skadd" data-node="${esc(f.node || "")}" data-model="">＋ Своя запчасть (другая модель)</button>${S.skDirty.size ? `<span class="note">Изменено: <b>${S.skDirty.size}</b> — не забудьте сохранить</span>` : ""}</div>`;
     if (S.skAdd?.at === "top") body += `<section class="block">${skAddHtml()}</section>`;
     if (f.bad) body += skSendHtml();
@@ -3616,6 +3661,10 @@
   async function skSave(btn) {
     const ops = [...S.skDirty].map(([key, set]) => ({ key, set, base: S.stock.byKey.get(key)?.qty })).filter(o => o.base != null);
     if (!ops.length) return;
+    // v159 (30.12.2026): приход A2337 (+2, 28.12 10:28) был обнулён правкой остатка через 4 минуты
+    // (−2, 10:32) — случайное «−/−» или очищенное поле не должны молча снимать всё с полки.
+    const zero = ops.filter(o => o.set === 0 && o.base > 0);
+    if (zero.length && !confirm(`Обнулить остаток — снять с полки все штуки?\n\n${zero.map(o => { const x = S.stock.byKey.get(o.key); return `• ${x.model} · ${x.variant}: ${o.base} → 0`; }).join("\n")}\n\nЕсли это случайность — нажмите «Отмена».`)) return;
     btn.disabled = true; btn.textContent = "Сохраняю…";
     const y = window.scrollY;
     try {
@@ -3632,14 +3681,15 @@
   async function stockClick(act, t) {
     const rerender = () => { const y = window.scrollY; render(); window.scrollTo(0, y); };
     // Фильтры режима «Брак» не запоминаются на устройстве — там остаются фильтры обычного склада.
-    const prefs = () => { if (!S.sk.bad) store.set("crm.sk", { grp: S.sk.grp, node: S.sk.node, ser: S.sk.ser, cls: S.sk.cls, tier: S.sk.tier, src: S.sk.src, only: S.sk.only }); };
-    const SK_FKEYS = ["grp", "node", "ser", "cls", "tier", "src", "q"];
-    if (act === "skgrp") { S.sk.grp = t.dataset.v; S.sk.node = ""; S.sk.tier = ""; S.sk.limit = 150; prefs(); rerender(); }
-    else if (act === "sknode") { S.sk.node = t.dataset.v; S.sk.tier = ""; S.sk.limit = 150; prefs(); rerender(); }
+    const prefs = () => { if (!S.sk.bad) store.set("crm.sk", { grp: S.sk.grp, node: S.sk.node, ser: S.sk.ser, cls: S.sk.cls, tier: S.sk.tier, src: S.sk.src, mac: S.sk.mac, only: S.sk.only }); };
+    const SK_FKEYS = ["grp", "node", "ser", "cls", "tier", "src", "mac", "q"];
+    if (act === "skgrp") { S.sk.grp = t.dataset.v; S.sk.node = ""; S.sk.tier = ""; S.sk.mac = ""; S.sk.limit = 150; prefs(); rerender(); }
+    else if (act === "sknode") { S.sk.node = t.dataset.v; S.sk.tier = ""; S.sk.mac = ""; S.sk.limit = 150; prefs(); rerender(); }
     else if (act === "skcls") { S.sk.cls = t.dataset.v; S.sk.tier = ""; S.sk.limit = 150; prefs(); rerender(); }
     else if (act === "sktier") { S.sk.tier = t.dataset.v; S.sk.limit = 150; prefs(); rerender(); }
     else if (act === "skfrom") { S.sk.src = t.dataset.v; S.sk.limit = 150; prefs(); rerender(); }
-    else if (act === "skser") { S.sk.ser = t.dataset.v; S.sk.limit = 150; prefs(); rerender(); }
+    else if (act === "skser") { S.sk.ser = t.dataset.v; S.sk.mac = ""; S.sk.limit = 150; prefs(); rerender(); }
+    else if (act === "skmac") { S.sk.mac = t.dataset.v; S.sk.limit = 150; prefs(); rerender(); }
     else if (act === "skonly") { S.sk.only = !skOnly(); S.sk.limit = 150; prefs(); rerender(); }
     else if (act === "skbad") {
       // Вход из сводки «🚫 брак: N шт» (data-only) — сразу «Только брак», кнопкой режима — весь склад.
@@ -3659,7 +3709,7 @@
     else if (act === "skcopy") { const ta = $app.querySelector("[data-sksenttext]"); try { await navigator.clipboard.writeText(ta.value); toast("Скопировано ✓"); } catch { ta.select(); document.execCommand("copy"); toast("Скопировано ✓"); } }
     else if (act === "sksentclose") { S.skSent = null; rerender(); }
     else if (act === "skmore") { S.sk.limit += 150; rerender(); }
-    else if (act === "skreset") { Object.assign(S.sk, { grp: "", node: "", ser: "", cls: "", tier: "", src: "", q: "", limit: 150 }); prefs(); rerender(); }
+    else if (act === "skreset") { Object.assign(S.sk, { grp: "", node: "", ser: "", cls: "", tier: "", src: "", mac: "", q: "", limit: 150 }); prefs(); rerender(); }
     else if (act === "skreload") { await loadStock(true); rerender(); }
     else if (act === "skstep") {
       const k = t.dataset.k, x = S.stock?.byKey?.get(k); if (!x) return true;
@@ -6664,6 +6714,10 @@
   // ── старт ───────────────────────────────────────────────
   S.view = store.get("crm.view") || "cards"; // вид списка помнится на устройстве
   Object.assign(S.sk, store.get("crm.sk") || {}); // фильтры склада — тоже
+  // v159: общие серии до v159 («MacBook», «Apple Watch», «Другие устройства и аксессуары») заменены
+  // категориями — сохранённый фильтр сбрасываем, чтобы он не прятал позиции без видимой кнопки.
+  if (["MacBook", "Apple Watch", "Другие устройства и аксессуары"].includes(S.sk.ser)) S.sk.ser = "";
+  if (typeof S.sk.mac !== "string") S.sk.mac = "";
   const t = saved();
   if (t) S.token = t.t;
   // Долгий вход: включён ли в боте (секрет OAuth-клиента задан). Запоминается, чтобы кнопка входа
