@@ -11,6 +11,9 @@
     retail: document.getElementById("offerRetail"),
     special: document.getElementById("offerSpecial"),
     expiry: document.getElementById("offerExpiry"),
+    availability: document.getElementById("offerStockCheck"),
+    purchase: document.getElementById("offerPurchase"),
+    askTelegram: document.getElementById("offerAskTelegram"),
     addCart: document.getElementById("offerAddCart"),
     catalogLink: document.getElementById("offerCatalogLink"),
     fallback: document.getElementById("offerFallback"),
@@ -24,6 +27,15 @@
   };
 
   let currentOffer = null;
+
+  // The offer in the 30 December stories has a fixed price and variant.
+  // A later stock change must not take visitors to a different configuration.
+  function needsStockCheck(offer) {
+    return !offer.basePid &&
+      offer.productName === "iPhone 18 Pro Max 512Gb Glacier (SIM + eSIM)" &&
+      offer.retailPrice === 174300 && offer.offerPrice === 166000 &&
+      offer.expiresAt === "2026-12-31T09:36:58.076Z";
+  }
 
   function safeOfferUrl(value, image = false) {
     const fallback = image ? "assets/logo-horizontal.png" : "magazin.html";
@@ -94,7 +106,7 @@
     const total = cart.reduce((s, p) => s + (p.price || 0), 0);
     if (els.cartCount) els.cartCount.textContent = String(count);
     if (els.cartTotal) els.cartTotal.textContent = count ? formatPrice(total) : "—";
-    if (els.cartBar) els.cartBar.hidden = false;
+    if (els.cartBar) els.cartBar.hidden = Boolean(currentOffer && needsStockCheck(currentOffer) && !count);
     updateCheckoutButtons();
   }
 
@@ -128,6 +140,16 @@
 
   function renderOffer(offer) {
     currentOffer = offer;
+    const askFirst = needsStockCheck(offer);
+    if (els.content) els.content.classList.toggle("ask-stock", askFirst);
+    if (els.availability) els.availability.hidden = !askFirst;
+    if (els.purchase) els.purchase.hidden = askFirst;
+    if (askFirst && els.askTelegram) {
+      const request = "Здравствуйте! Есть ли в наличии iPhone 18 Pro Max 512 ГБ Glacier (SIM + eSIM) по акции за 166 000 ₽?";
+      els.askTelegram.href = "https://t.me/ironsochi?text=" + encodeURIComponent(request);
+      const badge = document.querySelector(".offer-badge");
+      if (badge) badge.textContent = "Товар дня";
+    }
     setOgMeta(offer);
     if (els.status) els.status.hidden = true;
     if (els.fallback) els.fallback.hidden = true;
@@ -141,7 +163,8 @@
     }
     if (els.image) {
       els.image.referrerPolicy = "no-referrer";
-      els.image.src = safeOfferUrl(offer.coverUrl || "assets/logo-horizontal.png", true);
+      els.image.src = askFirst ? "assets/product-images/37afd27b70ffe07a16354073.jpg"
+        : safeOfferUrl(offer.coverUrl || "assets/logo-horizontal.png", true);
       els.image.alt = offer.productName;
     }
     if (els.catalogLink && offer.baseUrl) {
@@ -151,7 +174,7 @@
   }
 
   function addOfferToCart() {
-    if (!currentOffer) return;
+    if (!currentOffer || needsStockCheck(currentOffer)) return;
     const cart = readCart();
     const cartId = `${currentOffer.basePid || "offer"}-personal-${currentOffer.token}`;
     const filtered = cart.filter((item) => item.id !== cartId);

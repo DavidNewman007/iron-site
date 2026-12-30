@@ -28,9 +28,14 @@
     .offer-note { color: var(--text-muted); font-size:.85rem; margin-top:.35rem; }
     .offer-actions { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1rem; }
     .offer-actions .btn { flex: 1 1 180px; }
+    .offer-stock-check { margin:.85rem 0 1rem; padding:.9rem 1rem; border:1px solid #d5a842; border-radius:12px; background:#fff4d8; color:#392708; line-height:1.45; }
+    .offer-stock-check strong { display:block; font-size:1.08rem; margin-bottom:.2rem; }
+    .offer-card [hidden], #offerCartBar[hidden] { display:none !important; }
+    .offer-stock-actions .btn { text-align:center; }
     .offer-expired { color:#ffb4b4; }
     @media (max-width: 900px) {
       .offer-grid { grid-template-columns: 1fr; }
+      .ask-stock .offer-image { max-height: min(230px, 28vh); }
     }
   </style>
 </head>
@@ -81,7 +86,17 @@
               <span class="offer-price-new" id="offerSpecial"></span>
               <p class="offer-note" id="offerExpiry"></p>
             </div>
-            <div class="offer-actions">
+            <div id="offerStockCheck" hidden>
+              <div class="offer-stock-check" role="status">
+                <strong>Наличие нужно уточнить</strong>
+                Перед заказом свяжитесь с нами. Проверим, есть ли сейчас именно эта комплектация.
+              </div>
+              <div class="offer-actions offer-stock-actions">
+                <a class="btn btn-primary" id="offerAskTelegram" href="https://t.me/ironsochi" rel="noopener noreferrer">Уточнить в Telegram</a>
+                <a class="btn" href="tel:+79288509404">Позвонить в магазин</a>
+              </div>
+            </div>
+            <div class="offer-actions" id="offerPurchase">
               <button type="button" class="btn btn-primary" id="offerAddCart">+ В корзину по спеццене</button>
               <button type="button" class="btn btn-primary" id="offerCheckoutTelegram" disabled>Забронировать в Telegram</button>
               <button type="button" class="btn btn-primary" id="offerCheckoutMax" disabled>Забронировать в MAX</button>
@@ -112,6 +127,6 @@
   <script defer src="js/config.js"></script>
   <script defer src="js/main.js"></script>
   <script defer src="js/order-channels.js?v=2026-11-12-1"></script>
-  <script defer src="js/offer.js?v=2026-11-12-security1"></script>
+  <script defer src="js/offer.js?v=2026-12-30-stock"></script>
 </body>
 </html>
