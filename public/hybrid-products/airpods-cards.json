@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-29T15:42:13.674Z",
-  "count": 820,
+  "generated_at": "2026-12-30T15:03:23.599Z",
+  "count": 822,
   "byId": {
     "-airpods-4-mxp63-s1-10800": {
       "url": "hybrid-products/airpods/airpods-4-mxp63-s1-10800.html",
@@ -6561,6 +6561,22 @@
       "name": "AirPods Pro 3",
       "warehouse": "(S5)",
       "price": 22200
+    },
+    "-airpods-5-wireless-case-mkft4-s1-18900": {
+      "url": "hybrid-products/airpods/airpods-5-wireless-case-mkft4-s1-18900.html",
+      "url_en": "en/hybrid-products/airpods/airpods-5-wireless-case-mkft4-s1-18900.html",
+      "cover": "assets/product-images/b971cee99de17a92f4f0ca43.jpg",
+      "name": "🎧 AirPods 5 (Wireless case) MKFT4",
+      "warehouse": "(S1)",
+      "price": 18900
+    },
+    "-airpods-max-2-2026-orange-s2-60200": {
+      "url": "hybrid-products/airpods/airpods-max-2-2026-orange-s2-60200.html",
+      "url_en": "en/hybrid-products/airpods/airpods-max-2-2026-orange-s2-60200.html",
+      "cover": "assets/product-images/f1c4a3b965fedf7aa19000e5.jpg",
+      "name": "🔈AirPods Max 2 2026 Orange",
+      "warehouse": "(S2)",
+      "price": 60200
     }
   }
 }

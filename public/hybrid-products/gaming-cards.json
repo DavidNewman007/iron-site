@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-29T15:42:13.893Z",
-  "count": 348,
+  "generated_at": "2026-12-30T15:03:23.905Z",
+  "count": 349,
   "byId": {
     "-ps5-slim-digital-825gb-s2-61700": {
       "url": "hybrid-products/gaming/ps5-slim-digital-825gb-s2-61700.html",
@@ -2785,6 +2785,14 @@
       "name": "🎮GamePad PS5 Silver",
       "warehouse": "(S2)",
       "price": 8500
+    },
+    "дисковод-ps5-pro-s2-11800": {
+      "url": "hybrid-products/gaming/дисковод-ps5-pro-s2-11800.html",
+      "url_en": "en/hybrid-products/gaming/дисковод-ps5-pro-s2-11800.html",
+      "cover": "assets/product-images/b69ddd0b1caaeea46a30c8f4.jpg",
+      "name": "Дисковод PS5 Pro",
+      "warehouse": "(S2)",
+      "price": 11800
     }
   }
 }

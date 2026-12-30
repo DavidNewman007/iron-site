@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-29T15:42:13.858Z",
-  "count": 305,
+  "generated_at": "2026-12-30T15:03:23.855Z",
+  "count": 306,
   "byId": {
     "-pencil-usb-c-muwa3-s1-9200": {
       "url": "hybrid-products/accessories/pencil-usb-c-muwa3-s1-9200.html",
@@ -2441,6 +2441,14 @@
       "name": "🖊Pencil (USB-C)",
       "warehouse": "(S2)",
       "price": 10000
+    },
+    "-pencil-usb-c-muwa3-s1-9700": {
+      "url": "hybrid-products/accessories/pencil-usb-c-muwa3-s1-9700.html",
+      "url_en": "en/hybrid-products/accessories/pencil-usb-c-muwa3-s1-9700.html",
+      "cover": "assets/product-images/3d538523d6e220f186331fa3.jpg",
+      "name": "🖊 Pencil (USB-C) MUWA3",
+      "warehouse": "(S1)",
+      "price": 9700
     }
   }
 }
