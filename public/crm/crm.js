@@ -291,7 +291,7 @@
   const S = { token: null, email: "", rows: [], byNum: new Map(), gid: 0, loadedAt: 0, loading: false,
     since: new Map(), hist: new Map(), jr: null, histOpen: null, tab: "all", q: "", limit: 60, dirty: new Map(), error: "", opts: {}, bools: new Set(), draft: null, boolVals: {}, multi: false, extra: [],
     parts: new Map(), svc: null, pp: null, view: null, // parts: ключ карточки → строки запчастей; svc — прайс сайта; pp — окно «работа из прайса»
-    stock: null, skDirty: new Map(), skFailed: null, sk: { q: "", grp: "", node: "", ser: "", cls: "", tier: "", src: "", mac: "", only: null, limit: 150 }, skAdd: null, skSend: new Map(), skSent: null, tins: {} }; // склад Витали (v31); skSend/skSent — брак на возврат (v48); mac — поколение MacBook (v159)
+    stock: null, skDirty: new Map(), skFailed: null, sk: { q: "", grp: "", node: "", ser: "", cls: "", tier: "", src: "", mac: "", only: null, more: false, limit: 150 }, skAdd: null, skSend: new Map(), skSent: null, tins: {} }; // склад Витали (v31); skSend/skSent — брак на возврат (v48); mac — поколение MacBook (v159); more — панель «Ещё фильтры» (v160)
   S.bools.add(C.reminderStop);
   S.listFilters={master:'',device:''};
   const $app = document.getElementById("app");
@@ -3169,7 +3169,7 @@
     if (f.cls && skClass(x.tier) !== f.cls) { hid.push(SK_CLASSES.find(c => c[0] === f.cls)?.[1] || f.cls); f.cls = ""; }
     if (f.tier && x.tier !== f.tier) { hid.push(f.tier); f.tier = ""; }
     if (f.src && skSrcKind(x.src) !== f.src) { hid.push(SK_SRC.find(c => c[0] === f.src)?.[1] || f.src); f.src = ""; }
-    if (f.ser && skSeries(x.model) !== f.ser) { hid.push(f.ser); f.ser = ""; }
+    if (f.ser && skSeries(x.model) !== f.ser) { hid.push(f.ser); f.ser = ""; f.mac = ""; } // v160: поколение живёт только внутри линейки
     if (f.mac && !macModelsOf(x.model).has(f.mac)) { hid.push(skMacLabel(f.mac)); f.mac = ""; }
     if (f.q) { const t = skWords(`${x.node} ${x.model} ${x.variant} ${x.color} ${x.src} ${x.note}`); if (!skWords(f.q).split(" ").filter(Boolean).map(w => SK_SYN[w] || w).every(w => t.includes(w))) { hid.push("поиск"); f.q = ""; } }
     if (skOnly() && !(x.qty > 0)) { hid.push("только в наличии"); f.only = false; }
@@ -3320,7 +3320,9 @@
   // Какие фильтры сейчас сужают список — одной строкой, со сбросом. Фильтры помнятся на устройстве,
   // и без этой строки легко забыть, что вчерашний «iPhone 13 · Оригинал» прячет всё остальное.
   function skActiveHtml(list) {
-    const f = S.sk, on = [f.grp, f.node && cap(f.node), f.cls && SK_CLASSES.find(c => c[0] === f.cls)?.[1], f.tier, f.src && SK_SRC.find(c => c[0] === f.src)?.[1], f.ser, f.mac && skMacLabel(f.mac), f.q && `«${f.q}»`].filter(Boolean);
+    // v160: категория/узел/модель/поколение показаны хлебными крошками выше; здесь — только
+    // уточнения из «Ещё фильтров» и поиск, чтобы одно и то же не дублировалось.
+    const f = S.sk, on = [f.cls && SK_CLASSES.find(c => c[0] === f.cls)?.[1], f.tier, f.src && SK_SRC.find(c => c[0] === f.src)?.[1], f.q && `«${f.q}»`].filter(Boolean);
     if (f.bad) return `<div class="sk-active">Режим «Брак»${f.badOnly ? " · только с браком" : ""}: ${on.length ? `фильтры <b>${on.map(esc).join(" · ")}</b> — <b>${list.length}</b> поз.<button type="button" class="linkbtn" data-act="skreset">✕ сбросить фильтры</button>` : f.badOnly ? "весь брак склада." : "весь склад — выберите модель кнопками и нажмите «± брак» у запчасти."}<button type="button" class="linkbtn" data-act="skbad">✕ выйти из брака</button></div>`;
     if (!on.length) return "";
     const inStock = S.stock.rows.filter(x => x.qty > 0).length, shownIn = list.filter(x => x.qty > 0).length;
@@ -3572,40 +3574,48 @@
     let body = `<div class="sk-sum">${f.bad ? `🚫 В браке: <b>${badN}</b> шт${badN ? ` · <b>${all.filter(x => x.def > 0).length}</b> поз.` : ""}` : `На полке: <b>${inStock.length}</b> поз. · <b>${pcs}</b> шт${sum ? ` · закупка на <b>${money(sum)}</b>` : ""}${ownN ? ` · не от Витали: <b>${ownN}</b> поз.` : ""}${paidN ? ` · 💳 оплачено: <b>${paidN}</b> шт` : ""}${badN ? ` · <button type="button" class="linkbtn sk-sumbad" data-act="skbad" data-only="1">🚫 брак: <b>${badN}</b> шт</button>` : ""}`}</div>
       <input class="search sk-q" type="search" data-act="sksearch" value="${esc(f.q)}" placeholder="Модель, деталь, качество, цвет — например «13 про акб»" autocomplete="off">
       <nav class="tabs"><button class="tab" data-act="skgrp" data-v="" aria-pressed="${!f.grp}">Все</button>${groups.map(g => `<button class="tab" data-act="skgrp" data-v="${esc(g)}" aria-pressed="${f.grp === g}">${esc(g)}<small>${gC.get(g) || 0}</small></button>`).join("")}</nav>`;
-    if (f.grp) {
-      const nodes = [...new Set(pool.filter(x => skGroup(x.node) === f.grp).map(x => x.node))].sort((a, b) => skNodeRank(a) - skNodeRank(b));
-      if (nodes.length > 1) {
-        const nC = by(skFilter({ node: 1 }), x => x.node);
-        body += `<div class="tchips sk-chips"><span class="sk-chips__label">Узел</span><button type="button" class="tchip" data-act="sknode" data-v="" aria-pressed="${!f.node}">Все узлы</button>${nodes.map(n => `<button type="button" class="tchip" data-act="sknode" data-v="${esc(n)}" aria-pressed="${f.node === n}">${esc(cap(n))} <small>${nC.get(n) || 0}</small></button>`).join("")}</div>`;
-      }
-    }
-    // v159: у рядов подписи, а ряд с единственным значением скрыт — меньше каши. Активный фильтр
-    // всегда виден, даже если значение осталось одно.
-    const cC = by(skFilter({ cls: 1, tier: 1 }), x => skClass(x.tier));
-    if (SK_CLASSES.some(([k]) => cC.get(k)) && (SK_CLASSES.filter(([k]) => cC.get(k)).length > 1 || f.cls))
-      body += `<div class="tchips sk-chips"><span class="sk-chips__label">Качество</span><button type="button" class="tchip" data-act="skcls" data-v="" aria-pressed="${!f.cls}">Любое качество</button>${SK_CLASSES.map(([k, t]) => `<button type="button" class="tchip" data-act="skcls" data-v="${k}" aria-pressed="${f.cls === k}">${esc(t)} <small>${cC.get(k) || 0}</small></button>`).join("")}</div>`;
-    if (f.grp || f.cls || f.tier) { // все 46 вариантов разом — только шум, поэтому после выбора группы или класса
-      const tC = by(skFilter({ tier: 1 }), x => x.tier);
-      const tiers = [...tC.keys()].concat(f.tier && !tC.has(f.tier) ? [f.tier] : []).filter(Boolean).sort((a, b) => skClassRank(a) - skClassRank(b) || (tC.get(b) || 0) - (tC.get(a) || 0));
-      if (tiers.length > 1 || f.tier) body += `<div class="tchips sk-chips"><span class="sk-chips__label">Вариант</span><button type="button" class="tchip" data-act="sktier" data-v="" aria-pressed="${!f.tier}">Все варианты</button>${tiers.map(t => `<button type="button" class="tchip" data-act="sktier" data-v="${esc(t)}" aria-pressed="${f.tier === t}">${esc(t)} <small>${tC.get(t) || 0}</small></button>`).join("")}</div>`;
-    }
-    const oC = by(skFilter({ src: 1 }), x => skSrcKind(x.src));
-    const list0 = skFilter();
-    if (SK_SRC.filter(([k]) => oC.get(k)).length > 1 || f.src)
-      body += `<div class="tchips sk-chips"><span class="sk-chips__label">Поставщик</span><button type="button" class="tchip" data-act="skfrom" data-v="" aria-pressed="${!f.src}">Любой поставщик</button>${SK_SRC.map(([k, t]) => `<button type="button" class="tchip" data-act="skfrom" data-v="${k}" aria-pressed="${f.src === k}">${esc(t)} <small>${oC.get(k) || 0}</small></button>`).join("")}</div>`;
+    // v160 (30.12.2026, владелец): «удобнее выбирать категорию и в ней подкатегорию, а то сразу
+    // глаза разбегаются». Видна только следующая ступень выбора; пройденный путь — хлебные крошки
+    // со сбросом каждого шага. Качество/вариант/поставщик — под кнопкой «Ещё фильтры».
+    const path = [];
+    if (f.grp) path.push(`<button type="button" class="sk-path__chip" data-act="skgrp" data-v="" title="Сбросить категорию">${esc(f.grp)}<span>✕</span></button>`);
+    if (f.node) path.push(`<button type="button" class="sk-path__chip" data-act="sknode" data-v="" title="Сбросить узел">${esc(cap(f.node))}<span>✕</span></button>`);
+    if (f.ser) path.push(`<button type="button" class="sk-path__chip" data-act="skser" data-v="" title="Сбросить модель">${esc(f.ser)}<span>✕</span></button>`);
+    if (f.mac) path.push(`<button type="button" class="sk-path__chip" data-act="skmac" data-v="" title="Сбросить поколение">${esc(skMacLabel(f.mac))}<span>✕</span></button>`);
+    if (path.length) body += `<div class="sk-path">${path.join('<span class="sk-path__sep">›</span>')}<button type="button" class="linkbtn sk-path__reset" data-act="skreset">✕ сбросить</button></div>`;
+    const grpNodes = f.grp ? [...new Set(pool.filter(x => skGroup(x.node) === f.grp).map(x => x.node))].sort((a, b) => skNodeRank(a) - skNodeRank(b)) : [];
     const sC = by(skFilter({ ser: 1, mac: 1 }), x => skSeries(x.model));
     const series = [...sC.keys()].concat(f.ser && !sC.has(f.ser) ? [f.ser] : []).sort((a, b) => skSerRank(a) - skSerRank(b));
-    if (series.length > 1 || f.ser) body += `<div class="tchips sk-chips"><span class="sk-chips__label">Модель</span><button type="button" class="tchip" data-act="skser" data-v="" aria-pressed="${!f.ser}">Все модели</button>${series.map(s => `<button type="button" class="tchip" data-act="skser" data-v="${esc(s)}" aria-pressed="${f.ser === s}">${esc(s)} <small>${sC.get(s) || 0}</small></button>`).join("")}</div>`;
-    // Поколения MacBook — после выбора линейки (v159). Позиция с несколькими номерами попадает
-    // в каждую подходящую кнопку: «A2681 / A3113 / A3240» видна и под M2, и под M3, и под M4.
-    if (/^MacBook/.test(f.ser)) {
+    if (f.grp && grpNodes.length > 1 && !f.node) {
+      const nC = by(skFilter({ node: 1 }), x => x.node);
+      body += `<div class="tchips sk-chips"><span class="sk-chips__label">Узел</span>${grpNodes.map(n => `<button type="button" class="tchip" data-act="sknode" data-v="${esc(n)}">${esc(cap(n))} <small>${nC.get(n) || 0}</small></button>`).join("")}</div>`;
+    } else if (!f.ser && series.length > 1) {
+      body += `<div class="tchips sk-chips"><span class="sk-chips__label">Модель</span>${series.map(s => `<button type="button" class="tchip" data-act="skser" data-v="${esc(s)}">${esc(s)} <small>${sC.get(s) || 0}</small></button>`).join("")}</div>`;
+    } else if (/^MacBook/.test(f.ser) && !f.mac) {
+      // Поколения MacBook — внутри линейки (v159). Позиция с несколькими номерами попадает
+      // в каждую подходящую кнопку: «A2681 / A3113 / A3240» видна и под M2, и под M3, и под M4.
       const mC = new Map();
       for (const x of skFilter({ mac: 1 })) for (const mm of macModelsOf(x.model)) mC.set(mm, (mC.get(mm) || 0) + 1);
-      const macs = [...mC.keys()].concat(f.mac && !mC.has(f.mac) ? [f.mac] : []).sort((a, b) => skMacRank(a) - skMacRank(b));
-      if (macs.length > 1 || f.mac) body += `<div class="tchips sk-chips"><span class="sk-chips__label">Поколение</span><button type="button" class="tchip" data-act="skmac" data-v="" aria-pressed="${!f.mac}">Все поколения</button>${macs.map(mm => `<button type="button" class="tchip" data-act="skmac" data-v="${esc(mm)}" aria-pressed="${f.mac === mm}">${esc(skMacLabel(mm))} <small>${mC.get(mm) || 0}</small></button>`).join("")}</div>`;
+      const macs = [...mC.keys()].sort((a, b) => skMacRank(a) - skMacRank(b));
+      if (macs.length) body += `<div class="tchips sk-chips"><span class="sk-chips__label">Поколение</span>${macs.map(mm => `<button type="button" class="tchip" data-act="skmac" data-v="${esc(mm)}">${esc(skMacLabel(mm))} <small>${mC.get(mm) || 0}</small></button>`).join("")}</div>`;
     }
+    const list0 = skFilter();
+    const moreOn = [f.cls, f.tier, f.src].filter(Boolean).length;
     body += `${skActiveHtml(list0)}
-      <div class="row sk-opts">${f.bad ? `<button type="button" class="btn btn--toggle btn--sm sk-badmode" data-act="skbadonly" aria-pressed="${!!f.badOnly}">${f.badOnly ? "✓ " : ""}Только брак${badN ? ` (${badN} шт)` : ""}</button>` : `<button type="button" class="btn btn--toggle btn--sm" data-act="skonly" aria-pressed="${skOnly()}">${skOnly() ? "✓ " : ""}Только в наличии</button>`}<button type="button" class="btn btn--toggle btn--sm sk-badmode" data-act="skbad" aria-pressed="${!!f.bad}">${f.bad ? "✓ " : ""}🚫 Брак${badN ? ` (${badN} шт)` : ""}</button><button type="button" class="btn btn--ghost btn--sm" data-act="skadd" data-node="${esc(f.node || "")}" data-model="">＋ Своя запчасть (другая модель)</button>${S.skDirty.size ? `<span class="note">Изменено: <b>${S.skDirty.size}</b> — не забудьте сохранить</span>` : ""}</div>`;
+      <div class="row sk-opts">${f.bad ? `<button type="button" class="btn btn--toggle btn--sm sk-badmode" data-act="skbadonly" aria-pressed="${!!f.badOnly}">${f.badOnly ? "✓ " : ""}Только брак${badN ? ` (${badN} шт)` : ""}</button>` : `<button type="button" class="btn btn--toggle btn--sm" data-act="skonly" aria-pressed="${skOnly()}">${skOnly() ? "✓ " : ""}Только в наличии</button>`}<button type="button" class="btn btn--toggle btn--sm sk-badmode" data-act="skbad" aria-pressed="${!!f.bad}">${f.bad ? "✓ " : ""}🚫 Брак${badN ? ` (${badN} шт)` : ""}</button><button type="button" class="btn btn--toggle btn--sm" data-act="skmore" aria-pressed="${!!f.more}">${f.more ? "▴" : "▾"} Ещё фильтры${moreOn ? ` · ${moreOn}` : ""}</button><button type="button" class="btn btn--ghost btn--sm" data-act="skadd" data-node="${esc(f.node || "")}" data-model="">＋ Своя запчасть (другая модель)</button>${S.skDirty.size ? `<span class="note">Изменено: <b>${S.skDirty.size}</b> — не забудьте сохранить</span>` : ""}</div>`;
+    if (f.more) {
+      const cC = by(skFilter({ cls: 1, tier: 1 }), x => skClass(x.tier));
+      if (SK_CLASSES.filter(([k]) => cC.get(k)).length > 1 || f.cls)
+        body += `<div class="tchips sk-chips"><span class="sk-chips__label">Качество</span><button type="button" class="tchip" data-act="skcls" data-v="" aria-pressed="${!f.cls}">Любое качество</button>${SK_CLASSES.map(([k, t]) => `<button type="button" class="tchip" data-act="skcls" data-v="${k}" aria-pressed="${f.cls === k}">${esc(t)} <small>${cC.get(k) || 0}</small></button>`).join("")}</div>`;
+      if (f.grp || f.cls || f.tier) {
+        const tC = by(skFilter({ tier: 1 }), x => x.tier);
+        const tiers = [...tC.keys()].concat(f.tier && !tC.has(f.tier) ? [f.tier] : []).filter(Boolean).sort((a, b) => skClassRank(a) - skClassRank(b) || (tC.get(b) || 0) - (tC.get(a) || 0));
+        if (tiers.length > 1 || f.tier) body += `<div class="tchips sk-chips"><span class="sk-chips__label">Вариант</span><button type="button" class="tchip" data-act="sktier" data-v="" aria-pressed="${!f.tier}">Все варианты</button>${tiers.map(t => `<button type="button" class="tchip" data-act="sktier" data-v="${esc(t)}" aria-pressed="${f.tier === t}">${esc(t)} <small>${tC.get(t) || 0}</small></button>`).join("")}</div>`;
+      }
+      const oC = by(skFilter({ src: 1 }), x => skSrcKind(x.src));
+      if (SK_SRC.filter(([k]) => oC.get(k)).length > 1 || f.src)
+        body += `<div class="tchips sk-chips"><span class="sk-chips__label">Поставщик</span><button type="button" class="tchip" data-act="skfrom" data-v="" aria-pressed="${!f.src}">Любой поставщик</button>${SK_SRC.map(([k, t]) => `<button type="button" class="tchip" data-act="skfrom" data-v="${k}" aria-pressed="${f.src === k}">${esc(t)} <small>${oC.get(k) || 0}</small></button>`).join("")}</div>`;
+    }
     if (S.skAdd?.at === "top") body += `<section class="block">${skAddHtml()}</section>`;
     if (f.bad) body += skSendHtml();
     // Порядок моделей — как в прайсе Витали; своя позиция встаёт в конец раздела своей модели,
@@ -3683,13 +3693,14 @@
     // Фильтры режима «Брак» не запоминаются на устройстве — там остаются фильтры обычного склада.
     const prefs = () => { if (!S.sk.bad) store.set("crm.sk", { grp: S.sk.grp, node: S.sk.node, ser: S.sk.ser, cls: S.sk.cls, tier: S.sk.tier, src: S.sk.src, mac: S.sk.mac, only: S.sk.only }); };
     const SK_FKEYS = ["grp", "node", "ser", "cls", "tier", "src", "mac", "q"];
-    if (act === "skgrp") { S.sk.grp = t.dataset.v; S.sk.node = ""; S.sk.tier = ""; S.sk.mac = ""; S.sk.limit = 150; prefs(); rerender(); }
-    else if (act === "sknode") { S.sk.node = t.dataset.v; S.sk.tier = ""; S.sk.mac = ""; S.sk.limit = 150; prefs(); rerender(); }
+    if (act === "skgrp") { S.sk.grp = t.dataset.v; S.sk.node = ""; S.sk.tier = ""; S.sk.mac = ""; S.sk.ser = ""; S.sk.limit = 150; prefs(); rerender(); }
+    else if (act === "sknode") { S.sk.node = t.dataset.v; S.sk.tier = ""; S.sk.mac = ""; S.sk.ser = ""; S.sk.limit = 150; prefs(); rerender(); }
     else if (act === "skcls") { S.sk.cls = t.dataset.v; S.sk.tier = ""; S.sk.limit = 150; prefs(); rerender(); }
     else if (act === "sktier") { S.sk.tier = t.dataset.v; S.sk.limit = 150; prefs(); rerender(); }
     else if (act === "skfrom") { S.sk.src = t.dataset.v; S.sk.limit = 150; prefs(); rerender(); }
     else if (act === "skser") { S.sk.ser = t.dataset.v; S.sk.mac = ""; S.sk.limit = 150; prefs(); rerender(); }
     else if (act === "skmac") { S.sk.mac = t.dataset.v; S.sk.limit = 150; prefs(); rerender(); }
+    else if (act === "skmore") { S.sk.more = !S.sk.more; rerender(); }
     else if (act === "skonly") { S.sk.only = !skOnly(); S.sk.limit = 150; prefs(); rerender(); }
     else if (act === "skbad") {
       // Вход из сводки «🚫 брак: N шт» (data-only) — сразу «Только брак», кнопкой режима — весь склад.
@@ -3709,7 +3720,7 @@
     else if (act === "skcopy") { const ta = $app.querySelector("[data-sksenttext]"); try { await navigator.clipboard.writeText(ta.value); toast("Скопировано ✓"); } catch { ta.select(); document.execCommand("copy"); toast("Скопировано ✓"); } }
     else if (act === "sksentclose") { S.skSent = null; rerender(); }
     else if (act === "skmore") { S.sk.limit += 150; rerender(); }
-    else if (act === "skreset") { Object.assign(S.sk, { grp: "", node: "", ser: "", cls: "", tier: "", src: "", mac: "", q: "", limit: 150 }); prefs(); rerender(); }
+    else if (act === "skreset") { Object.assign(S.sk, { grp: "", node: "", ser: "", cls: "", tier: "", src: "", mac: "", q: "", more: false, limit: 150 }); prefs(); rerender(); }
     else if (act === "skreload") { await loadStock(true); rerender(); }
     else if (act === "skstep") {
       const k = t.dataset.k, x = S.stock?.byKey?.get(k); if (!x) return true;

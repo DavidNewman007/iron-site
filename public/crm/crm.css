@@ -499,6 +499,13 @@ mark { background: var(--gold); color: var(--black); border-radius: 3px; padding
 .sk-q { margin-top: 10px; }
 .sk-chips { margin-top: 6px; }
 .sk-chips__label { align-self: center; font-size: 11px; font-weight: 600; color: var(--muted, #8a8f98); text-transform: uppercase; letter-spacing: .04em; margin-right: 2px; min-width: 74px; }
+/* v160: хлебные крошки пройденного пути категории → подкатегория */
+.sk-path { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 10px; }
+.sk-path__chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--gold); background: var(--wait-bg); color: var(--cream); font-size: .85rem; font-weight: 600; cursor: pointer; }
+.sk-path__chip span { color: var(--muted); font-weight: 400; }
+.sk-path__chip:hover span { color: var(--gold); }
+.sk-path__sep { color: var(--muted); }
+.sk-path__reset { margin-left: 6px; }
 .tchip small { color: var(--gold); font-weight: 700; margin-left: 2px; }
 .sk-opts { align-items: center; }
 .sk-opts .btn--sm { margin-top: 0; }
