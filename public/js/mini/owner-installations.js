@@ -1,15 +1,89 @@
-import {installationLink,isSafariPage} from './install-link.js?v=3012happ1';
+import {installationLink,isSafariPage} from './install-link.js?v=3012qr1';
 // Keep signed links out of persistent storage. Give the active anchor its
 // temporary href only within the original tap, without an async round trip.
 export function privatePanel({host,banner,load,open,onChange}){
   let pending=false,denied=false,owner=false,until=0;
   let managing=false,uncertain=false,selection=false;
-  let active=[];
+  let active=[],qrDialog=null;
   const make=(tag,cls,label)=>{
     const el=document.createElement(tag);el.className=cls;
     if(label!=null)el.textContent=label;
     return el;
   };
+  function showQr(entry){
+    if(qrDialog||pending||denied||uncertain||!isSafariPage(entry.url))return;
+    const modal=make('dialog','reviewQrDialog');
+    qrDialog=modal;
+    const caption=[entry.name,entry.variant,entry.exporter].filter(Boolean).join(' · ');
+    const top=make('div','reviewQrTop');
+    const title=make('h2','',caption);
+    title.id='reviewQrTitle';modal.setAttribute('aria-labelledby',title.id);
+    const close=make('button','','×');close.type='button';close.setAttribute('aria-label','Закрыть QR-код');
+    close.onclick=()=>dismiss();
+    top.append(title,close);
+    const box=make('div','reviewQrBox');
+    const remaining=make('p','reviewQrTime');
+    const update=make('button','reviewQrUpdate','Обновить QR-код');update.type='button';
+    const hint=make('p','reviewNote','Наведите камеру второго iPhone и откройте ссылку в Safari. Telegram на нём не нужен.');
+    modal.append(top,hint,box,remaining,update,make('p','reviewNote','Показывайте код только на своих устройствах.'));
+    let timer,deadline=until;
+    function tick(){
+      const seconds=Math.floor((deadline-Date.now())/1000);
+      if(seconds<1){
+        clearInterval(timer);box.replaceChildren();box.hidden=true;
+        remaining.textContent='Срок действия кода истёк.';return;
+      }
+      remaining.textContent='Осталось '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+    }
+    function draw(item){
+      clearInterval(timer);box.replaceChildren();box.hidden=true;
+      const bits=item?.qr;
+      const size=Math.sqrt(bits?.length||0);
+      if(!isSafariPage(item?.url)||size<21||size>177||!Number.isInteger(size)||(size-21)%4||!/^[01]+$/.test(bits)){
+        remaining.textContent=item?.paused?'Выдача на паузе.':'Ссылка недоступна. Обновите код.';return;
+      }
+      const canvas=make('canvas','');
+      canvas.setAttribute('aria-label','QR-код · '+caption);
+      canvas.width=canvas.height=(size+8)*8;
+      const ctx=canvas.getContext('2d');
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle='#000';
+      for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+        if(bits[y*size+x]==='1')ctx.fillRect((x+4)*8,(y+4)*8,8,8);
+      }
+      box.append(canvas);box.hidden=false;
+      deadline=until;
+      timer=setInterval(tick,1000);tick();
+    }
+    update.onclick=async()=>{
+      if(pending||denied)return;
+      clearInterval(timer);box.replaceChildren();box.hidden=true;
+      update.disabled=true;remaining.textContent='Обновляем ссылку…';
+      const fresh=await refresh(true);
+      if(!modal.open)return;
+      if(!fresh){
+        remaining.textContent=denied?'Откройте мини-приложение заново.':'Проверьте интернет и повторите.';
+      }else draw(active.find(row=>row.appId===entry.appId&&row.variant===entry.variant&&row.exporter===entry.exporter));
+      update.disabled=denied;
+    };
+    function dismiss(){
+      clearInterval(timer);
+      box.replaceChildren();
+      if(modal.open)modal.close();
+      modal.remove();
+      if(qrDialog===modal)qrDialog=null;
+      window.removeEventListener('pagehide',dismiss);
+    }
+    modal.onclose=dismiss;
+    modal.onclick=e=>{
+      if(e.target!==modal)return;
+      const r=modal.getBoundingClientRect();
+      if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss();
+    };
+    window.addEventListener('pagehide',dismiss);
+    document.body.append(modal);modal.showModal();draw(entry);
+    if(Date.now()>=until)update.click();
+  }
   function expire(){
     active=[];until=0;
     host.replaceChildren(make('p','reviewNote','Время проверки истекло. Закройте мини-приложение и откройте IRON RuStore заново из бота.'));
@@ -143,7 +217,12 @@ export function privatePanel({host,banner,load,open,onChange}){
             if(e?.name!=='AbortError')feedback.textContent='Здесь недоступно меню отправки. Нажмите «Скопировать ссылку».';
           }
         };
+        const qr=make('button','reviewQr','QR-код');
+        qr.type='button';qr.setAttribute('aria-label','QR-код · '+label);
+        qr.onclick=()=>showQr(entry);
+        if(entry.qr)actions.append(qr);
         if(typeof navigator.share==='function')actions.append(share);
+        if(entry.qr)copy.textContent='Копировать';
         actions.append(copy,feedback);
         fragment.append(actions);
       }
@@ -172,7 +251,7 @@ export function privatePanel({host,banner,load,open,onChange}){
     host.replaceChildren(fragment);onChange();
   }
   async function refresh(force=false,control=null,mode=selection){
-    if(denied||pending||(!force&&owner&&Date.now()<until))return;
+    if(denied||pending||(!force&&(qrDialog||owner&&Date.now()<until)))return;
     pending=true;
     const status=host.querySelector('.reviewStatus');
     const actionButtons=host.querySelectorAll('.reviewToggle,.reviewManage');
@@ -194,6 +273,7 @@ export function privatePanel({host,banner,load,open,onChange}){
         if(!item||item.paused!==control.paused||item.revision<=control.revision)throw Error();
         current.textContent=item.name+(item.paused?' · выдача остановлена. Старые ссылки закрыты.':' · выдача возобновлена. Старые ссылки остаются закрыты.');
       }else if(again)current.textContent=managing?'Состояние обновлено.':'Ссылки обновлены. Нажмите «Скачать».';
+      return true;
     }catch{
       const current=host.querySelector('.reviewStatus');
       if(control){

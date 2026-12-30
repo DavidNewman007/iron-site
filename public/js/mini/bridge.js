@@ -1,4 +1,4 @@
-import {isSafariPage} from './install-link.js?v=3012happ1';
+import {isSafariPage} from './install-link.js?v=3012qr1';
 const source=new URL(location.href);
 const frag=new URLSearchParams(location.hash.slice(1));
 const maxInit=frag.get('WebAppData')||source.searchParams.get('WebAppData');
@@ -160,6 +160,7 @@ export async function ownerInstallations(refresh=false,control=null,mode=false){
   if(control&&refresh)payload.control=control;
   if(compare)payload.compare=true;
   if(happ)payload.happ=true;
+  if(compare||happ)payload.qr=true;
   const res=await call(api+'/apps-pilot/owner-check',payload);
   if(control&&res.status===409){
     const current=await ownerInstallations(true,null,mode);

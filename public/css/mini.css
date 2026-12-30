@@ -111,3 +111,14 @@ dialog{background:var(--raised);color:var(--ink);border:none;margin:auto auto 0;
 .reviewDelivery{width:100%;display:block;margin:4px 0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
 .reviewDelivery:empty{display:none}
 .reviewManualCopy{display:block;width:100%;margin-top:5px;padding:8px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px}
+.reviewSend .reviewQr{background:#ffce69;color:#17140c}
+.reviewQrDialog{margin:auto;padding:16px;width:min(94vw,448px);border-radius:22px;text-align:center;max-height:94dvh}
+.reviewQrDialog::backdrop{background:#000c}
+.reviewQrTop{display:flex;align-items:center;text-align:left;gap:8px;justify-content:space-between}
+.reviewQrTop h2{margin:0;line-height:1.2;font-size:19px}
+.reviewQrTop button{width:40px;height:40px;flex:none;border-radius:50%;background:#303239;font-size:26px}
+.reviewQrBox{background:white;max-width:min(100%,52dvh);margin:14px auto 0;padding:5px;border-radius:16px}
+.reviewQrBox canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.reviewQrTime{font-size:16px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--gold);margin:12px auto}
+.reviewQrUpdate{padding:10px 18px;font-size:15px;min-height:44px;font-weight:600;background:#303239;border-radius:13px}
+@media(max-width:365px){.reviewSend{gap:4px}.reviewSend button{font-size:12px;padding:5px 6px}}

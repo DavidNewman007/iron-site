@@ -3,8 +3,8 @@ import {usedPhotos,loadPhoto} from './used-photos.js?v=2812img1';
 import {createMiniState} from './state.js?v=164a';
 import {filterItems,money} from './filters.js?v=2912shop1';
 import {prepareProduct,categoriesFor,optionsFor,selected} from './quick-pick.js?v=2912resume1';
-import {start,channel,onActivated,cartScope,syncBack,jump,post,checkout,openCabinet,ownerInstallations,openInstallation} from './bridge.js?v=3012happ1';
-import {privatePanel} from './owner-installations.js?v=3012happ1';
+import {start,channel,onActivated,cartScope,syncBack,jump,post,checkout,openCabinet,ownerInstallations,openInstallation} from './bridge.js?v=3012qr1';
+import {privatePanel} from './owner-installations.js?v=3012qr1';
 
 const $=id=>document.getElementById(id);
 const state=createMiniState(start);
@@ -103,7 +103,7 @@ function paintCart(){
   $('total').hidden=!n||state.active!=='shop';
   $('total').replaceChildren(node('span','','Корзина · '+n),node('span','',money([...cart.values()].reduce((sum,{item,qty})=>sum+item.price*qty,0))+'  ›'));
 }
-function back(){if(busy)return;if($('sheet').open)return close();if(state.back())switchTo('shop')}
+function back(){if(busy)return;const qr=document.querySelector('.reviewQrDialog[open]');if(qr)return qr.close();if($('sheet').open)return close();if(state.back())switchTo('shop')}
 function updateBack(){syncBack($('sheet').open||state.active!=='shop',back)}
 function show(title,type='detail'){
   mode=type;$('caption').textContent=title;$('body').replaceChildren();
