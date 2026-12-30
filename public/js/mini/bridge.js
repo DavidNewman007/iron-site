@@ -1,4 +1,4 @@
-import {isSafariPage} from './install-link.js?v=3012qr1';
+import {isSafariPage} from './install-link.js?v=3012work2';
 const source=new URL(location.href);
 const frag=new URLSearchParams(location.hash.slice(1));
 const maxInit=frag.get('WebAppData')||source.searchParams.get('WebAppData');
@@ -144,7 +144,7 @@ export async function openCabinet(){
 let reviewNonce;
 export async function ownerInstallations(refresh=false,control=null,mode=false){
   if(channel==='web'||(channel==='max'&&launch!=='apps')||(channel==='tg'&&!tgInit))return null;
-  const compare=mode===true,happ=mode==='happ';
+  const compare=mode===true,happ=mode==='happ',imazing=mode==='imazing';
   const call=(url,body)=>fetch(url,{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
     referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(14000),
     body:JSON.stringify(body)});
@@ -160,7 +160,8 @@ export async function ownerInstallations(refresh=false,control=null,mode=false){
   if(control&&refresh)payload.control=control;
   if(compare)payload.compare=true;
   if(happ)payload.happ=true;
-  if(compare||happ)payload.qr=true;
+  if(imazing)payload.imazing=true;
+  if(compare||happ||imazing)payload.qr=true;
   const res=await call(api+'/apps-pilot/owner-check',payload);
   if(control&&res.status===409){
     const current=await ownerInstallations(true,null,mode);
@@ -169,8 +170,14 @@ export async function ownerInstallations(refresh=false,control=null,mode=false){
   if(res.status===403||res.status===404)return null;
   if(!res.ok)throw Error();
   const data=await res.json();
-  if(!data.ok||!Array.isArray(data.items)||data.items.length!==(compare?2:happ?1:3)||!!data.compare!==compare||!!data.happ!==happ||
+  if(!data.ok||!Array.isArray(data.items)||data.items.length!==(imazing||compare?2:happ?1:3)||!!data.imazing!==imazing||!!data.compare!==compare||!!data.happ!==happ||
      !Number.isInteger(data.ttl)||data.ttl<=0||data.ttl>600)throw Error();
+  if(imazing){
+    const [a,b]=data.items;
+    if(a.appId!==1537579597||a.build!=='22437'||a.bytes!==48425843||b.appId!==650377962||b.build!=='494'||b.bytes!==56057040||
+       a.exporter!=='iMazing'||b.exporter!=='iMazing'||a.revision!==b.revision||a.paused!==b.paused||
+       (a.url&&a.url===b.url)||(a.manifestUrl&&a.manifestUrl===b.manifestUrl))throw Error();
+  }
   if(happ&&(data.items[0].appId!==6746188973||data.items[0].exporter!=='iMazing'||data.items[0].build!=='2606221809'))throw Error();
   if(compare){
     const [a,b]=data.items;

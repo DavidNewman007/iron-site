@@ -1,4 +1,4 @@
-import {installationLink,isSafariPage} from './install-link.js?v=3012qr1';
+import {installationLink,isSafariPage} from './install-link.js?v=3012work2';
 // Keep signed links out of persistent storage. Give the active anchor its
 // temporary href only within the original tap, without an async round trip.
 export function privatePanel({host,banner,load,open,onChange}){
@@ -90,13 +90,14 @@ export function privatePanel({host,banner,load,open,onChange}){
     onChange();
   }
   function display(data,keepDeadline=false){
-    const comparing=selection===true,happ=selection==='happ';
+    const comparing=selection===true,happ=selection==='happ',imazing=selection==='imazing';
     active=data.items;
     if(!keepDeadline)until=Date.now()+Math.max(1,data.ttl-15)*1000;
     host.hidden=false;banner.hidden=true;
     const head=make('div','reviewHead');
     head.append(make('strong','','Проверка запуска'),make('span','','Только вам'));
-    const note=make('p','reviewNote',happ?
+    const note=make('p','reviewNote',imazing?
+      'Откройте каждое приложение один раз. Отметьте, появился ли запрос Apple, заполнен ли адрес или приложение закрылось. Нажмите «Отмена». Пароль и код не вводите.':happ?
       'Тот же файл iMazing, что при установке через 3uTools. Для проверки выберите другой iPhone без установленного Happ. Если появится окно Apple, проверьте адрес и нажмите «Отмена».':comparing?
       'Один аккаунт, одна сборка. Сравните, заполнен ли адрес при первом запуске. Нажмите «Отмена», пароль не вводите. Не заменяйте рабочее приложение.':
       'Открывайте по одному. Если iPhone запросит вход, проверьте адрес и нажмите «Отмена». Пароль и код не вводите.');
@@ -104,9 +105,11 @@ export function privatePanel({host,banner,load,open,onChange}){
     const fragment=document.createDocumentFragment();
     const explanation=make('p','reviewNote','Пауза закрывает все ранее выданные ссылки профиля. При возобновлении вы получите новые. Уже скачанные файлы останутся на устройствах.');
     fragment.append(head);
-    if(data.canCompare&&!managing){
+    if((data.canCompare||data.canImazing||data.canHapp)&&!managing){
       const modes=make('div','reviewModes');
-      const choices=[[false,'Три приложения'],[true,'Сравнить IPA']];
+      const choices=[[false,data.canImazing?'Архив':'Три приложения']];
+      if(data.canImazing)choices.push(['imazing','iMazing']);
+      if(data.canCompare)choices.push([true,'Сравнить IPA']);
       if(data.canHapp){choices.push(['happ','Happ']);modes.classList.add('withHapp')}
       for(const [mode,label] of choices){
         const pick=make('button','',label);pick.type='button';
@@ -121,17 +124,19 @@ export function privatePanel({host,banner,load,open,onChange}){
       fragment.append(make('strong','reviewPairTitle',a.name+' '+a.version+' · сборка '+a.build));
       if(managing)explanation.textContent='Один личный профиль для Happ и обоих вариантов ЛУКОЙЛ. Пауза закроет все три ссылки. После возобновления старые ссылки останутся закрытыми.';
     }
+    if(imazing&&managing)explanation.textContent='Одна пауза для обоих экспортов iMazing и архивного VLC с этого аккаунта. Ранее выданные ссылки закроются.';
     fragment.append(managing?explanation:note);
-    for(const entry of (comparing&&managing?active.slice(0,1):active)){
+    for(const entry of ((comparing||imazing)&&managing?active.slice(0,1):active)){
       const row=make('div','reviewRow');
-      const icon=comparing?make('span','reviewPairIcon',managing?'AB':entry.variant):make('img','');
-      if(!comparing){
+      const icon=imazing?make('span','reviewPairIcon',managing?'iM':String(active.indexOf(entry)+1)):
+        comparing?make('span','reviewPairIcon',managing?'AB':entry.variant):make('img','');
+      if(!comparing&&!imazing){
         icon.alt='';icon.width=44;icon.height=44;
         if(Number.isSafeInteger(entry.appId))icon.src='/assets/mini/'+entry.appId+([650377962,6746188973].includes(entry.appId)?'.png':'.jpg');
       }
       const info=make('div','reviewInfo');
-      const title=managing&&(happ||comparing)?'Happ и ЛУКОЙЛ':comparing?entry.exporter:entry.name;
-      info.append(make('strong','',title),make('span','reviewSource',entry.profile),
+      const title=imazing&&managing?entry.profile:managing&&(happ||comparing)?'Happ и ЛУКОЙЛ':comparing?entry.exporter:entry.name;
+      info.append(make('strong','',title),make('span','reviewSource',imazing?'iMazing · '+entry.version:entry.profile),
         make('span','reviewSize','iOS '+entry.minIos+'+ · '+Math.round(entry.bytes/1000000)+' МБ'));
       const direct=installationLink(entry.manifestUrl);
       const backup=isSafariPage(entry.url);
@@ -178,7 +183,7 @@ export function privatePanel({host,banner,load,open,onChange}){
         launch.type='button';launch.disabled=!backup;launch.onclick=viaSafari.onclick;
       }
       row.append(icon,info,launch);fragment.append(row,help);
-      if((comparing||happ)&&backup){
+      if((comparing||happ||imazing)&&backup){
         const actions=make('div','reviewSend');
         const copy=make('button','','Скопировать ссылку');
         const share=make('button','','Поделиться');
@@ -227,7 +232,7 @@ export function privatePanel({host,banner,load,open,onChange}){
         fragment.append(actions);
       }
     }
-    if(!managing&&(comparing||happ)&&active.some(a=>isSafariPage(a.url))){
+    if(!managing&&(comparing||happ||imazing)&&active.some(a=>isSafariPage(a.url))){
       const time=new Date(until).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
       fragment.append(make('p','reviewNote','Передавайте только на свой iPhone. До '+time+' файл доступен любому, у кого есть ссылка.'));
     }

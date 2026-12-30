@@ -104,7 +104,7 @@ dialog{background:var(--raised);color:var(--ink);border:none;margin:auto auto 0;
 .reviewModes button[aria-pressed=true]{color:var(--gold);background:#382f21}
 .reviewPairTitle{display:block;margin:12px 0 4px;line-height:1.35}
 .reviewPairIcon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px;font-size:19px;font-weight:700;color:var(--gold);background:#403423}
-@media(max-width:365px){.reviewModes button{font-size:12px}.reviewPairIcon{width:34px;height:34px;font-size:16px}}
+@media(max-width:365px){.reviewPairIcon+.reviewInfo strong{font-size:13px}.reviewModes button{font-size:12px}.reviewPairIcon{width:34px;height:34px;font-size:16px}}
 .reviewModes.withHapp{grid-template-columns:1.28fr 1.18fr .62fr}
 .reviewSend{display:flex;flex-wrap:wrap;gap:4px 8px;padding:0 0 11px}
 .reviewSend button{flex:1 1 auto;min-height:42px;font-size:13px;font-weight:600;background:#292b31;color:#f7d888;padding:6px 9px;border-radius:12px}
