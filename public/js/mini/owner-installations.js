@@ -1,9 +1,9 @@
-import {installationLink,isSafariPage} from './install-link.js?v=2912guard1';
+import {installationLink,isSafariPage} from './install-link.js?v=3012pair1';
 // Keep signed links out of persistent storage. Give the active anchor its
 // temporary href only within the original tap, without an async round trip.
 export function privatePanel({host,banner,load,open,onChange}){
   let pending=false,denied=false,owner=false,until=0;
-  let managing=false,uncertain=false;
+  let managing=false,uncertain=false,comparing=false;
   let active=[];
   const make=(tag,cls,label)=>{
     const el=document.createElement(tag);el.className=cls;
@@ -21,17 +21,39 @@ export function privatePanel({host,banner,load,open,onChange}){
     host.hidden=false;banner.hidden=true;
     const head=make('div','reviewHead');
     head.append(make('strong','','Проверка запуска'),make('span','','Только вам'));
-    const note=make('p','reviewNote','Открывайте по одному. Если iPhone запросит вход, проверьте адрес и нажмите «Отмена». Пароль и код не вводите.');
+    const note=make('p','reviewNote',comparing?
+      'Один аккаунт, одна сборка. Сравните, заполнен ли адрес при первом запуске. Нажмите «Отмена», пароль не вводите. Не заменяйте рабочее приложение.':
+      'Открывайте по одному. Если iPhone запросит вход, проверьте адрес и нажмите «Отмена». Пароль и код не вводите.');
     const status=make('p','reviewStatus');status.role='status';
     const fragment=document.createDocumentFragment();
     const explanation=make('p','reviewNote','Пауза закрывает все ранее выданные ссылки профиля. При возобновлении вы получите новые. Уже скачанные файлы останутся на устройствах.');
-    fragment.append(head,managing?explanation:note);
-    for(const entry of active){
+    fragment.append(head);
+    if(data.canCompare&&!managing){
+      const modes=make('div','reviewModes');
+      for(const [mode,label] of [[false,'Три приложения'],[true,'Сравнить IPA']]){
+        const pick=make('button','',label);pick.type='button';
+        pick.setAttribute('aria-pressed',String(mode===comparing));
+        pick.onclick=()=>{if(mode!==comparing&&!pending&&!uncertain)refresh(true,null,mode)};
+        modes.append(pick);
+      }
+      fragment.append(modes);
+    }
+    if(comparing){
+      const a=active[0];
+      fragment.append(make('strong','reviewPairTitle',a.name+' '+a.version+' · сборка '+a.build));
+      if(managing)explanation.textContent='У обеих копий один личный профиль. Пауза закроет ссылки A и B. Старые ссылки после возобновления останутся закрытыми.';
+    }
+    fragment.append(managing?explanation:note);
+    for(const entry of (comparing&&managing?active.slice(0,1):active)){
       const row=make('div','reviewRow');
-      const icon=make('img','');icon.alt='';icon.width=44;icon.height=44;
-      if(Number.isSafeInteger(entry.appId))icon.src='/assets/mini/'+entry.appId+(entry.appId===650377962?'.png':'.jpg');
+      const icon=comparing?make('span','reviewPairIcon',managing?'AB':entry.variant):make('img','');
+      if(!comparing){
+        icon.alt='';icon.width=44;icon.height=44;
+        if(Number.isSafeInteger(entry.appId))icon.src='/assets/mini/'+entry.appId+(entry.appId===650377962?'.png':'.jpg');
+      }
       const info=make('div','reviewInfo');
-      info.append(make('strong','',entry.name),make('span','reviewSource',entry.profile),
+      const title=comparing?(managing?'Обе копии':entry.exporter):entry.name;
+      info.append(make('strong','',title),make('span','reviewSource',entry.profile),
         make('span','reviewSize','iOS '+entry.minIos+'+ · '+Math.round(entry.bytes/1000000)+' МБ'));
       const direct=installationLink(entry.manifestUrl);
       const backup=isSafariPage(entry.url);
@@ -47,8 +69,9 @@ export function privatePanel({host,banner,load,open,onChange}){
         continue;
       }
       const launch=make(direct?'a':'button','reviewGo',direct?'Скачать':backup?'В Safari':'Недоступно');
+      if(comparing&&direct)launch.textContent+=' '+entry.variant;
       if(!direct&&!backup&&entry.paused)launch.textContent='На паузе';
-      launch.setAttribute('aria-label',launch.textContent+' · '+entry.name);
+      launch.setAttribute('aria-label',launch.textContent+' · '+title);
       const help=make('div','reviewHelp');help.hidden=true;
       const viaSafari=make('button','reviewSafari','Открыть в Safari');viaSafari.type='button';
       viaSafari.onclick=()=>{
@@ -56,7 +79,7 @@ export function privatePanel({host,banner,load,open,onChange}){
         if(Date.now()>=until){refresh(true);return}
         try{
           if(!open(entry.url))throw Error();
-          status.textContent=entry.name+' · подтвердите установку в Safari.';
+          status.textContent=title+' · подтвердите установку в Safari.';
         }catch{status.textContent='Не удалось открыть Safari. Обновите ссылки и повторите.'}
       };
       if(direct){
@@ -67,6 +90,7 @@ export function privatePanel({host,banner,load,open,onChange}){
           for(const old of host.querySelectorAll('.reviewHelp'))old.hidden=true;
           status.textContent='';
           help.hidden=false;
+          if(comparing)status.textContent='Выбрана копия '+entry.variant+' · '+entry.exporter;
           launch.href=direct;
           setTimeout(()=>{launch.href='#appReview'},0);
         };
@@ -98,7 +122,7 @@ export function privatePanel({host,banner,load,open,onChange}){
     fragment.append(status,tools);
     host.replaceChildren(fragment);onChange();
   }
-  async function refresh(force=false,control=null){
+  async function refresh(force=false,control=null,mode=comparing){
     if(denied||pending||(!force&&owner&&Date.now()<until))return;
     pending=true;
     const status=host.querySelector('.reviewStatus');
@@ -109,9 +133,10 @@ export function privatePanel({host,banner,load,open,onChange}){
     }
     if(status)status.textContent=control?'Проверяем доступ…':'Проверяем ссылки…';
     try{
-      const data=await load(owner,control);
+      const data=await load(owner,control,mode);
       if(!data){denied=true;if(owner)expire();return}
-      const again=force&&Date.now()>=until;
+      const again=mode===comparing&&force&&Date.now()>=until;
+      comparing=mode;
       owner=true;uncertain=false;display(data);
       const current=host.querySelector('.reviewStatus');
       if(data.stale)current.textContent='Настройки уже изменились. Показано текущее состояние.';

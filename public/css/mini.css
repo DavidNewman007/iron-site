@@ -99,3 +99,9 @@ dialog{background:var(--raised);color:var(--ink);border:none;margin:auto auto 0;
 .reviewToggle{color:var(--gold);min-width:106px}
 .reviewToggle[data-paused="true"]{color:#96e0b0;border-color:#487958}
 @media(max-width:365px){.reviewToggle,.reviewManage{min-width:0;font-size:12px;padding:0 8px}}
+.reviewModes{display:grid;grid-template-columns:1fr 1fr;padding:3px;background:#111214;border-radius:14px;margin:14px 0 12px}
+.reviewModes button{display:block;min-height:42px;border-radius:11px;color:var(--muted);font-size:13px;font-weight:650}
+.reviewModes button[aria-pressed=true]{color:var(--gold);background:#382f21}
+.reviewPairTitle{display:block;margin:12px 0 4px;line-height:1.35}
+.reviewPairIcon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px;font-size:19px;font-weight:700;color:var(--gold);background:#403423}
+@media(max-width:365px){.reviewModes button{font-size:12px}.reviewPairIcon{width:34px;height:34px;font-size:16px}}

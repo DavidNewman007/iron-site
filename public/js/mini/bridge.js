@@ -1,4 +1,4 @@
-import {isSafariPage} from './install-link.js?v=2912guard1';
+import {isSafariPage} from './install-link.js?v=3012pair1';
 const source=new URL(location.href);
 const frag=new URLSearchParams(location.hash.slice(1));
 const maxInit=frag.get('WebAppData')||source.searchParams.get('WebAppData');
@@ -142,7 +142,7 @@ export async function openCabinet(){
 // Private installations are separate from the public catalogue and CONNECT.
 // Keep the signed launch and the retry secret in this webview's memory only.
 let reviewNonce;
-export async function ownerInstallations(refresh=false,control=null){
+export async function ownerInstallations(refresh=false,control=null,compare=false){
   if(channel==='web'||(channel==='max'&&launch!=='apps')||(channel==='tg'&&!tgInit))return null;
   const call=(url,body)=>fetch(url,{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
     referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(14000),
@@ -157,15 +157,24 @@ export async function ownerInstallations(refresh=false,control=null){
     const data=await proof.json();payload.proof=data.proof;payload.mac=data.mac;
   }else payload.initData=tgInit;
   if(control&&refresh)payload.control=control;
+  if(compare)payload.compare=true;
   const res=await call(api+'/apps-pilot/owner-check',payload);
   if(control&&res.status===409){
-    const current=await ownerInstallations(true);
+    const current=await ownerInstallations(true,null,compare);
     return current?{...current,stale:true}:null;
   }
   if(res.status===403||res.status===404)return null;
   if(!res.ok)throw Error();
   const data=await res.json();
-  if(!data.ok||!Array.isArray(data.items)||data.items.length!==3||!Number.isInteger(data.ttl)||data.ttl<=0||data.ttl>600)throw Error();
+  if(!data.ok||!Array.isArray(data.items)||data.items.length!==(compare?2:3)||!!data.compare!==compare||
+     !Number.isInteger(data.ttl)||data.ttl<=0||data.ttl>600)throw Error();
+  if(compare){
+    const [a,b]=data.items;
+    if(a.variant!=='A'||b.variant!=='B'||a.exporter!=='iMazing'||b.exporter!=='ipatool'||
+       !a.build||a.build!==b.build||a.version!==b.version||a.appId!==b.appId||a.profile!==b.profile||
+       a.revision!==b.revision||a.paused!==b.paused||a.name!==b.name||
+       (a.url&&a.url===b.url)||(a.manifestUrl&&a.manifestUrl===b.manifestUrl))throw Error();
+  }
   await sdkReady;
   return data;
 }
