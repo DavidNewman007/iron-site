@@ -1,4 +1,4 @@
-import {isSafariPage} from './install-link.js?v=3012pair1';
+import {isSafariPage} from './install-link.js?v=3012happ1';
 const source=new URL(location.href);
 const frag=new URLSearchParams(location.hash.slice(1));
 const maxInit=frag.get('WebAppData')||source.searchParams.get('WebAppData');
@@ -142,8 +142,9 @@ export async function openCabinet(){
 // Private installations are separate from the public catalogue and CONNECT.
 // Keep the signed launch and the retry secret in this webview's memory only.
 let reviewNonce;
-export async function ownerInstallations(refresh=false,control=null,compare=false){
+export async function ownerInstallations(refresh=false,control=null,mode=false){
   if(channel==='web'||(channel==='max'&&launch!=='apps')||(channel==='tg'&&!tgInit))return null;
+  const compare=mode===true,happ=mode==='happ';
   const call=(url,body)=>fetch(url,{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
     referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(14000),
     body:JSON.stringify(body)});
@@ -158,16 +159,18 @@ export async function ownerInstallations(refresh=false,control=null,compare=fals
   }else payload.initData=tgInit;
   if(control&&refresh)payload.control=control;
   if(compare)payload.compare=true;
+  if(happ)payload.happ=true;
   const res=await call(api+'/apps-pilot/owner-check',payload);
   if(control&&res.status===409){
-    const current=await ownerInstallations(true,null,compare);
+    const current=await ownerInstallations(true,null,mode);
     return current?{...current,stale:true}:null;
   }
   if(res.status===403||res.status===404)return null;
   if(!res.ok)throw Error();
   const data=await res.json();
-  if(!data.ok||!Array.isArray(data.items)||data.items.length!==(compare?2:3)||!!data.compare!==compare||
+  if(!data.ok||!Array.isArray(data.items)||data.items.length!==(compare?2:happ?1:3)||!!data.compare!==compare||!!data.happ!==happ||
      !Number.isInteger(data.ttl)||data.ttl<=0||data.ttl>600)throw Error();
+  if(happ&&(data.items[0].appId!==6746188973||data.items[0].exporter!=='iMazing'||data.items[0].build!=='2606221809'))throw Error();
   if(compare){
     const [a,b]=data.items;
     if(a.variant!=='A'||b.variant!=='B'||a.exporter!=='iMazing'||b.exporter!=='ipatool'||
