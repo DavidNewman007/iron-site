@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-30T15:03:23.599Z",
-  "count": 822,
+  "generated_at": "2026-12-31T15:05:21.022Z",
+  "count": 824,
   "byId": {
     "-airpods-4-mxp63-s1-10800": {
       "url": "hybrid-products/airpods/airpods-4-mxp63-s1-10800.html",
@@ -6577,6 +6577,22 @@
       "name": "🔈AirPods Max 2 2026 Orange",
       "warehouse": "(S2)",
       "price": 60200
+    },
+    "-airpods-5-mkfw4-s1-15600": {
+      "url": "hybrid-products/airpods/airpods-5-mkfw4-s1-15600.html",
+      "url_en": "en/hybrid-products/airpods/airpods-5-mkfw4-s1-15600.html",
+      "cover": "assets/product-images/03a5b60909df17ffaa449e5f.jpg",
+      "name": "🎧 AirPods 5 MKFW4",
+      "warehouse": "(S1)",
+      "price": 15600
+    },
+    "-airpods-max-2-2026-starlight-s2-57700": {
+      "url": "hybrid-products/airpods/airpods-max-2-2026-starlight-s2-57700.html",
+      "url_en": "en/hybrid-products/airpods/airpods-max-2-2026-starlight-s2-57700.html",
+      "cover": "assets/product-images/3fc3b26680f7e3f1f7024395.jpg",
+      "name": "🎧AirPods Max 2 2026 Starlight",
+      "warehouse": "(S2)",
+      "price": 57700
     }
   }
 }
