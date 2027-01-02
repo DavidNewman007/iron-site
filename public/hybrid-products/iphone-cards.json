@@ -1,6 +1,6 @@
 {
-  "generated_at": "2027-01-01T15:31:41.322Z",
-  "count": 23980,
+  "generated_at": "2027-01-02T14:20:26.791Z",
+  "count": 23989,
   "byId": {
     "iphone-15-256gb-black-hn-a-индия-s1-59100": {
       "url": "hybrid-products/iphone/iphone-15-256gb-black-hn-a-s1-59100.html",
@@ -191841,6 +191841,78 @@
       "name": "iPhone 18 Pro Max 256Gb Black (eSIM)",
       "warehouse": "(S5)",
       "price": 168000
+    },
+    "iphone-15-128gb-blue-hn-a-индия-s1-61400": {
+      "url": "hybrid-products/iphone/iphone-15-128gb-blue-hn-a-s1-61400.html",
+      "url_en": "en/hybrid-products/iphone/iphone-15-128gb-blue-hn-a-s1-61400.html",
+      "cover": "assets/product-images/f93a451f9d5660eea5c8955c.jpg",
+      "name": "iPhone 15 128Gb Blue HN/A",
+      "warehouse": "(S1)",
+      "price": 61400
+    },
+    "iphone-16-128gb-ultramarine-hn-a-индия-s1-68200": {
+      "url": "hybrid-products/iphone/iphone-16-128gb-ultramarine-hn-a-s1-68200.html",
+      "url_en": "en/hybrid-products/iphone/iphone-16-128gb-ultramarine-hn-a-s1-68200.html",
+      "cover": "assets/product-images/47b93e445d2dea0c757f80f0.jpg",
+      "name": "iPhone 16 128Gb Ultramarine HN/A",
+      "warehouse": "(S1)",
+      "price": 68200
+    },
+    "iphone-18-pro-512gb-black-ah-a-esim-саудовская-аравия-s1-156900": {
+      "url": "hybrid-products/iphone/iphone-18-pro-512gb-black-ah-a-esim-s1-156900.html",
+      "url_en": "en/hybrid-products/iphone/iphone-18-pro-512gb-black-ah-a-esim-s1-156900.html",
+      "cover": "assets/product-images/39eba376e25fcb62140d0bd3.jpg",
+      "name": "iPhone 18 Pro 512Gb Black AH/A (eSIM)",
+      "warehouse": "(S1)",
+      "price": 156900
+    },
+    "iphone-18-pro-max-1tb-glacier-j-a-esim-япония-s1-197500": {
+      "url": "hybrid-products/iphone/iphone-18-pro-max-1tb-glacier-j-a-esim-s1-197500.html",
+      "url_en": "en/hybrid-products/iphone/iphone-18-pro-max-1tb-glacier-j-a-esim-s1-197500.html",
+      "cover": "assets/product-images/37afd27b70ffe07a16354073.jpg",
+      "name": "iPhone 18 Pro Max 1Tb Glacier J/A (eSIM)",
+      "warehouse": "(S1)",
+      "price": 197500
+    },
+    "iphone-18-pro-max-256gb-black-zd-a-sim-esim-германия-s1-148600": {
+      "url": "hybrid-products/iphone/iphone-18-pro-max-256gb-black-zd-a-sim-esim-s1-148600.html",
+      "url_en": "en/hybrid-products/iphone/iphone-18-pro-max-256gb-black-zd-a-sim-esim-s1-148600.html",
+      "cover": "assets/product-images/39eba376e25fcb62140d0bd3.jpg",
+      "name": "iPhone 18 Pro Max 256Gb Black ZD/A (SIM + eSIM)",
+      "warehouse": "(S1)",
+      "price": 148600
+    },
+    "iphone-18-pro-max-256gb-glacier-zd-a-sim-esim-германия-s1-150100": {
+      "url": "hybrid-products/iphone/iphone-18-pro-max-256gb-glacier-zd-a-sim-esim-s1-150100.html",
+      "url_en": "en/hybrid-products/iphone/iphone-18-pro-max-256gb-glacier-zd-a-sim-esim-s1-150100.html",
+      "cover": "assets/product-images/37afd27b70ffe07a16354073.jpg",
+      "name": "iPhone 18 Pro Max 256Gb Glacier ZD/A (SIM + eSIM)",
+      "warehouse": "(S1)",
+      "price": 150100
+    },
+    "iphone-18-pro-max-512gb-burgundy-qn-a-sim-esim-норвегия-s1-181600": {
+      "url": "hybrid-products/iphone/iphone-18-pro-max-512gb-burgundy-qn-a-sim-esim-s1-181600.html",
+      "url_en": "en/hybrid-products/iphone/iphone-18-pro-max-512gb-burgundy-qn-a-sim-esim-s1-181600.html",
+      "cover": "assets/product-images/f3e01488dbcffd7f226f867c.jpg",
+      "name": "iPhone 18 Pro Max 512Gb Burgundy QN/A (SIM + eSIM)",
+      "warehouse": "(S1)",
+      "price": 181600
+    },
+    "iphone-18-pro-max-512gb-silver-af-a-sim-esim-франция-s1-179600": {
+      "url": "hybrid-products/iphone/iphone-18-pro-max-512gb-silver-af-a-sim-esim-s1-179600.html",
+      "url_en": "en/hybrid-products/iphone/iphone-18-pro-max-512gb-silver-af-a-sim-esim-s1-179600.html",
+      "cover": "assets/product-images/f8a8a293e653699f5e330436.jpg",
+      "name": "iPhone 18 Pro Max 512Gb Silver AF/A (SIM + eSIM)",
+      "warehouse": "(S1)",
+      "price": 179600
+    },
+    "iphone-18-pro-max-1tb-black-za-a-sim-esim-гонконг-s1-222900": {
+      "url": "hybrid-products/iphone/iphone-18-pro-max-1tb-black-za-a-sim-esim-s1-222900.html",
+      "url_en": "en/hybrid-products/iphone/iphone-18-pro-max-1tb-black-za-a-sim-esim-s1-222900.html",
+      "cover": "assets/product-images/39eba376e25fcb62140d0bd3.jpg",
+      "name": "iPhone 18 Pro Max 1Tb Black ZA/A (SIM + eSIM)",
+      "warehouse": "(S1)",
+      "price": 222900
     }
   }
 }
